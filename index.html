@@ -1571,7 +1571,19 @@
       </div>
     </div>
   </div>
- 
+
+  <!-- MODAL: COMO FAZER (IA) -->
+  <div id="exerciseGuideModal" class="modal-backdrop">
+    <div class="modal">
+      <h2 id="guideModalTitle">💡 Como fazer</h2>
+      <div id="guideModalBody" style="font-size:0.88rem; color:var(--text-secondary); line-height:1.5;"></div>
+      <div class="modal-actions" style="justify-content:space-between; align-items:center;">
+        <a id="guideYoutubeLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="text-decoration:none;">▶️ Ver no YouTube</a>
+        <button type="button" class="btn btn-primary" onclick="closeModal('exerciseGuideModal')">Fechar</button>
+      </div>
+    </div>
+  </div>
+  
   <!-- TOAST -->
   <div id="toast" class="toast"></div>
 
@@ -2337,6 +2349,60 @@
     }
 
     /* ---------------- EXERCISES ---------------- */
+    
+    async function openExerciseGuide(exerciseName) {
+      if (!exerciseName) return;
+      const titleEl = document.getElementById('guideModalTitle');
+      const bodyEl = document.getElementById('guideModalBody');
+      const ytLink = document.getElementById('guideYoutubeLink');
+
+      titleEl.textContent = `💡 ${exerciseName}`;
+      ytLink.href = `https://www.youtube.com/results?search_query=${encodeURIComponent('como fazer ' + exerciseName + ' exercicio')}`;
+      openModal('exerciseGuideModal');
+
+      const cacheKey = 'meu_treino_guide_' + exerciseName.trim().toLowerCase();
+      const cached = localStorage.getItem(cacheKey);
+
+      const renderGuide = (g) => {
+        const stepsHtml = (g.steps || []).map(s => `<li>${escapeHtml(s)}</li>`).join('');
+        const mistakesHtml = (g.mistakes || []).map(m => `<li>${escapeHtml(m)}</li>`).join('');
+        bodyEl.innerHTML = `
+          ${g.muscles ? `<p style="margin-bottom:10px;"><span class="badge">${escapeHtml(g.muscles)}</span></p>` : ''}
+          <p style="margin-bottom:10px;"><strong>Posição inicial:</strong> ${escapeHtml(g.setup || '')}</p>
+          <p style="margin-bottom:4px;"><strong>Execução:</strong></p>
+          <ol style="padding-left:18px; margin-bottom:10px; display:flex; flex-direction:column; gap:4px;">${stepsHtml}</ol>
+          <p style="margin-bottom:10px;"><strong>Respiração:</strong> ${escapeHtml(g.breathing || '')}</p>
+          <p style="margin-bottom:4px;"><strong>Evite estes erros:</strong></p>
+          <ul style="padding-left:18px; display:flex; flex-direction:column; gap:4px;">${mistakesHtml}</ul>
+        `;
+      };
+
+      if (cached) {
+        try {
+          renderGuide(JSON.parse(cached));
+          return;
+        } catch (_) {}
+      }
+
+      bodyEl.innerHTML = `
+        <div style="display:flex;align-items:center;gap:10px;padding:16px 0;color:var(--muted);">
+          <div class="spinner" style="width:22px;height:22px;border-width:2px;"></div>
+          <span>Montando guia passo a passo...</span>
+        </div>
+      `;
+
+      try {
+        const { data, error } = await sb.functions.invoke('exercise-guide', {
+          body: { exerciseName }
+        });
+        if (error || !data || data.error) throw new Error(data?.error || error?.message || 'Erro ao gerar guia');
+        localStorage.setItem(cacheKey, JSON.stringify(data));
+        renderGuide(data);
+      } catch (err) {
+        bodyEl.innerHTML = `<p style="color:var(--danger-text);">Não foi possível carregar o guia agora. Você pode assistir à execução pelo botão do YouTube abaixo.</p>`;
+      }
+    }
+    
     function openExerciseModal(editId = null) {
       const workout = getActiveWorkout();
       if (!workout) return;
@@ -3037,7 +3103,15 @@
               <div class="exercise-header">
                 <div>
                   <div class="exercise-name">${escapeHtml(ex.name)}</div>
-                  <div class="exercise-meta">${ex.sets.length} séries • Alvo: ${escapeHtml(ex.targetReps)} reps • Descanso: ${ex.rest}s</div>
+                  <div class="exercise-meta">
+                    ${ex.sets.length} séries • Alvo: ${escapeHtml(ex.targetReps)} reps • Descanso: ${ex.rest}s •
+                    <button
+                      type="button"
+                      data-name="${escapeHtml(ex.name)}"
+                      onclick="openExerciseGuide(this.dataset.name)"
+                      style="background:none;border:none;color:var(--accent);font-weight:600;cursor:pointer;padding:0;font-size:inherit;white-space:nowrap;"
+                    >💡 Como fazer</button>
+                  </div>
                 </div>
                 <div class="exercise-tools">
                   ${index > 0 ? `<button class="btn btn-sm btn-outline" onclick="moveExercise('${ex.id}', -1)" title="Subir">↑</button>` : ''}
