@@ -1897,7 +1897,6 @@
         console.error('Erro ao salvar na nuvem:', err);
         hasPendingSync = true;
         setSyncStatus('error', '⚠️ Erro ao salvar', detail);
-        showToast(`Erro ao salvar: ${detail}`);
         return false;
       }
     }
@@ -3060,6 +3059,9 @@
         if (hasPendingSync && currentUser) pushCloudStateNow();
       } else if (document.visibilityState === 'visible') {
         tickTimer();
+        if (hasPendingSync && currentUser) {
+        setTimeout(() => pushCloudStateNow(), 1500);
+      }
       }
     });
 
