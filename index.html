@@ -1803,7 +1803,6 @@
 
         if (data?.user) {
           await enterApp(data.user);
-          showToast('Login com Google realizado!');
         }
       } catch (err) {
         showAuthAlert('Erro ao conectar sua conta Google. Verifique sua internet.');
@@ -2049,7 +2048,6 @@
 
         document.getElementById('loginForm').reset();
         await enterApp(data.user);
-        showToast('Login realizado!');
       } catch (err) {
         showAuthAlert('Erro de conexão ao fazer login. Verifique sua internet.');
       } finally {
@@ -2120,7 +2118,6 @@
       document.getElementById('authScreen').classList.remove('hidden');
       switchAuthMode('login');
       initGoogleSignIn();
-      showToast('Você saiu da conta.');
     }
 
     async function handleChangePassword(e) {
