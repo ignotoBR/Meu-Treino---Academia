@@ -1460,7 +1460,7 @@
         </div>
         <div class="form-row">
           <div class="form-group">
-            <label for="exWeight">Carga inicial (kg)</label>
+            <label for="exWeight">Carga inicial (kg) <button type="button" onclick="openModal('weightGuideModal')" title="Como anotar a carga" style="background:none;border:none;color:var(--accent);font-weight:800;cursor:pointer;padding:0 2px;font-size:0.82rem;">(?)</button></label>
             <input type="text" inputmode="decimal" id="exWeight" class="form-control" min="0" value="20" required />
           </div>
           <div class="form-group">
@@ -1554,6 +1554,24 @@
     </div>
   </div>
 
+  <!-- MODAL: GUIA DE CARGA -->
+  <div id="weightGuideModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>💡 Como anotar a carga?</h2>
+      <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
+        Use sempre o mesmo padrão para o seu histórico de evolução ficar fiel:
+      </p>
+      <ul style="font-size:0.86rem; color:var(--text-secondary); padding-left:18px; display:flex; flex-direction:column; gap:10px;">
+        <li><strong>Máquinas e barras (dois membros):</strong> anote o <strong>peso total</strong> levantado. Ex.: no Leg Press 45°, se ergueu 200 kg com as duas pernas, coloque <strong>200</strong>.</li>
+        <li><strong>Exercícios unilaterais:</strong> anote o peso de <strong>um único lado</strong>. Ex.: rosca unilateral com halter de 12 kg, coloque <strong>12</strong>.</li>
+        <li><strong>Dois halteres ao mesmo tempo:</strong> anote o peso de <strong>cada halter</strong> (mais comum na academia) ou a soma dos dois — o importante é manter sempre o mesmo padrão.</li>
+      </ul>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" onclick="closeModal('weightGuideModal')">Entendi</button>
+      </div>
+    </div>
+  </div>
+ 
   <!-- TOAST -->
   <div id="toast" class="toast"></div>
 
@@ -3035,7 +3053,7 @@
               ${ex.note ? `<div class="exercise-note">${escapeHtml(ex.note)}</div>` : ''}
               <div class="sets-header">
                 <span>Série</span>
-                <span>Carga (kg)</span>
+                <span>Carga (kg) <button type="button" onclick="openModal('weightGuideModal')" title="Como anotar a carga" style="background:none;border:none;color:var(--accent);font-weight:800;cursor:pointer;padding:0 2px;font-size:0.82rem;">(?)</button></span>
                 <span>Reps</span>
                 <span>Feito</span>
               </div>
