@@ -3012,22 +3012,21 @@
             <div class="set-row ${s.done ? 'done' : ''}">
               <div class="set-num">${sIdx + 1}</div>
               <input
-                type="number"
-                step="0.5"
-                min="0"
+                type="text"
+                inputmode="decimal"
                 class="set-input"
-                value="${escapeHtml(s.weight)}"
+                value="${escapeHtml(String(s.weight).replace('.', ','))}"
                 onchange="updateSetField('${ex.id}', ${sIdx}, 'weight', this.value)"
                 aria-label="Carga em kg"
               />
               <input
-                 type="text"
-                 inputmode="decimal"
-                 class="set-input"
-                 value="${escapeHtml(String(s.weight).replace('.', ','))}"
-                 onchange="updateSetField('${ex.id}', ${sIdx}, 'weight', this.value)"
-                 aria-label="Carga em kg"
-               />
+                type="text"
+                inputmode="numeric"
+                class="set-input"
+                value="${escapeHtml(s.reps)}"
+                onchange="updateSetField('${ex.id}', ${sIdx}, 'reps', this.value)"
+                aria-label="Repetições"
+              />
               <button
                 class="check-btn ${s.done ? 'checked' : ''}"
                 onclick="toggleSetDone('${ex.id}', ${sIdx})"
@@ -3053,7 +3052,7 @@
               ${ex.note ? `<div class="exercise-note">${escapeHtml(ex.note)}</div>` : ''}
               <div class="sets-header">
                 <span>Série</span>
-                <span>Carga (kg) <button type="button" onclick="openModal('weightGuideModal')" title="Como anotar a carga" style="background:none;border:none;color:var(--accent);font-weight:800;cursor:pointer;padding:0 2px;font-size:0.82rem;">(?)</button></span>
+                <span style="white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:2px;">Carga (kg)<button type="button" onclick="openModal('weightGuideModal')" title="Como anotar a carga" style="background:none;border:none;color:var(--accent);font-weight:800;cursor:pointer;padding:0 2px;font-size:0.75rem;">(?)</button></span>
                 <span>Reps</span>
                 <span>Feito</span>
               </div>
