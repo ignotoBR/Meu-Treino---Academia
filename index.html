@@ -736,10 +736,48 @@
       transition: width 0.3s ease;
     }
 
-    .workout-actions {
+    .workout-reorder-bar {
       display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
+      margin: -4px 0 12px;
+      padding: 0 2px;
+    }
+
+    .workout-reorder-bar:empty {
+      display: none;
+    }
+
+    .workout-reorder-label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .workout-reorder-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .workout-actions-main {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .workout-actions-sub {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .workout-actions-main .btn,
+    .workout-actions-sub .btn {
+      width: 100%;
+      padding: 8px 6px;
+      white-space: nowrap;
     }
 
     /* Exercise Card */
@@ -1300,6 +1338,7 @@
     <button type="button" class="tabs-arrow right" id="tabsArrowRight" onclick="scrollWorkoutTabs(180)" aria-label="Próximas fichas">›</button>
   </div>
 
+  <div id="workoutReorderBar" class="workout-reorder-bar"></div>      
   <div class="card" id="cycleGoalCard" style="padding: 12px 14px; margin-bottom: 12px;">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
       <strong style="font-size:0.9rem;">🎯 Meta da Ficha: <span id="cycleProgressText">0 / 20</span></strong>
@@ -3031,6 +3070,23 @@
       const timerChk = document.getElementById('toggleTimerEnabled');
       if (timerChk) timerChk.checked = state.timerEnabled !== false;
 
+      const reorderBar = document.getElementById('workoutReorderBar');
+      const activeForOrder = getActiveWorkout();
+      if (reorderBar) {
+        if (activeForOrder && state.workouts.length > 1) {
+          const idx = state.workouts.findIndex(w => w.id === activeForOrder.id);
+          reorderBar.innerHTML = `
+            <span class="workout-reorder-label">Ordem desta ficha:</span>
+            <div class="workout-reorder-btns">
+              <button class="btn btn-outline btn-sm" onclick="moveWorkout('${activeForOrder.id}', -1)" ${idx === 0 ? 'disabled' : ''}>← Esquerda</button>
+              <button class="btn btn-outline btn-sm" onclick="moveWorkout('${activeForOrder.id}', 1)" ${idx === state.workouts.length - 1 ? 'disabled' : ''}>Direita →</button>
+            </div>
+          `;
+        } else {
+          reorderBar.innerHTML = '';
+        }
+      }
+      
       const active = getActiveWorkout();
       if (!active) {
         content.innerHTML = `
@@ -3064,12 +3120,12 @@
           <div class="progress-track">
             <div class="progress-fill" style="width:${pct}%"></div>
           </div>
-          <div class="workout-actions">
+          <div class="workout-actions-main">
             <button class="btn btn-primary btn-sm" onclick="openExerciseModal()">+ Exercício</button>
             <button class="btn btn-outline btn-sm" onclick="finishWorkout()">✓ Finalizar Treino</button>
+          </div>
+          <div class="workout-actions-sub">
             <button class="btn btn-outline btn-sm" onclick="startWatchWorkoutMode()">⌚ Relógio</button>
-            ${activeIdx > 0 ? `<button class="btn btn-outline btn-sm" onclick="moveWorkout('${active.id}', -1)" title="Mover ficha para a esquerda">←</button>` : ''}
-            ${activeIdx < state.workouts.length - 1 ? `<button class="btn btn-outline btn-sm" onclick="moveWorkout('${active.id}', 1)" title="Mover ficha para a direita">→</button>` : ''}
             <button class="btn btn-outline btn-sm" onclick="openWorkoutModal('${active.id}')">✏️ Renomear</button>
             <button class="btn btn-danger btn-sm" onclick="deleteWorkout('${active.id}')">🗑️ Excluir</button>
           </div>
