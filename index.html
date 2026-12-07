@@ -2674,6 +2674,9 @@
         updateTimerUI();
         playBeep();
         showToast('Descanso finalizado! Próxima série.');
+        if (watchModeActive) {
+          sendWatchSetNotification('🔔 Descanso acabou! Próxima série:');
+        }
       }
     }
 
@@ -3064,6 +3067,7 @@
           <div class="workout-actions">
             <button class="btn btn-primary btn-sm" onclick="openExerciseModal()">+ Exercício</button>
             <button class="btn btn-outline btn-sm" onclick="finishWorkout()">✓ Finalizar Treino</button>
+            <button class="btn btn-outline btn-sm" onclick="startWatchWorkoutMode()">⌚ Relógio</button>
             ${activeIdx > 0 ? `<button class="btn btn-outline btn-sm" onclick="moveWorkout('${active.id}', -1)" title="Mover ficha para a esquerda">←</button>` : ''}
             ${activeIdx < state.workouts.length - 1 ? `<button class="btn btn-outline btn-sm" onclick="moveWorkout('${active.id}', 1)" title="Mover ficha para a direita">→</button>` : ''}
             <button class="btn btn-outline btn-sm" onclick="openWorkoutModal('${active.id}')">✏️ Renomear</button>
@@ -3266,9 +3270,86 @@
         }
       }, { passive: false });
     })();
+    
+    let watchModeActive = false;
+
+    async function startWatchWorkoutMode() {
+      if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+        showToast('Seu navegador não suporta notificações interativas.');
+        return;
+      }
+
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') {
+        showToast('Permita as notificações do app para enviar ao relógio.');
+        return;
+      }
+
+      watchModeActive = true;
+      await sendWatchSetNotification();
+      showToast('⌚ Série atual enviada para o relógio!');
+    }
+
+    async function sendWatchSetNotification(prefix = '') {
+      const workout = getActiveWorkout();
+      if (!workout) return;
+
+      let nextEx = null;
+      let nextSetIdx = -1;
+
+      for (const ex of workout.exercises) {
+        const idx = ex.sets.findIndex(s => !s.done);
+        if (idx !== -1) {
+          nextEx = ex;
+          nextSetIdx = idx;
+          break;
+        }
+      }
+
+      const reg = await navigator.serviceWorker.ready;
+      if (!reg) return;
+
+      if (!nextEx) {
+        watchModeActive = false;
+        await reg.showNotification('🎉 Treino concluído!', {
+          body: `Todas as séries de "${workout.name}" foram feitas.`,
+          tag: 'meu-treino-ativo',
+          renotify: true
+        });
+        return;
+      }
+
+      const s = nextEx.sets[nextSetIdx];
+      const weightText = String(s.weight).replace('.', ',');
+      const title = prefix ? `${prefix} ${nextEx.name}` : `🏋️ ${nextEx.name}`;
+      const body = `Série ${nextSetIdx + 1}/${nextEx.sets.length} • ${weightText} kg × ${s.reps} reps`;
+
+      await reg.showNotification(title, {
+        body,
+        tag: 'meu-treino-ativo',
+        renotify: true,
+        requireInteraction: true,
+        actions: [
+          { action: 'complete_set', title: '✓ Concluir série' }
+        ],
+        data: { exId: nextEx.id, setIdx: nextSetIdx }
+      });
+    }
+
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+      });
+
+      navigator.serviceWorker.addEventListener('message', (event) => {
+        if (event.data?.type === 'COMPLETE_NEXT_SET') {
+          const { exId, setIdx } = event.data;
+          toggleSetDone(exId, setIdx);
+          // Se o timer automático estiver desativado, já envia a próxima série direto
+          if (state.timerEnabled === false && watchModeActive) {
+            setTimeout(() => sendWatchSetNotification(), 400);
+          }
+        }
       });
     }
 
