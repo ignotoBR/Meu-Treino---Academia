@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meu-treino-v9';
+const CACHE_NAME = 'meu-treino-v10';
 const ASSETS = [
   './',
   './index.html',
@@ -39,5 +39,32 @@ self.addEventListener('fetch', (event) => {
         return res;
       })
       .catch(() => caches.match(event.request))
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  const data = event.notification.data || {};
+  event.notification.close();
+
+  if (event.action === 'complete_set' && data.exId !== undefined) {
+    event.waitUntil(
+      self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+        if (clients.length > 0) {
+          clients[0].postMessage({
+            type: 'COMPLETE_NEXT_SET',
+            exId: data.exId,
+            setIdx: data.setIdx
+          });
+        }
+      })
+    );
+    return;
+  }
+
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      if (clients.length > 0) return clients[0].focus();
+      return self.clients.openWindow('./');
+    })
   );
 });
