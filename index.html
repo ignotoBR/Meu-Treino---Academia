@@ -2076,6 +2076,12 @@
 
       try {
         currentUser = user;
+
+        // Mantém (ou exibe) a tela de carregando enquanto busca os dados
+        document.getElementById('authScreen').classList.add('hidden');
+        document.getElementById('appShell').classList.add('hidden');
+        document.getElementById('loadingScreen').classList.remove('hidden');
+
         const displayName =
           user.user_metadata?.full_name ||
           user.user_metadata?.name ||
@@ -2089,14 +2095,20 @@
         document.getElementById('accountProviderTag').textContent = isGoogle ? 'Conta Google (Gmail)' : 'E-mail e senha';
         document.getElementById('changePasswordBtn').classList.toggle('hidden', isGoogle);
 
-        document.getElementById('loadingScreen').classList.add('hidden');
-        document.getElementById('authScreen').classList.add('hidden');
-        document.getElementById('appShell').classList.remove('hidden');
-
+        // 1. Espera carregar os dados e desenha a tela antes de mostrar o app
         await loadCloudState(user.id);
         applyTheme(state.theme, false, false);
         switchTab('treinos');
         render();
+
+        // 2. Só agora revela o app já preenchido
+        document.getElementById('loadingScreen').classList.add('hidden');
+        document.getElementById('appShell').classList.remove('hidden');
+
+        // Atualiza as setinhas do carrossel agora que o app está visível
+        requestAnimationFrame(() => {
+          if (typeof updateTabsArrows === 'function') updateTabsArrows();
+        });
 
         if (window.location.hash && window.location.hash.includes('access_token')) {
           window.history.replaceState(null, '', window.location.pathname);
