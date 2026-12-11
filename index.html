@@ -1379,6 +1379,9 @@
             <button id="changePasswordBtn" class="btn btn-outline btn-sm" onclick="openModal('passwordModal')">🔑 Alterar senha</button>
           </div>
           <div id="syncErrorBox" class="sync-error-box hidden"></div>
+          <p style="text-align:center; font-size:0.75rem; color:var(--muted); margin-top:16px;">
+          Meu Treino • Versão <strong>v1.2.1</strong>
+        </p>
         </div>
 
         <div class="card">
@@ -1662,6 +1665,7 @@
     let lastSyncError = '';
     let saveDebounceTimer = null;
     let hasPendingSync = false;
+    let isCloudLoaded = false;
 
     // Estado do cronômetro baseado em timestamp
     let timerInterval = null;
@@ -1923,23 +1927,30 @@
           state = normalizeState(data.data);
           localStorage.setItem(CACHE_PREFIX + userId, JSON.stringify(state));
           hasPendingSync = false;
+          isCloudLoaded = true;
           setSyncStatus('ok', '☁️ Sincronizado');
         } else {
           state = defaultState();
+          isCloudLoaded = true;
           await pushCloudStateNow();
         }
       } catch (err) {
         const detail = formatError(err);
         console.error('Erro ao carregar dados da nuvem:', err);
         const cached = localStorage.getItem(CACHE_PREFIX + userId);
-        state = cached ? normalizeState(JSON.parse(cached)) : defaultState();
+        if (cached) {
+          state = normalizeState(JSON.parse(cached));
+          isCloudLoaded = true;
+        } else {
+          state = defaultState();
+        }
         setSyncStatus('error', '⚠️ Offline / Erro', detail);
         showToast(`Erro na nuvem: ${detail}`);
       }
     }
 
     async function pushCloudStateNow() {
-      if (!currentUser || !sb) return false;
+      if (!currentUser || !sb || !isCloudLoaded) return false;
       clearTimeout(saveDebounceTimer);
       saveDebounceTimer = null;
 
@@ -1970,7 +1981,7 @@
     }
 
     function saveState(immediate = false) {
-      if (!currentUser) return;
+      if (!currentUser || !isCloudLoaded) return;
       hasPendingSync = true;
       localStorage.setItem(CACHE_PREFIX + currentUser.id, JSON.stringify(state));
       clearTimeout(saveDebounceTimer);
@@ -2166,6 +2177,7 @@
       clearTimeout(saveDebounceTimer);
       saveDebounceTimer = null;
       hasPendingSync = false;
+      isCloudLoaded = false;
 
       document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
       if (sb) {
@@ -3426,7 +3438,7 @@
      }
      if (Date.now() - start >= SESSION_LIMIT_MS) {
        try {
-         if (typeof pushCloudStateNow === 'function') await pushCloudStateNow();
+         if (isCloudLoaded && hasPendingSync && typeof pushCloudStateNow === 'function') await pushCloudStateNow();
        } catch (_) {}
        localStorage.removeItem('meu_treino_session_start');
        await logout();
