@@ -1217,6 +1217,238 @@
       vertical-align: middle;
       text-transform: uppercase;
     }
+
+    /* ---------------- ABA RESULTADOS & MAPA MUSCULAR ---------------- */
+    .nav-tabs {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .nav-btn {
+      font-size: 0.8rem;
+      padding: 9px 4px;
+      white-space: nowrap;
+    }
+
+    .results-period-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .period-pills {
+      display: flex;
+      gap: 6px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .period-pill {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .period-pill.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .results-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .kpi-value {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text);
+      display: block;
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+      display: block;
+    }
+
+    .muscle-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      justify-content: center;
+      margin: 10px 0 14px;
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .body-map-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .body-figure-col {
+      text-align: center;
+      background: var(--bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 10px 4px 6px;
+    }
+
+    .body-figure-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .body-svg {
+      width: 100%;
+      max-width: 155px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .body-base {
+      fill: var(--surface-2);
+      stroke: var(--border);
+      stroke-width: 1.2;
+    }
+
+    .body-detail-line {
+      fill: none;
+      stroke: var(--bg);
+      stroke-width: 1.4;
+      stroke-linecap: round;
+      pointer-events: none;
+      opacity: 0.65;
+    }
+
+    .muscle-zone {
+      cursor: pointer;
+      transition: opacity 0.18s ease, filter 0.18s ease;
+    }
+
+    .muscle-zone path {
+      stroke: rgba(15, 23, 42, 0.45);
+      stroke-width: 1.2;
+      transition: fill 0.2s ease, stroke 0.2s ease, stroke-width 0.2s ease;
+    }
+
+    .muscle-zone:hover {
+      filter: brightness(1.12);
+    }
+
+    .muscle-zone.selected path {
+      stroke: var(--text);
+      stroke-width: 2.5;
+    }
+
+    .muscle-detail-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .muscle-detail-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .status-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .muscle-bars-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .muscle-bar-row {
+      cursor: pointer;
+      padding: 6px 8px;
+      border-radius: 9px;
+      background: var(--bg);
+      border: 1px solid transparent;
+      transition: border-color 0.15s;
+    }
+
+    .muscle-bar-row.selected {
+      border-color: var(--accent);
+    }
+
+    .muscle-bar-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .muscle-bar-track {
+      height: 7px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .muscle-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    
   </style>
 </head>
 <body>
@@ -1318,6 +1550,7 @@
       <nav class="nav-tabs">
         <button class="nav-btn active" data-tab="treinos" onclick="switchTab('treinos')">Treinos</button>
         <button class="nav-btn" data-tab="historico" onclick="switchTab('historico')">Histórico</button>
+        <button class="nav-btn" data-tab="resultados" onclick="switchTab('resultados')">Resultados</button>
         <button class="nav-btn" data-tab="ajustes" onclick="switchTab('ajustes')">Ajustes</button>
       </nav>
     </header>
@@ -1360,6 +1593,11 @@
       <!-- ABA: HISTÓRICO -->
       <section id="tab-historico" class="section">
         <div id="historyContent"></div>
+      </section>
+
+      <!-- ABA: RESULTADOS -->
+      <section id="tab-resultados" class="section">
+        <div id="resultsContent"></div>
       </section>
 
       <!-- ABA: AJUSTES, CONTA E BACKUP -->
@@ -1411,7 +1649,7 @@
         </div>
         
         <p style="text-align:center; font-size:0.75rem; color:var(--muted); margin: 16px 0 24px;">
-         Meu Treino • Versão <strong>v1.2.1</strong>
+         Meu Treino • Versão <strong>1.3.0</strong>
         </p>
       </section>
     </main>
@@ -2265,6 +2503,7 @@
         sec.classList.toggle('active', sec.id === 'tab-' + tabName);
       });
       if (tabName === 'historico') renderHistory();
+      if (tabName === 'resultados' && typeof renderResults === 'function') renderResults();
     }
 
     function openModal(id) {
@@ -3517,6 +3756,506 @@ function updateTabsArrows() {
         renderCycleGoal();
       }, 600);
     });
+    
+    /* ---------------- RESULTADOS & MAPA MUSCULAR ---------------- */
+    const MUSCLE_GROUPS = [
+      { id: 'peito',        name: 'Peito',        view: 'Frente' },
+      { id: 'costas',       name: 'Costas',       view: 'Costas' },
+      { id: 'ombros',       name: 'Ombros',       view: 'Frente / Costas' },
+      { id: 'biceps',       name: 'Bíceps',       view: 'Frente' },
+      { id: 'triceps',      name: 'Tríceps',      view: 'Costas' },
+      { id: 'abdomen',      name: 'Abdômen',      view: 'Frente' },
+      { id: 'quadriceps',   name: 'Quadríceps',   view: 'Frente' },
+      { id: 'posterior',    name: 'Posterior',    view: 'Costas' },
+      { id: 'gluteos',      name: 'Glúteos',      view: 'Costas' },
+      { id: 'panturrilhas', name: 'Panturrilhas', view: 'Frente / Costas' }
+    ];
+
+    const MUSCLE_STATUS_META = {
+      recovering: { label: 'Em recuperação', color: '#38bdf8', bg: 'rgba(56, 189, 248, 0.16)' },
+      optimal:    { label: 'Em dia',         color: '#22c55e', bg: 'rgba(34, 197, 94, 0.16)' },
+      warning:    { label: 'Atenção',        color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.16)' },
+      neglected:  { label: 'Pendente',       color: '#ef4444', bg: 'rgba(239, 68, 68, 0.16)' }
+    };
+
+    let resultsPeriodDays = 7;
+    let selectedMuscleId = 'peito';
+    let selectedPrExercise = '';
+
+    function normalizeSearchText(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+    }
+
+    function detectExerciseMuscles(exName) {
+      const n = normalizeSearchText(exName);
+      if (!n) return [];
+
+      if (/panturrilha|gemeos|soleo|burrinho|calf/.test(n)) {
+        return [{ id: 'panturrilhas', weight: 1 }];
+      }
+      if (/abdominal|abdomen|prancha|infra|obliquo|crunch|core/.test(n)) {
+        return [{ id: 'abdomen', weight: 1 }];
+      }
+      if (/pelvica|hip thrust|gluteo|abdutora|abducao|caneleira/.test(n)) {
+        return [{ id: 'gluteos', weight: 1 }];
+      }
+      if (/bulgaro/.test(n)) {
+        return [{ id: 'gluteos', weight: 1 }, { id: 'quadriceps', weight: 0.5 }];
+      }
+      if (/triceps|testa|frances|coice|mergulho no banco/.test(n)) {
+        return [{ id: 'triceps', weight: 1 }];
+      }
+      if (/biceps|rosca|scott|martelo|concentrada/.test(n)) {
+        return [{ id: 'biceps', weight: 1 }];
+      }
+      if (/desenvolvimento|elevacao lateral|elevacao frontal|crucifixo inverso|posterior de ombro|arnold|militar|encolhimento|trapezio|face pull|remada alta|ombro|deltoide/.test(n)) {
+        const res = [{ id: 'ombros', weight: 1 }];
+        if (/desenvolvimento|arnold|militar/.test(n)) res.push({ id: 'triceps', weight: 0.5 });
+        return res;
+      }
+      if (/supino|crucifixo|voador|peck|crossover|cross over|peitoral|flexao|chest|paralela/.test(n)) {
+        const res = [{ id: 'peito', weight: 1 }];
+        if (/supino|flexao|chest|paralela/.test(n)) {
+          res.push({ id: 'triceps', weight: 0.5 }, { id: 'ombros', weight: 0.5 });
+        }
+        return res;
+      }
+      if (/puxada|remada|barra fixa|pulldown|serrote|cavalinho|dorsal|costas|pulley|levantamento terra/.test(n)) {
+        const res = [{ id: 'costas', weight: 1 }];
+        if (/levantamento terra/.test(n)) {
+          res.push({ id: 'posterior', weight: 0.5 }, { id: 'gluteos', weight: 0.5 });
+        } else {
+          res.push({ id: 'biceps', weight: 0.5 });
+        }
+        return res;
+      }
+      if (/flexora|stiff|posterior|bom dia|good morning|nordica|rdl/.test(n)) {
+        const res = [{ id: 'posterior', weight: 1 }];
+        if (/stiff|bom dia|good morning|rdl/.test(n)) res.push({ id: 'gluteos', weight: 0.5 });
+        return res;
+      }
+      if (/agachamento|leg press|extensora|hack|afundo|passada|avanco|sissy|adutora|quadriceps|smith/.test(n)) {
+        const res = [{ id: 'quadriceps', weight: 1 }];
+        if (/agachamento|leg press|hack|afundo|passada|avanco/.test(n)) {
+          res.push({ id: 'gluteos', weight: 0.5 });
+        }
+        return res;
+      }
+      return [];
+    }
+
+    function computeMuscleAnalytics(periodDays) {
+      const now = Date.now();
+      const cutoff = now - periodDays * 24 * 60 * 60 * 1000;
+
+      const muscles = {};
+      MUSCLE_GROUPS.forEach(m => {
+        muscles[m.id] = {
+          ...m,
+          directSets: 0,
+          synergistSets: 0,
+          effectiveSets: 0,
+          lastTrainedMs: 0,
+          exercisesMap: new Map()
+        };
+      });
+
+      let periodWorkouts = 0;
+      let periodSets = 0;
+      let periodVolume = 0;
+      const exerciseHistoryMap = new Map();
+
+      (state.history || []).forEach(entry => {
+        const ts = Date.parse(entry.date);
+        if (Number.isNaN(ts)) return;
+        const inPeriod = ts >= cutoff;
+
+        if (inPeriod) {
+          periodWorkouts++;
+          periodSets += entry.completedSets || 0;
+          periodVolume += entry.totalVolume || 0;
+        }
+
+        (entry.exercises || []).forEach(ex => {
+          const setsDone = Math.max(0, parseInt(ex.setsDone, 10) || 0);
+          if (setsDone <= 0) return;
+
+          const cleanName = (ex.name || 'Exercício').trim();
+          if (!exerciseHistoryMap.has(cleanName)) {
+            exerciseHistoryMap.set(cleanName, []);
+          }
+          exerciseHistoryMap.get(cleanName).push({
+            dateMs: ts,
+            maxWeight: parseFloat(ex.maxWeight) || 0,
+            setsDone,
+            volume: parseFloat(ex.volume) || 0
+          });
+
+          const matches = detectExerciseMuscles(cleanName);
+          matches.forEach(match => {
+            const target = muscles[match.id];
+            if (!target) return;
+
+            if (match.weight >= 1 && ts > target.lastTrainedMs) {
+              target.lastTrainedMs = ts;
+            } else if (target.lastTrainedMs === 0 && ts > target.lastTrainedMs) {
+              target.lastTrainedMs = ts;
+            }
+
+            if (inPeriod) {
+              if (match.weight >= 1) {
+                target.directSets += setsDone;
+              } else {
+                target.synergistSets += setsDone * match.weight;
+              }
+              target.effectiveSets = target.directSets + target.synergistSets;
+
+              const prev = target.exercisesMap.get(cleanName) || { sets: 0, maxWeight: 0 };
+              prev.sets += setsDone;
+              if ((ex.maxWeight || 0) > prev.maxWeight) prev.maxWeight = ex.maxWeight || 0;
+              target.exercisesMap.set(cleanName, prev);
+            }
+          });
+        });
+      });
+
+      Object.values(muscles).forEach(m => {
+        if (!m.lastTrainedMs) {
+          m.status = 'neglected';
+          m.daysAgoText = 'Ainda sem registo';
+        } else {
+          const hours = (now - m.lastTrainedMs) / (1000 * 60 * 60);
+          const days = Math.floor(hours / 24);
+
+          if (hours <= 36) m.status = 'recovering';
+          else if (hours <= 120) m.status = 'optimal';
+          else if (hours <= 216) m.status = 'warning';
+          else m.status = 'neglected';
+
+          if (hours < 20) m.daysAgoText = 'Treinado hoje';
+          else if (days <= 1) m.daysAgoText = 'Há 1 dia';
+          else m.daysAgoText = `Há ${days} dias`;
+        }
+      });
+
+      return {
+        periodWorkouts,
+        periodSets,
+        periodVolume,
+        muscles,
+        exerciseHistoryMap
+      };
+    }
+
+    function setResultsPeriod(days) {
+      resultsPeriodDays = days;
+      renderResults();
+    }
+
+    function selectResultsMuscle(muscleId) {
+      selectedMuscleId = muscleId;
+      renderResults();
+    }
+
+    function selectResultsPrExercise(exName) {
+      selectedPrExercise = exName;
+      renderResults();
+    }
+
+    function buildBodyMapSVG(muscles) {
+      const zoneAttr = (id) => {
+        const m = muscles[id];
+        const color = MUSCLE_STATUS_META[m.status].color;
+        const isSel = selectedMuscleId === id;
+        const opacity = m.lastTrainedMs ? (isSel ? '1' : '0.84') : (isSel ? '0.85' : '0.45');
+        return `class="muscle-zone ${isSel ? 'selected' : ''}" onclick="selectResultsMuscle('${id}')" style="fill:${color};fill-opacity:${opacity};"`;
+      };
+
+      return `
+        <div class="body-map-grid">
+          <div class="body-figure-col">
+            <span class="body-figure-label">Frente</span>
+            <svg class="body-svg" viewBox="0 0 200 415" aria-label="Mapa muscular frontal">
+              <g class="body-base">
+                <circle cx="100" cy="34" r="19" />
+                <path d="M91,52 L109,52 L112,65 L88,65 Z" />
+                <path d="M46,147 L61,151 L51,200 L38,196 Z" />
+                <ellipse cx="41" cy="209" rx="6" ry="9" transform="rotate(12 41 209)" />
+                <path d="M154,147 L139,151 L149,200 L162,196 Z" />
+                <ellipse cx="159" cy="209" rx="6" ry="9" transform="rotate(-12 159 209)" />
+                <path d="M80,190 L120,190 L100,212 Z" />
+                <rect x="74" y="298" width="19" height="9" rx="4" />
+                <rect x="107" y="298" width="19" height="9" rx="4" />
+                <path d="M75,384 L89,384 L92,400 L68,400 Z" />
+                <path d="M111,384 L125,384 L132,400 L108,400 Z" />
+              </g>
+
+              <g ${zoneAttr('ombros')}>
+                <title>Ombros</title>
+                <path d="M85,67 C68,68 56,78 53,95 C58,101 66,103 72,98 C75,86 80,76 85,67 Z" />
+                <path d="M115,67 C132,68 144,78 147,95 C142,101 134,103 128,98 C125,86 120,76 115,67 Z" />
+              </g>
+
+              <g ${zoneAttr('peito')}>
+                <title>Peito</title>
+                <path d="M86,68 L99,68 L99,114 C87,116 76,112 73,100 C76,86 80,76 86,68 Z" />
+                <path d="M114,68 L101,68 L101,114 C113,116 124,112 127,100 C124,86 120,76 114,68 Z" />
+              </g>
+
+              <g ${zoneAttr('biceps')}>
+                <title>Bíceps</title>
+                <path d="M53,99 C59,104 67,104 71,102 L62,145 L47,141 C47,125 49,111 53,99 Z" />
+                <path d="M147,99 C141,104 133,104 129,102 L138,145 L153,141 C153,125 151,111 147,99 Z" />
+              </g>
+
+              <g ${zoneAttr('abdomen')}>
+                <title>Abdômen</title>
+                <path d="M77,117 C84,119 92,119 98,117 L98,187 L81,187 C77,167 75,140 77,117 Z" />
+                <path d="M123,117 C116,119 108,119 102,117 L102,187 L119,187 C123,167 125,140 123,117 Z" />
+              </g>
+              <path class="body-detail-line" d="M78,139 L97,139 M103,139 L122,139 M78,162 L97,162 M103,162 L122,162" />
+
+              <g ${zoneAttr('quadriceps')}>
+                <title>Quadríceps</title>
+                <path d="M77,194 L97,213 L94,295 L73,295 C68,262 69,224 77,194 Z" />
+                <path d="M123,194 L103,213 L106,295 L127,295 C132,262 131,224 123,194 Z" />
+              </g>
+
+              <g ${zoneAttr('panturrilhas')}>
+                <title>Panturrilhas</title>
+                <path d="M74,310 L93,310 C95,335 92,360 88,381 L76,381 C72,358 70,335 74,310 Z" />
+                <path d="M126,310 L107,310 C105,335 108,360 112,381 L124,381 C128,358 130,335 126,310 Z" />
+              </g>
+            </svg>
+          </div>
+
+          <div class="body-figure-col">
+            <span class="body-figure-label">Costas</span>
+            <svg class="body-svg" viewBox="0 0 200 415" aria-label="Mapa muscular posterior">
+              <g class="body-base">
+                <circle cx="100" cy="34" r="19" />
+                <path d="M91,52 L109,52 L112,65 L88,65 Z" />
+                <path d="M46,147 L61,151 L51,200 L38,196 Z" />
+                <ellipse cx="41" cy="209" rx="6" ry="9" transform="rotate(12 41 209)" />
+                <path d="M154,147 L139,151 L149,200 L162,196 Z" />
+                <ellipse cx="159" cy="209" rx="6" ry="9" transform="rotate(-12 159 209)" />
+                <rect x="74" y="298" width="19" height="9" rx="4" />
+                <rect x="107" y="298" width="19" height="9" rx="4" />
+                <path d="M75,384 L89,384 L92,400 L68,400 Z" />
+                <path d="M111,384 L125,384 L132,400 L108,400 Z" />
+              </g>
+
+              <g ${zoneAttr('ombros')}>
+                <title>Ombros</title>
+                <path d="M84,67 C68,68 56,78 53,95 C59,101 67,102 73,97 C76,85 80,75 84,67 Z" />
+                <path d="M116,67 C132,68 144,78 147,95 C141,101 133,102 127,97 C124,85 120,75 116,67 Z" />
+              </g>
+
+              <g ${zoneAttr('costas')}>
+                <title>Costas</title>
+                <path d="M86,66 L99,66 L99,184 L80,184 C75,156 72,126 74,99 C78,86 82,75 86,66 Z" />
+                <path d="M114,66 L101,66 L101,184 L120,184 C125,156 128,126 126,99 C122,86 118,75 114,66 Z" />
+              </g>
+
+              <g ${zoneAttr('triceps')}>
+                <title>Tríceps</title>
+                <path d="M53,99 C60,103 68,103 72,101 L62,145 L47,141 C47,125 49,111 53,99 Z" />
+                <path d="M147,99 C140,103 132,103 128,101 L138,145 L153,141 C153,125 151,111 147,99 Z" />
+              </g>
+
+              <g ${zoneAttr('gluteos')}>
+                <title>Glúteos</title>
+                <path d="M79,187 L99,187 L99,227 C85,231 72,222 72,207 C72,198 75,191 79,187 Z" />
+                <path d="M121,187 L101,187 L101,227 C115,231 128,222 128,207 C128,198 125,191 121,187 Z" />
+              </g>
+
+              <g ${zoneAttr('posterior')}>
+                <title>Posterior de Coxa</title>
+                <path d="M73,228 C81,233 91,234 98,231 L94,295 L73,295 C69,272 69,249 73,228 Z" />
+                <path d="M127,228 C119,233 109,234 102,231 L106,295 L127,295 C131,272 131,249 127,228 Z" />
+              </g>
+
+              <g ${zoneAttr('panturrilhas')}>
+                <title>Panturrilhas</title>
+                <path d="M73,310 L94,310 C97,333 93,358 88,381 L76,381 C71,358 68,333 73,310 Z" />
+                <path d="M127,310 L106,310 C103,333 107,358 112,381 L124,381 C129,358 132,333 127,310 Z" />
+              </g>
+            </svg>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderResults() {
+      const container = document.getElementById('resultsContent');
+      if (!container) return;
+
+      const data = computeMuscleAnalytics(resultsPeriodDays);
+      const selMuscle = data.muscles[selectedMuscleId] || data.muscles.peito;
+      const selStatus = MUSCLE_STATUS_META[selMuscle.status];
+
+      const muscleExercises = Array.from(selMuscle.exercisesMap.entries())
+        .sort((a, b) => b[1].sets - a[1].sets);
+
+      const exDetailHtml = muscleExercises.length
+        ? `<ul class="history-list" style="margin-top:8px;">
+            ${muscleExercises.map(([name, info]) => `
+              <li>
+                <span>${escapeHtml(name)}</span>
+                <span>${info.sets} série(s) • máx ${String(info.maxWeight).replace('.', ',')} kg</span>
+              </li>
+            `).join('')}
+          </ul>`
+        : `<p style="font-size:0.8rem;color:var(--muted);margin:6px 0 0;">Nenhum exercício registado para ${escapeHtml(selMuscle.name.toLowerCase())} nos últimos ${resultsPeriodDays} dias.</p>`;
+
+      const sortedMuscles = Object.values(data.muscles)
+        .sort((a, b) => b.effectiveSets - a.effectiveSets);
+      const maxEffective = Math.max(1, ...sortedMuscles.map(m => m.effectiveSets));
+
+      const barsHtml = sortedMuscles.map(m => {
+        const pct = Math.round((m.effectiveSets / maxEffective) * 100);
+        const st = MUSCLE_STATUS_META[m.status];
+        const setsLabel = Number.isInteger(m.effectiveSets)
+          ? m.effectiveSets
+          : m.effectiveSets.toFixed(1).replace('.', ',');
+        return `
+          <div class="muscle-bar-row ${m.id === selMuscle.id ? 'selected' : ''}" onclick="selectResultsMuscle('${m.id}')">
+            <div class="muscle-bar-top">
+              <span>${escapeHtml(m.name)} <small style="color:var(--muted);font-weight:500;">• ${m.daysAgoText}</small></span>
+              <span>${setsLabel} séries</span>
+            </div>
+            <div class="muscle-bar-track">
+              <div class="muscle-bar-fill" style="width:${pct}%;background:${st.color};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const allExerciseNames = Array.from(data.exerciseHistoryMap.keys())
+        .sort((a, b) => data.exerciseHistoryMap.get(b).length - data.exerciseHistoryMap.get(a).length);
+
+      if (!selectedPrExercise || !data.exerciseHistoryMap.has(selectedPrExercise)) {
+        selectedPrExercise = allExerciseNames[0] || '';
+      }
+
+      let prHtml = `<p style="font-size:0.84rem;color:var(--muted);margin:0;">Finalize treinos para acompanhar recordes de carga por exercício.</p>`;
+      if (selectedPrExercise && data.exerciseHistoryMap.has(selectedPrExercise)) {
+        const logs = data.exerciseHistoryMap.get(selectedPrExercise)
+          .slice()
+          .sort((a, b) => a.dateMs - b.dateMs);
+        const prWeight = Math.max(...logs.map(l => l.maxWeight));
+        const lastLog = logs[logs.length - 1];
+        const recentLogs = logs.slice(-5).reverse();
+
+        prHtml = `
+          <div class="form-group" style="margin-bottom:10px;">
+            <select class="form-control" onchange="selectResultsPrExercise(this.value)">
+              ${allExerciseNames.map(name => `
+                <option value="${escapeHtml(name)}" ${name === selectedPrExercise ? 'selected' : ''}>${escapeHtml(name)}</option>
+              `).join('')}
+            </select>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+            <div class="kpi-card" style="background:var(--bg);">
+              <span class="kpi-value" style="color:var(--accent);">🏆 ${String(prWeight).replace('.', ',')} kg</span>
+              <span class="kpi-label">Recorde Pessoal (PR)</span>
+            </div>
+            <div class="kpi-card" style="background:var(--bg);">
+              <span class="kpi-value">${String(lastLog.maxWeight).replace('.', ',')} kg</span>
+              <span class="kpi-label">Última Carga</span>
+            </div>
+          </div>
+          <ul class="history-list" style="margin-top:4px;">
+            ${recentLogs.map(l => {
+              const d = new Date(l.dateMs).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+              return `<li><span>${d} (${l.setsDone} séries)</span><strong>${String(l.maxWeight).replace('.', ',')} kg</strong></li>`;
+            }).join('')}
+          </ul>
+        `;
+      }
+
+      const emptyBanner = !state.history.length
+        ? `<div class="card" style="border-color:var(--accent-border);background:var(--accent-soft);padding:12px 14px;">
+            <p style="margin:0;font-size:0.83rem;color:var(--text);">💡 Conclua o seu primeiro treino no separador <strong>Treinos</strong> para colorir o mapa muscular com as suas séries.</p>
+          </div>`
+        : '';
+
+      const synText = selMuscle.synergistSets > 0
+        ? ` (+${String(selMuscle.synergistSets.toFixed(1)).replace('.0', '').replace('.', ',')} como secundário)`
+        : '';
+
+      container.innerHTML = `
+        ${emptyBanner}
+
+        <div class="results-period-bar">
+          <span class="workout-bar-title">Resumo de Evolução</span>
+          <div class="period-pills">
+            <button class="period-pill ${resultsPeriodDays === 7 ? 'active' : ''}" onclick="setResultsPeriod(7)">7 dias</button>
+            <button class="period-pill ${resultsPeriodDays === 30 ? 'active' : ''}" onclick="setResultsPeriod(30)">30 dias</button>
+            <button class="period-pill ${resultsPeriodDays === 90 ? 'active' : ''}" onclick="setResultsPeriod(90)">90 dias</button>
+          </div>
+        </div>
+
+        <div class="results-kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-value">${data.periodWorkouts}</span>
+            <span class="kpi-label">Treinos (${resultsPeriodDays}d)</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-value">${data.periodSets}</span>
+            <span class="kpi-label">Séries feitas</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-value">${data.periodVolume.toLocaleString('pt-BR')}</span>
+            <span class="kpi-label">Volume (kg)</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Mapa Muscular</h3>
+          <p style="margin-bottom:6px;">Toque num grupo muscular para inspecionar a recuperação e o volume recente.</p>
+
+          <div class="muscle-legend">
+            <span class="legend-item"><span class="legend-dot" style="background:#38bdf8;"></span>Recuperando (&lt;36h)</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#22c55e;"></span>Em dia (2–5d)</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#f59e0b;"></span>Atenção (6–9d)</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#ef4444;"></span>Pendente (10d+)</span>
+          </div>
+
+          ${buildBodyMapSVG(data.muscles)}
+
+          <div class="muscle-detail-box">
+            <div class="muscle-detail-header">
+              <strong style="font-size:0.96rem;">${escapeHtml(selMuscle.name)}</strong>
+              <span class="status-pill" style="background:${selStatus.bg};color:${selStatus.color};">
+                ${selStatus.label} • ${selMuscle.daysAgoText}
+              </span>
+            </div>
+            <div style="font-size:0.82rem;color:var(--text-secondary);">
+              <strong>${selMuscle.directSets}</strong> série(s) direta(s)${synText} nos últimos ${resultsPeriodDays} dias
+            </div>
+            ${exDetailHtml}
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Equilíbrio de Volume (${resultsPeriodDays} dias)</h3>
+          <p style="margin-bottom:6px;">Séries acumuladas por músculo (inclui 50% de estímulo em músculos sinergistas).</p>
+          <div class="muscle-bars-list">
+            ${barsHtml}
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Evolução de Carga e Recordes</h3>
+          <p>Compare a sua maior carga registada com as sessões mais recentes.</p>
+          ${prHtml}
+        </div>
+      `;
+    }
     
   </script>
 </body>
