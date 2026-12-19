@@ -1463,7 +1463,7 @@
       border: 1px solid var(--accent-border);
       border-radius: 10px;
       box-shadow: var(--shadow);
-      max-height: 185px;
+      max-height: 220px;
       overflow-y: auto;
       z-index: 30;
     }
@@ -4041,7 +4041,7 @@ function updateTabsArrows() {
         }
       });
 
-      const matches = [...startsWith, ...contains, ...tokenMatches].slice(0, 7);
+      const matches = [...startsWith, ...contains, ...tokenMatches];
       if (!matches.length) {
         hideExSuggestions();
         return;
