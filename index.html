@@ -2687,7 +2687,8 @@
         }
 
         const sanitized = normalizeState({
-          state: workouts: replaceExisting ? data.workouts : [...state.workouts, ...data.workouts],
+          ...state,
+          workouts: replaceExisting ? data.workouts : [...state.workouts, ...data.workouts],
           activeWorkoutId: data.workouts[0].id,
           history: state.history,
           theme: state.theme
@@ -3523,7 +3524,6 @@
                   <div class="exercise-name">${escapeHtml(ex.name)}</div>
                   <div class="exercise-meta">
                     ${typeof getExerciseMuscleBadgeHtml === 'function' ? getExerciseMuscleBadgeHtml(ex) : ''}${ex.sets.length} séries • Alvo: ${escapeHtml(ex.targetReps)} reps • Descanso: ${ex.rest}s •
-                    ${ex.sets.length} séries • Alvo: ${escapeHtml(ex.targetReps)} reps • Descanso: ${ex.rest}s •
                     <button
                       type="button"
                       data-name="${escapeHtml(ex.name)}"
