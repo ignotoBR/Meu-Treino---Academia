@@ -1448,6 +1448,60 @@
       border-radius: 999px;
       transition: width 0.3s ease;
     }
+
+    /* Autocompletar customizado de exercícios */
+    .ex-autocomplete-wrap {
+      position: relative;
+    }
+
+    .ex-suggestions-box {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--accent-border);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      max-height: 185px;
+      overflow-y: auto;
+      z-index: 30;
+    }
+
+    .ex-suggestion-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border-soft);
+      color: var(--text);
+      font-size: 0.86rem;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .ex-suggestion-item:last-child {
+      border-bottom: none;
+    }
+
+    .ex-suggestion-item:active,
+    .ex-suggestion-item:hover {
+      background: var(--accent-soft);
+    }
+
+    .ex-suggestion-muscle {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--accent-badge-text);
+      background: var(--accent-soft);
+      padding: 2px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
     
   </style>
 </head>
@@ -1649,7 +1703,7 @@
         </div>
         
         <p style="text-align:center; font-size:0.75rem; color:var(--muted); margin: 16px 0 24px;">
-         Meu Treino • Versão <strong>1.3.1</strong>
+         Meu Treino • Versão <strong>1.3.2</strong>
         </p>
       </section>
     </main>
@@ -1725,10 +1779,10 @@
       <h2 id="exerciseModalTitle">Novo Exercício</h2>
       <form id="exerciseForm" onsubmit="saveExercise(event)">
         <input type="hidden" id="exerciseId" />
-        <div class="form-group">
+        <div class="form-group ex-autocomplete-wrap">
           <label for="exName">Nome do exercício</label>
-          <input type="text" id="exName" list="exerciseSuggestions" class="form-control" placeholder="Ex.: Supino Reto com Barra" oninput="handleExNameAutoMuscle(this.value)" autocomplete="off" required />
-          <datalist id="exerciseSuggestions"></datalist>
+          <input type="text" id="exName" class="form-control" placeholder="Ex.: Supino Reto com Barra" oninput="handleExNameInput(this.value)" autocomplete="off" required />
+          <div id="exSuggestionsBox" class="ex-suggestions-box hidden"></div>
         </div>
         <div class="form-row">
           <div class="form-group">
@@ -3908,27 +3962,117 @@ function updateTabsArrows() {
         .trim();
     }
 
-    function populateExerciseSuggestions() {
-      const dl = document.getElementById('exerciseSuggestions');
-      if (!dl) return;
+    let cachedExerciseSuggestions = [];
 
-      const namesSet = new Set(POPULAR_EXERCISES);
+    function populateExerciseSuggestions() {
+      const namesMap = new Map();
+      POPULAR_EXERCISES.forEach(n => {
+        namesMap.set(normalizeSearchText(n), n);
+      });
       (state.workouts || []).forEach(w => {
         (w.exercises || []).forEach(ex => {
-          if (ex.name) namesSet.add(ex.name.trim());
+          if (ex.name && ex.name.trim()) {
+            const clean = ex.name.trim();
+            const key = normalizeSearchText(clean);
+            if (!namesMap.has(key)) namesMap.set(key, clean);
+          }
         });
       });
       (state.history || []).forEach(h => {
         (h.exercises || []).forEach(ex => {
-          if (ex.name && ex.name !== '-') namesSet.add(ex.name.trim());
+          if (ex.name && ex.name !== '-' && ex.name.trim()) {
+            const clean = ex.name.trim();
+            const key = normalizeSearchText(clean);
+            if (!namesMap.has(key)) namesMap.set(key, clean);
+          }
         });
       });
 
-      dl.innerHTML = Array.from(namesSet)
-        .sort((a, b) => a.localeCompare(b, 'pt-BR'))
-        .map(n => `<option value="${escapeHtml(n)}"></option>`)
-        .join('');
+      cachedExerciseSuggestions = Array.from(namesMap.values())
+        .sort((a, b) => a.localeCompare(b, 'pt-BR'));
+
+      hideExSuggestions();
     }
+
+    function hideExSuggestions() {
+      const box = document.getElementById('exSuggestionsBox');
+      if (box) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+      }
+    }
+
+    function handleExNameInput(val) {
+      handleExNameAutoMuscle(val);
+
+      const box = document.getElementById('exSuggestionsBox');
+      if (!box) return;
+
+      const query = normalizeSearchText(val);
+      if (query.length < 2) {
+        hideExSuggestions();
+        return;
+      }
+
+      if (!cachedExerciseSuggestions.length) populateExerciseSuggestions();
+
+      const startsWith = [];
+      const contains = [];
+
+      cachedExerciseSuggestions.forEach(item => {
+        const normItem = normalizeSearchText(item);
+        if (normItem === query) return;
+        if (normItem.startsWith(query)) startsWith.push(item);
+        else if (normItem.includes(query)) contains.push(item);
+      });
+
+      const matches = [...startsWith, ...contains].slice(0, 7);
+      if (!matches.length) {
+        hideExSuggestions();
+        return;
+      }
+
+      box.innerHTML = matches.map(name => {
+        const resolved = resolveExerciseMuscles(name);
+        let badge = '';
+        if (resolved.length > 0) {
+          if (resolved[0].id === 'cardio') {
+            badge = `<span class="ex-suggestion-muscle">Cardio</span>`;
+          } else {
+            const grp = MUSCLE_GROUPS.find(m => m.id === resolved[0].id);
+            if (grp) badge = `<span class="ex-suggestion-muscle">${escapeHtml(grp.name)}</span>`;
+          }
+        }
+        return `
+          <button type="button" class="ex-suggestion-item" data-name="${escapeHtml(name)}" onclick="selectExSuggestion(this.dataset.name)">
+            <span>${escapeHtml(name)}</span>
+            ${badge}
+          </button>
+        `;
+      }).join('');
+
+      box.classList.remove('hidden');
+    }
+
+    function selectExSuggestion(name) {
+      const input = document.getElementById('exName');
+      if (input) input.value = name;
+      exMuscleManualLock = false;
+      handleExNameAutoMuscle(name);
+      hideExSuggestions();
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.ex-autocomplete-wrap')) {
+        hideExSuggestions();
+      }
+    });
+
+    document.addEventListener('focusin', (e) => {
+      if (!e.target.closest('.ex-autocomplete-wrap')) {
+        hideExSuggestions();
+      }
+    });
 
     function detectExerciseMuscles(exName) {
       const n = normalizeSearchText(exName);
