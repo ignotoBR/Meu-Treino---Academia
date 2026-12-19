@@ -1649,7 +1649,7 @@
         </div>
         
         <p style="text-align:center; font-size:0.75rem; color:var(--muted); margin: 16px 0 24px;">
-         Meu Treino • Versão <strong>1.3.0</strong>
+         Meu Treino • Versão <strong>1.3.1</strong>
         </p>
       </section>
     </main>
@@ -1727,7 +1727,43 @@
         <input type="hidden" id="exerciseId" />
         <div class="form-group">
           <label for="exName">Nome do exercício</label>
-          <input type="text" id="exName" class="form-control" placeholder="Ex.: Supino Reto com Barra" required />
+          <input type="text" id="exName" list="exerciseSuggestions" class="form-control" placeholder="Ex.: Supino Reto com Barra" oninput="handleExNameAutoMuscle(this.value)" autocomplete="off" required />
+          <datalist id="exerciseSuggestions"></datalist>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="exMuscle">Músculo principal</label>
+            <select id="exMuscle" class="form-control" onchange="exMuscleManualLock = true" required>
+              <option value="">Selecione...</option>
+              <option value="peito">Peito</option>
+              <option value="costas">Costas</option>
+              <option value="ombros">Ombros</option>
+              <option value="biceps">Bíceps</option>
+              <option value="triceps">Tríceps</option>
+              <option value="abdomen">Abdômen</option>
+              <option value="quadriceps">Quadríceps</option>
+              <option value="posterior">Posterior de Coxa</option>
+              <option value="gluteos">Glúteos</option>
+              <option value="panturrilhas">Panturrilhas</option>
+              <option value="cardio">Cardio / Outro</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="exSecondaryMuscle">Secundário (opcional)</label>
+            <select id="exSecondaryMuscle" class="form-control" onchange="exMuscleManualLock = true">
+              <option value="">Nenhum</option>
+              <option value="peito">Peito</option>
+              <option value="costas">Costas</option>
+              <option value="ombros">Ombros</option>
+              <option value="biceps">Bíceps</option>
+              <option value="triceps">Tríceps</option>
+              <option value="abdomen">Abdômen</option>
+              <option value="quadriceps">Quadríceps</option>
+              <option value="posterior">Posterior de Coxa</option>
+              <option value="gluteos">Glúteos</option>
+              <option value="panturrilhas">Panturrilhas</option>
+            </select>
+          </div>
         </div>
         <div class="form-row">
           <div class="form-group">
@@ -1915,7 +1951,7 @@
     function defaultState() {
       const lastTheme = localStorage.getItem(LAST_THEME_KEY);
       const validTheme = THEMES.some(t => t.id === lastTheme) ? lastTheme : 'dark-green';
-      return { workouts: [], activeWorkoutId: null, history: [], theme: validTheme };
+      return { workouts: [], activeWorkoutId: null, history: [], theme: validTheme, muscleOverrides: {} };
     }
 
     function uid() {
@@ -1950,6 +1986,8 @@
                       return {
                         id: typeof ex.id === 'string' && ex.id.trim() ? ex.id : uid(),
                         name: typeof ex.name === 'string' && ex.name.trim() ? ex.name.trim() : 'Exercício',
+                        muscle: typeof ex.muscle === 'string' ? ex.muscle : '',
+                        secondaryMuscle: typeof ex.secondaryMuscle === 'string' ? ex.secondaryMuscle : '',
                         targetReps,
                         rest: Number.isFinite(restNum) && restNum >= 10 ? restNum : 90,
                         note: typeof ex.note === 'string' ? ex.note : '',
@@ -1974,6 +2012,8 @@
                     .filter(ex => ex && typeof ex === 'object')
                     .map(ex => ({
                       name: typeof ex.name === 'string' ? ex.name : 'Exercício',
+                      muscle: typeof ex.muscle === 'string' ? ex.muscle : '',
+                      secondaryMuscle: typeof ex.secondaryMuscle === 'string' ? ex.secondaryMuscle : '',
                       setsDone: Math.max(0, parseInt(ex.setsDone, 10) || 0),
                       maxWeight: Math.max(0, parseFloat(ex.maxWeight) || 0),
                       volume: Math.max(0, parseFloat(ex.volume) || 0)
@@ -1988,11 +2028,28 @@
 
       const theme = THEMES.some(t => t.id === raw.theme) ? raw.theme : 'dark-green';
 
+      const rawOverrides = raw && typeof raw.muscleOverrides === 'object' && raw.muscleOverrides !== null
+        ? raw.muscleOverrides
+        : {};
+      const muscleOverrides = {};
+      Object.keys(rawOverrides).forEach(k => {
+        const val = rawOverrides[k];
+        if (typeof val === 'string' && val) {
+          muscleOverrides[k] = { primary: val, secondary: '' };
+        } else if (val && typeof val === 'object' && typeof val.primary === 'string' && val.primary) {
+          muscleOverrides[k] = {
+            primary: val.primary,
+            secondary: typeof val.secondary === 'string' ? val.secondary : ''
+          };
+        }
+      });
+
       return {
         workouts,
         activeWorkoutId,
         history,
         theme,
+        muscleOverrides,
         nextWorkoutId: raw && typeof raw.nextWorkoutId === 'string' ? raw.nextWorkoutId : null,
         cycleGoal: Math.max(1, parseInt(raw?.cycleGoal, 10) || 20),
         cycleCompleted: Math.max(0, parseInt(raw?.cycleCompleted, 10) || 0),
@@ -2630,7 +2687,7 @@
         }
 
         const sanitized = normalizeState({
-          workouts: replaceExisting ? data.workouts : [...state.workouts, ...data.workouts],
+          state: workouts: replaceExisting ? data.workouts : [...state.workouts, ...data.workouts],
           activeWorkoutId: data.workouts[0].id,
           history: state.history,
           theme: state.theme
@@ -2710,9 +2767,13 @@
       const workout = getActiveWorkout();
       if (!workout) return;
 
+      if (typeof populateExerciseSuggestions === 'function') populateExerciseSuggestions();
+
       const title = document.getElementById('exerciseModalTitle');
       const idInput = document.getElementById('exerciseId');
       const nameInput = document.getElementById('exName');
+      const muscleInput = document.getElementById('exMuscle');
+      const secMuscleInput = document.getElementById('exSecondaryMuscle');
       const setsInput = document.getElementById('exSets');
       const repsInput = document.getElementById('exReps');
       const weightInput = document.getElementById('exWeight');
@@ -2730,10 +2791,26 @@
         weightInput.value = ex.sets[0]?.weight ?? 0;
         restInput.value = ex.rest;
         noteInput.value = ex.note || '';
+
+        if (ex.muscle) {
+          muscleInput.value = ex.muscle;
+          secMuscleInput.value = ex.secondaryMuscle || '';
+          exMuscleManualLock = true;
+        } else {
+          const detected = typeof resolveExerciseMuscles === 'function'
+            ? resolveExerciseMuscles(ex.name)
+            : [];
+          muscleInput.value = detected[0]?.id || '';
+          secMuscleInput.value = detected[1]?.id || '';
+          exMuscleManualLock = Boolean(detected[0]?.id);
+        }
       } else {
         title.textContent = 'Novo Exercício';
         idInput.value = '';
         nameInput.value = '';
+        muscleInput.value = '';
+        secMuscleInput.value = '';
+        exMuscleManualLock = false;
         setsInput.value = 4;
         repsInput.value = '10';
         weightInput.value = 20;
@@ -2752,6 +2829,9 @@
 
       const id = document.getElementById('exerciseId').value;
       const name = document.getElementById('exName').value.trim();
+      const muscle = document.getElementById('exMuscle').value;
+      const rawSec = document.getElementById('exSecondaryMuscle').value;
+      const secondaryMuscle = (rawSec && rawSec !== muscle && muscle !== 'cardio') ? rawSec : '';
       const numSets = Math.max(1, Math.min(20, parseInt(document.getElementById('exSets').value, 10) || 1));
       const targetReps = document.getElementById('exReps').value.trim() || '10';
       const defaultWeight = parseFloat(String(document.getElementById('exWeight').value).replace(',', '.')) || 0;
@@ -2760,10 +2840,20 @@
 
       if (!name) return;
 
+      if (muscle && typeof normalizeSearchText === 'function') {
+        if (!state.muscleOverrides) state.muscleOverrides = {};
+        state.muscleOverrides[normalizeSearchText(name)] = {
+          primary: muscle,
+          secondary: secondaryMuscle
+        };
+      }
+
       if (id) {
         const ex = workout.exercises.find(item => item.id === id);
         if (ex) {
           ex.name = name;
+          ex.muscle = muscle;
+          ex.secondaryMuscle = secondaryMuscle;
           ex.targetReps = targetReps;
           ex.rest = rest;
           ex.note = note;
@@ -2788,6 +2878,8 @@
         workout.exercises.push({
           id: uid(),
           name,
+          muscle,
+          secondaryMuscle,
           targetReps,
           rest,
           note,
@@ -2881,6 +2973,8 @@
         if (exDone > 0) {
           summaryExercises.push({
             name: ex.name,
+            muscle: ex.muscle || '',
+            secondaryMuscle: ex.secondaryMuscle || '',
             setsDone: exDone,
             maxWeight,
             volume: Math.round(exVolume)
@@ -3428,6 +3522,7 @@
                 <div>
                   <div class="exercise-name">${escapeHtml(ex.name)}</div>
                   <div class="exercise-meta">
+                    ${typeof getExerciseMuscleBadgeHtml === 'function' ? getExerciseMuscleBadgeHtml(ex) : ''}${ex.sets.length} séries • Alvo: ${escapeHtml(ex.targetReps)} reps • Descanso: ${ex.rest}s •
                     ${ex.sets.length} séries • Alvo: ${escapeHtml(ex.targetReps)} reps • Descanso: ${ex.rest}s •
                     <button
                       type="button"
@@ -3771,6 +3866,28 @@ function updateTabsArrows() {
       { id: 'panturrilhas', name: 'Panturrilhas', view: 'Frente / Costas' }
     ];
 
+    const POPULAR_EXERCISES = [
+      'Supino Reto com Barra', 'Supino Reto com Halteres', 'Supino Inclinado com Halteres',
+      'Supino Inclinado com Barra', 'Supino Declinado', 'Supino Máquina Articulado',
+      'Crucifixo com Halteres', 'Peck Deck (Voador)', 'Crossover Polia Alta', 'Flexão de Braços',
+      'Puxada Frontal Aberta', 'Puxada Triângulo', 'Puxada Supinada', 'Remada Curvada com Barra',
+      'Remada Baixa Triângulo', 'Remada Unilateral (Serrote)', 'Remada Cavalinho',
+      'Remada Máquina Articulada', 'Pulldown na Polia', 'Barra Fixa', 'Levantamento Terra',
+      'Desenvolvimento com Halteres', 'Desenvolvimento Máquina', 'Desenvolvimento Arnold',
+      'Elevação Lateral com Halteres', 'Elevação Lateral na Polia', 'Elevação Frontal',
+      'Crucifixo Inverso (Peck Deck)', 'Face Pull', 'Encolhimento de Ombros',
+      'Rosca Direta Barra W', 'Rosca Direta com Halteres', 'Rosca Alternada', 'Rosca Martelo',
+      'Rosca Scott Máquina', 'Rosca Concentrada', 'Rosca Inclinada 45°',
+      'Tríceps Pulley Barra', 'Tríceps Pulley Corda', 'Tríceps Testa', 'Tríceps Francês',
+      'Tríceps Coice', 'Mergulho nas Paralelas',
+      'Agachamento Livre com Barra', 'Agachamento no Smith', 'Leg Press 45°', 'Leg Press Horizontal',
+      'Cadeira Extensora', 'Hack Machine', 'Afundo com Halteres', 'Passada', 'Cadeira Adutora',
+      'Mesa Flexora', 'Cadeira Flexora', 'Flexora em Pé', 'Stiff com Barra', 'Stiff com Halteres',
+      'Agachamento Búlgaro', 'Elevação Pélvica (Hip Thrust)', 'Cadeira Abdutora', 'Glúteo na Polia',
+      'Panturrilha em Pé Máquina', 'Panturrilha Sentado (Gêmeos)', 'Panturrilha no Leg Press',
+      'Abdominal Supra', 'Abdominal Infra', 'Abdominal Máquina', 'Prancha Isométrica'
+    ];
+
     const MUSCLE_STATUS_META = {
       recovering: { label: 'Em recuperação', color: '#38bdf8', bg: 'rgba(56, 189, 248, 0.16)' },
       optimal:    { label: 'Em dia',         color: '#22c55e', bg: 'rgba(34, 197, 94, 0.16)' },
@@ -3781,49 +3898,76 @@ function updateTabsArrows() {
     let resultsPeriodDays = 7;
     let selectedMuscleId = 'peito';
     let selectedPrExercise = '';
+    let exMuscleManualLock = false;
 
     function normalizeSearchText(str) {
       return String(str || '')
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase();
+        .toLowerCase()
+        .trim();
+    }
+
+    function populateExerciseSuggestions() {
+      const dl = document.getElementById('exerciseSuggestions');
+      if (!dl) return;
+
+      const namesSet = new Set(POPULAR_EXERCISES);
+      (state.workouts || []).forEach(w => {
+        (w.exercises || []).forEach(ex => {
+          if (ex.name) namesSet.add(ex.name.trim());
+        });
+      });
+      (state.history || []).forEach(h => {
+        (h.exercises || []).forEach(ex => {
+          if (ex.name && ex.name !== '-') namesSet.add(ex.name.trim());
+        });
+      });
+
+      dl.innerHTML = Array.from(namesSet)
+        .sort((a, b) => a.localeCompare(b, 'pt-BR'))
+        .map(n => `<option value="${escapeHtml(n)}"></option>`)
+        .join('');
     }
 
     function detectExerciseMuscles(exName) {
       const n = normalizeSearchText(exName);
       if (!n) return [];
 
-      if (/panturrilha|gemeos|soleo|burrinho|calf/.test(n)) {
+      if (/esteira|bicicleta|spinning|eliptico|escada|corrida|caminhada|cardio|aerobico|hiit|ergometrica/.test(n)) {
+        return [{ id: 'cardio', weight: 1 }];
+      }
+      if (/panturrilha|panturilha|gemeos|soleo|burrinho|calf/.test(n)) {
         return [{ id: 'panturrilhas', weight: 1 }];
       }
-      if (/abdominal|abdomen|prancha|infra|obliquo|crunch|core/.test(n)) {
+      if (/abdominal|abdomen|abdomem|prancha|infra|obliquo|crunch|core|roda abdominal/.test(n)) {
         return [{ id: 'abdomen', weight: 1 }];
       }
-      if (/pelvica|hip thrust|gluteo|abdutora|abducao|caneleira/.test(n)) {
+      if (/pelvica|hip thrust|gluteo|abdutora|abducao|caneleira|coice na polia/.test(n)) {
         return [{ id: 'gluteos', weight: 1 }];
       }
       if (/bulgaro/.test(n)) {
         return [{ id: 'gluteos', weight: 1 }, { id: 'quadriceps', weight: 0.5 }];
       }
-      if (/triceps|testa|frances|coice|mergulho no banco/.test(n)) {
+      if (/triceps|tricepis|testa|frances|coice|mergulho no banco/.test(n)) {
         return [{ id: 'triceps', weight: 1 }];
       }
-      if (/biceps|rosca|scott|martelo|concentrada/.test(n)) {
+      if (/biceps|bicepis|rosca|scott|martelo|concentrada/.test(n)) {
         return [{ id: 'biceps', weight: 1 }];
       }
-      if (/desenvolvimento|elevacao lateral|elevacao frontal|crucifixo inverso|posterior de ombro|arnold|militar|encolhimento|trapezio|face pull|remada alta|ombro|deltoide/.test(n)) {
+      if (/desenvolvimento|desemvolvimento|elevacao lateral|elevacao frontal|elevcao|crucifixo inverso|cruxifixo inverso|posterior de ombro|arnold|militar|encolhimento|trapezio|face pull|remada alta|ombro|deltoide/.test(n)) {
         const res = [{ id: 'ombros', weight: 1 }];
-        if (/desenvolvimento|arnold|militar/.test(n)) res.push({ id: 'triceps', weight: 0.5 });
+        if (/desenvolvimento|desemvolvimento|arnold|militar/.test(n)) res.push({ id: 'triceps', weight: 0.5 });
         return res;
       }
-      if (/supino|crucifixo|voador|peck|crossover|cross over|peitoral|flexao|chest|paralela/.test(n)) {
+      if (/supino|spino|supno|crucifixo|cruxifixo|voador|voadr|peck|crossover|cross over|peitoral|peito|flexao|chest|paralela/.test(n)) {
         const res = [{ id: 'peito', weight: 1 }];
-        if (/supino|flexao|chest|paralela/.test(n)) {
+        if (/supino|spino|supno|flexao|chest|paralela/.test(n)) {
           res.push({ id: 'triceps', weight: 0.5 }, { id: 'ombros', weight: 0.5 });
         }
         return res;
       }
-      if (/puxada|remada|barra fixa|pulldown|serrote|cavalinho|dorsal|costas|pulley|levantamento terra/.test(n)) {
+      if (/puxada|puxador|remada|remda|barra fixa|pulldown|pull down|serrote|cavalinho|dorsal|costas|pulley costas|levantamento terra/.test(n)) {
         const res = [{ id: 'costas', weight: 1 }];
         if (/levantamento terra/.test(n)) {
           res.push({ id: 'posterior', weight: 0.5 }, { id: 'gluteos', weight: 0.5 });
@@ -3832,19 +3976,110 @@ function updateTabsArrows() {
         }
         return res;
       }
-      if (/flexora|stiff|posterior|bom dia|good morning|nordica|rdl/.test(n)) {
+      if (/flexora|flexsora|stiff|stif|posterior|bom dia|good morning|nordica|rdl/.test(n)) {
         const res = [{ id: 'posterior', weight: 1 }];
-        if (/stiff|bom dia|good morning|rdl/.test(n)) res.push({ id: 'gluteos', weight: 0.5 });
+        if (/stiff|stif|bom dia|good morning|rdl/.test(n)) res.push({ id: 'gluteos', weight: 0.5 });
         return res;
       }
-      if (/agachamento|leg press|extensora|hack|afundo|passada|avanco|sissy|adutora|quadriceps|smith/.test(n)) {
+      if (/agachamento|agaxamento|leg press|legpress|extensora|extenssora|hack|afundo|passada|avanco|sissy|adutora|aducao|quadriceps|smith/.test(n)) {
         const res = [{ id: 'quadriceps', weight: 1 }];
-        if (/agachamento|leg press|hack|afundo|passada|avanco/.test(n)) {
+        if (/agachamento|agaxamento|leg press|legpress|hack|afundo|passada|avanco/.test(n)) {
           res.push({ id: 'gluteos', weight: 0.5 });
         }
         return res;
       }
       return [];
+    }
+
+    function buildExplicitMuscleList(primary, secondary) {
+      if (!primary) return [];
+      const list = [{ id: primary, weight: 1 }];
+      if (secondary && secondary !== primary && primary !== 'cardio') {
+        list.push({ id: secondary, weight: 0.5 });
+      }
+      return list;
+    }
+
+    function resolveExerciseMuscles(exName, explicitPrimary = '', explicitSecondary = '') {
+      if (explicitPrimary) {
+        return buildExplicitMuscleList(explicitPrimary, explicitSecondary);
+      }
+
+      const norm = normalizeSearchText(exName);
+      if (!norm) return [];
+
+      const ov = state.muscleOverrides && state.muscleOverrides[norm];
+      if (ov && ov.primary) {
+        return buildExplicitMuscleList(ov.primary, ov.secondary);
+      }
+
+      for (const w of (state.workouts || [])) {
+        for (const ex of (w.exercises || [])) {
+          if (ex.muscle && normalizeSearchText(ex.name) === norm) {
+            return buildExplicitMuscleList(ex.muscle, ex.secondaryMuscle);
+          }
+        }
+      }
+
+      return detectExerciseMuscles(exName);
+    }
+
+    function handleExNameAutoMuscle(val) {
+      const muscleSelect = document.getElementById('exMuscle');
+      const secSelect = document.getElementById('exSecondaryMuscle');
+      if (!muscleSelect || !secSelect) return;
+
+      if (!val || !val.trim()) {
+        exMuscleManualLock = false;
+        muscleSelect.value = '';
+        secSelect.value = '';
+        return;
+      }
+
+      if (exMuscleManualLock && muscleSelect.value) return;
+
+      const resolved = resolveExerciseMuscles(val);
+      if (resolved.length > 0) {
+        muscleSelect.value = resolved[0].id;
+        secSelect.value = (resolved[1] && resolved[0].id !== 'cardio') ? resolved[1].id : '';
+      } else if (!exMuscleManualLock) {
+        muscleSelect.value = '';
+        secSelect.value = '';
+      }
+    }
+
+    function getExerciseMuscleBadgeHtml(ex) {
+      const resolved = resolveExerciseMuscles(ex.name, ex.muscle, ex.secondaryMuscle);
+      if (!resolved.length) {
+        return `<button type="button" onclick="openExerciseModal('${ex.id}')" style="background:none;border:none;color:var(--warn-text);font-weight:700;cursor:pointer;padding:0;font-size:inherit;">⚠️ Definir músculo</button> • `;
+      }
+      if (resolved[0].id === 'cardio') {
+        return `<strong style="color:var(--text-secondary);">Cardio</strong> • `;
+      }
+      const grp = MUSCLE_GROUPS.find(m => m.id === resolved[0].id);
+      return grp ? `<strong style="color:var(--accent-badge-text);">${escapeHtml(grp.name)}</strong> • ` : '';
+    }
+
+    function assignMuscleOverride(exName, muscleId) {
+      if (!exName || !muscleId) return;
+      const norm = normalizeSearchText(exName);
+      if (!norm) return;
+
+      if (!state.muscleOverrides) state.muscleOverrides = {};
+      state.muscleOverrides[norm] = { primary: muscleId, secondary: '' };
+
+      (state.workouts || []).forEach(w => {
+        (w.exercises || []).forEach(ex => {
+          if (!ex.muscle && normalizeSearchText(ex.name) === norm) {
+            ex.muscle = muscleId;
+          }
+        });
+      });
+
+      saveState(true);
+      renderResults();
+      render();
+      showToast(`"${exName}" vinculado com sucesso!`);
     }
 
     function computeMuscleAnalytics(periodDays) {
@@ -3867,6 +4102,7 @@ function updateTabsArrows() {
       let periodSets = 0;
       let periodVolume = 0;
       const exerciseHistoryMap = new Map();
+      const unclassifiedMap = new Map();
 
       (state.history || []).forEach(entry => {
         const ts = Date.parse(entry.date);
@@ -3884,6 +4120,8 @@ function updateTabsArrows() {
           if (setsDone <= 0) return;
 
           const cleanName = (ex.name || 'Exercício').trim();
+          if (cleanName === '-') return;
+
           if (!exerciseHistoryMap.has(cleanName)) {
             exerciseHistoryMap.set(cleanName, []);
           }
@@ -3894,8 +4132,14 @@ function updateTabsArrows() {
             volume: parseFloat(ex.volume) || 0
           });
 
-          const matches = detectExerciseMuscles(cleanName);
+          const matches = resolveExerciseMuscles(cleanName, ex.muscle, ex.secondaryMuscle);
+          if (!matches.length) {
+            unclassifiedMap.set(cleanName, (unclassifiedMap.get(cleanName) || 0) + setsDone);
+            return;
+          }
+
           matches.forEach(match => {
+            if (match.id === 'cardio') return;
             const target = muscles[match.id];
             if (!target) return;
 
@@ -3925,7 +4169,7 @@ function updateTabsArrows() {
       Object.values(muscles).forEach(m => {
         if (!m.lastTrainedMs) {
           m.status = 'neglected';
-          m.daysAgoText = 'Ainda sem registo';
+          m.daysAgoText = 'Ainda sem registro';
         } else {
           const hours = (now - m.lastTrainedMs) / (1000 * 60 * 60);
           const days = Math.floor(hours / 24);
@@ -3946,7 +4190,8 @@ function updateTabsArrows() {
         periodSets,
         periodVolume,
         muscles,
-        exerciseHistoryMap
+        exerciseHistoryMap,
+        unclassifiedMap
       };
     }
 
@@ -4109,7 +4354,7 @@ function updateTabsArrows() {
               </li>
             `).join('')}
           </ul>`
-        : `<p style="font-size:0.8rem;color:var(--muted);margin:6px 0 0;">Nenhum exercício registado para ${escapeHtml(selMuscle.name.toLowerCase())} nos últimos ${resultsPeriodDays} dias.</p>`;
+        : `<p style="font-size:0.8rem;color:var(--muted);margin:6px 0 0;">Nenhum exercício registrado para ${escapeHtml(selMuscle.name.toLowerCase())} nos últimos ${resultsPeriodDays} dias.</p>`;
 
       const sortedMuscles = Object.values(data.muscles)
         .sort((a, b) => b.effectiveSets - a.effectiveSets);
@@ -4177,9 +4422,32 @@ function updateTabsArrows() {
         `;
       }
 
+      let unclassifiedHtml = '';
+      if (data.unclassifiedMap.size > 0) {
+        const optionsHtml = MUSCLE_GROUPS.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('') +
+          `<option value="cardio">Cardio / Outro</option>`;
+        const itemsHtml = Array.from(data.unclassifiedMap.entries()).map(([name, sets]) => `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--border-soft);">
+            <span style="font-size:0.82rem;font-weight:600;">${escapeHtml(name)} <small style="color:var(--muted);font-weight:400;">(${sets} séries)</small></span>
+            <select class="form-control" style="width:auto;min-width:145px;padding:6px 8px;font-size:0.8rem;" data-ex="${escapeHtml(name)}" onchange="assignMuscleOverride(this.dataset.ex, this.value)">
+              <option value="">Escolher músculo...</option>
+              ${optionsHtml}
+            </select>
+          </div>
+        `).join('');
+
+        unclassifiedHtml = `
+          <div class="card" style="border-color:var(--warn-border);background:var(--warn-soft);">
+            <h3 style="color:var(--warn-text);">⚠️ Exercícios sem músculo identificado</h3>
+            <p style="margin-bottom:8px;">Classifique abaixo uma única vez para incluir esses registros no seu Mapa Muscular:</p>
+            ${itemsHtml}
+          </div>
+        `;
+      }
+
       const emptyBanner = !state.history.length
         ? `<div class="card" style="border-color:var(--accent-border);background:var(--accent-soft);padding:12px 14px;">
-            <p style="margin:0;font-size:0.83rem;color:var(--text);">💡 Conclua o seu primeiro treino no separador <strong>Treinos</strong> para colorir o mapa muscular com as suas séries.</p>
+            <p style="margin:0;font-size:0.83rem;color:var(--text);">💡 Conclua o seu primeiro treino na aba <strong>Treinos</strong> para colorir o mapa muscular com as suas séries.</p>
           </div>`
         : '';
 
@@ -4189,6 +4457,7 @@ function updateTabsArrows() {
 
       container.innerHTML = `
         ${emptyBanner}
+        ${unclassifiedHtml}
 
         <div class="results-period-bar">
           <span class="workout-bar-title">Resumo de Evolução</span>
@@ -4216,7 +4485,7 @@ function updateTabsArrows() {
 
         <div class="card">
           <h3>Mapa Muscular</h3>
-          <p style="margin-bottom:6px;">Toque num grupo muscular para inspecionar a recuperação e o volume recente.</p>
+          <p style="margin-bottom:6px;">Toque em um grupo muscular para inspecionar a recuperação e o volume recente.</p>
 
           <div class="muscle-legend">
             <span class="legend-item"><span class="legend-dot" style="background:#38bdf8;"></span>Recuperando (&lt;36h)</span>
@@ -4251,7 +4520,7 @@ function updateTabsArrows() {
 
         <div class="card">
           <h3>Evolução de Carga e Recordes</h3>
-          <p>Compare a sua maior carga registada com as sessões mais recentes.</p>
+          <p>Compare a sua maior carga registrada com as sessões mais recentes.</p>
           ${prHtml}
         </div>
       `;
