@@ -1601,6 +1601,63 @@
       border-radius: 999px;
       flex-shrink: 0;
     }
+
+    /* ---------------- FREEMIUM / PAYWALL ---------------- */
+    .plan-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .plan-badge.free {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .plan-badge.pro {
+      background: var(--warn-soft);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    .pro-lock-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--warn-soft);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+
+    .paywall-benefits {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0 16px;
+      padding: 0;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .paywall-benefits li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
     
   </style>
 </head>
@@ -1714,7 +1771,7 @@
         <div class="workout-bar-header">
           <span class="workout-bar-title">Minhas Fichas</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button class="workout-pill add-pill" onclick="openModal('aiWorkoutModal')">✨ Treino com IA</button>
+            <button class="workout-pill add-pill" onclick="handleOpenAIModal()">✨ Treino com IA <span id="aiLockBadge" class="pro-lock-tag">1 teste</span></button>
             <button class="workout-pill add-pill" onclick="openWorkoutModal()">+ Nova Ficha</button>
           </div>
         </div>
@@ -1761,7 +1818,10 @@
             <div class="account-info">
               <strong id="accountDisplayName">Usuário</strong>
               <span id="accountDisplayEmail">email@exemplo.com</span>
-              <div><span id="accountProviderTag" class="provider-tag">E-mail e senha</span></div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px;">
+                <span id="accountProviderTag" class="provider-tag">E-mail e senha</span>
+                <span id="accountPlanBadge" class="plan-badge free">Plano Grátis</span>
+              </div>
             </div>
             <button class="btn btn-sm btn-outline" onclick="logout()">🚪 Sair</button>
           </div>
@@ -1779,14 +1839,14 @@
         </div>
 
         <div class="card">
-          <h3>Cronômetro de Descanso</h3>
+          <h3>Cronômetro de Descanso <span class="pro-lock-tag">👑 PRO</span></h3>
             <label style="display:flex; align-items:center; justify-content:space-between; gap:12px; cursor:pointer;">
             <span>Ativar timer automático ao marcar uma série</span>
            <input type="checkbox" id="toggleTimerEnabled" onchange="toggleTimerSetting(this.checked)" />
           </label>
          </div>
           <div class="card">
-          <h3>Histórico em Planilha (Excel / Google Sheets)</h3>
+          <h3>Histórico em Planilha (Excel / Google Sheets) <span class="pro-lock-tag">👑 PRO</span></h3>
           <p>Exporte seu histórico de treinos para abrir em planilhas ou importe registros salvos em formato CSV.</p>
           <div class="btn-row">
             <button class="btn btn-primary btn-sm" onclick="exportHistoryCSV()">📊 Exportar Planilha (.csv)</button>
@@ -1802,7 +1862,7 @@
         </div>
         
         <p style="text-align:center; font-size:0.75rem; color:var(--muted); margin: 16px 0 24px;">
-         Meu Treino • Versão <strong>1.3.5</strong>
+         Meu Treino • Versão <strong>1.4.0</strong>
         </p>
       </section>
     </main>
@@ -2050,6 +2110,31 @@
       <div class="modal-actions" style="justify-content:space-between; align-items:center;">
         <a id="guideYoutubeLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="text-decoration:none;">▶️ Ver no YouTube</a>
         <button type="button" class="btn btn-primary" onclick="closeModal('exerciseGuideModal')">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PAYWALL PRO -->
+  <div id="paywallModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>👑 Meu Treino PRO</h2>
+      <p id="paywallReason" style="font-size:0.86rem;color:var(--muted);margin-bottom:10px;">
+        Desbloqueie recursos avançados para o seu treino.
+      </p>
+      <ul class="paywall-benefits">
+        <li>✅ <strong>Fichas ilimitadas</strong> (no plano Grátis o limite é de 3 fichas).</li>
+        <li>✅ <strong>Treino com IA ilimitado</strong> (no Grátis tem 1 geração de teste).</li>
+        <li>✅ <strong>Modo Relógio (⌚)</strong> e <strong>todos os temas</strong> desbloqueados.</li>
+        <li>✅ <strong>Exportar e importar planilha (.csv)</strong> e análises completas.</li>
+      </ul>
+      <div class="card" style="background:var(--bg);margin-bottom:12px;padding:12px;">
+        <p style="margin:0;font-size:0.8rem;color:var(--text-secondary);">
+          As assinaturas serão ativadas automaticamente via <strong>Google Play Billing / RevenueCat</strong> na publicação oficial na Play Store.
+        </p>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeModal('paywallModal')">Continuar Grátis</button>
+        <button type="button" class="btn btn-primary" onclick="handlePaywallSubscribeClick()">Ver opções PRO</button>
       </div>
     </div>
   </div>
@@ -4957,6 +5042,227 @@ function updateTabsArrows() {
         </div>
       `;
     }
+
+    /* ---------------- ASSINATURA GRÁTIS / PRO ---------------- */
+    const FREE_WORKOUT_LIMIT = 3;
+    const SUB_CACHE_PREFIX = 'meu_treino_sub_cache_';
+
+    let userSubscription = {
+      planTier: 'free',
+      isPro: false,
+      expiresAt: null,
+      aiTrialUsed: 0,
+      aiTrialLimit: 1
+    };
+
+    function isProUser() {
+      if (!userSubscription || !userSubscription.isPro) return false;
+      if (userSubscription.expiresAt) {
+        const exp = Date.parse(userSubscription.expiresAt);
+        if (!Number.isNaN(exp) && exp <= Date.now()) return false;
+      }
+      return true;
+    }
+
+    function applySubscriptionState(row) {
+      userSubscription = {
+        planTier: row?.plan_tier === 'pro' ? 'pro' : 'free',
+        isPro: Boolean(row?.is_pro),
+        expiresAt: row?.expires_at || null,
+        aiTrialUsed: Math.max(0, parseInt(row?.ai_trial_used, 10) || 0),
+        aiTrialLimit: Math.max(1, parseInt(row?.ai_trial_limit, 10) || 1)
+      };
+      renderSubscriptionUI();
+    }
+
+    async function loadUserSubscription(userId) {
+      if (!sb || !userId) return;
+      try {
+        const { data, error } = await sb
+          .from('user_subscriptions')
+          .select('plan_tier, is_pro, expires_at, ai_trial_used, ai_trial_limit')
+          .eq('user_id', userId)
+          .maybeSingle();
+
+        if (error) throw error;
+        if (data) {
+          localStorage.setItem(SUB_CACHE_PREFIX + userId, JSON.stringify(data));
+          applySubscriptionState(data);
+          return;
+        }
+      } catch (err) {
+        console.warn('Falha ao ler user_subscriptions, usando cache local:', err);
+      }
+
+      const cached = localStorage.getItem(SUB_CACHE_PREFIX + userId);
+      if (cached) {
+        try {
+          applySubscriptionState(JSON.parse(cached));
+          return;
+        } catch (_) {}
+      }
+      applySubscriptionState(null);
+    }
+
+    function openPaywall(reasonText) {
+      const reasonEl = document.getElementById('paywallReason');
+      if (reasonEl && reasonText) reasonEl.textContent = reasonText;
+      openModal('paywallModal');
+    }
+
+    function handlePaywallSubscribeClick() {
+      showToast('Assinaturas via Google Play serão ativadas no lançamento na loja.');
+    }
+
+    function renderSubscriptionUI() {
+      const pro = isProUser();
+      const badge = document.getElementById('accountPlanBadge');
+      if (badge) {
+        badge.className = `plan-badge ${pro ? 'pro' : 'free'}`;
+        badge.textContent = pro ? '👑 Plano PRO' : 'Plano Grátis';
+      }
+
+      const aiBadge = document.getElementById('aiLockBadge');
+      if (aiBadge) {
+        if (pro) {
+          aiBadge.textContent = '👑 PRO';
+        } else {
+          const left = Math.max(0, userSubscription.aiTrialLimit - userSubscription.aiTrialUsed);
+          aiBadge.textContent = left > 0 ? `${left} teste` : '👑 PRO';
+        }
+      }
+
+      // Bloqueia temas exclusivos no plano Grátis (mantém Escuro Verde e Claro Limpo)
+      const freeThemes = new Set(['dark-green', 'light']);
+      if (!pro && !freeThemes.has(state.theme)) {
+        applyTheme('dark-green', false, false);
+      }
+      document.querySelectorAll('.theme-option').forEach(btn => {
+        const onclickAttr = btn.getAttribute('onclick') || '';
+        const match = onclickAttr.match(/applyTheme\('([^']+)'/);
+        const themeId = match ? match[1] : '';
+        const locked = !pro && themeId && !freeThemes.has(themeId);
+        btn.style.opacity = locked ? '0.6' : '1';
+      });
+    }
+
+    function handleOpenAIModal() {
+      const daysSelect = document.getElementById('aiDays');
+      const pro = isProUser();
+      if (daysSelect) {
+        Array.from(daysSelect.options).forEach(opt => {
+          const val = parseInt(opt.value, 10);
+          const isProOption = !pro && val > FREE_WORKOUT_LIMIT;
+          opt.disabled = isProOption;
+          opt.textContent = isProOption ? `${val} dias (👑 PRO)` : `${val} dias`;
+        });
+        if (!pro && parseInt(daysSelect.value, 10) > FREE_WORKOUT_LIMIT) {
+          daysSelect.value = String(FREE_WORKOUT_LIMIT);
+        }
+      }
+      openModal('aiWorkoutModal');
+    }
+
+    // Guarda de limite de fichas manuais (3 no Grátis)
+    const _origOpenWorkoutModal = openWorkoutModal;
+    openWorkoutModal = function(editId = null) {
+      if (!editId && !isProUser() && state.workouts.length >= FREE_WORKOUT_LIMIT) {
+        openPaywall(`O plano Grátis permite até ${FREE_WORKOUT_LIMIT} fichas. Assine o PRO para criar fichas ilimitadas.`);
+        return;
+      }
+      return _origOpenWorkoutModal(editId);
+    };
+
+    // Guarda de temas exclusivos (Escuro Verde e Claro Limpo livres no Grátis)
+    const _origApplyTheme = applyTheme;
+    applyTheme = function(themeId, notify = false, persist = true) {
+      const freeThemes = new Set(['dark-green', 'light']);
+      if (!isProUser() && !freeThemes.has(themeId)) {
+        openPaywall('Este tema faz parte do plano PRO. No Grátis você pode usar Escuro Verde e Claro Limpo.');
+        return;
+      }
+      return _origApplyTheme(themeId, notify, persist);
+    };
+
+    // Guarda de Modo Relógio e Exportar/Importar CSV
+    const _origStartWatchMode = startWatchWorkoutMode;
+    startWatchWorkoutMode = function() {
+      if (!isProUser()) {
+        openPaywall('O Modo Relógio (⌚) é exclusivo do plano PRO.');
+        return;
+      }
+      return _origStartWatchMode();
+    };
+
+    const _origExportCSV = exportHistoryCSV;
+    exportHistoryCSV = function() {
+      if (!isProUser()) {
+        openPaywall('A exportação de planilha (.csv) é exclusiva do plano PRO.');
+        return;
+      }
+      return _origExportCSV();
+    };
+
+    const _origImportCSV = importHistoryCSV;
+    importHistoryCSV = function(event) {
+      if (!isProUser()) {
+        event.target.value = '';
+        openPaywall('A importação de planilha (.csv) é exclusiva do plano PRO.');
+        return;
+      }
+      return _origImportCSV(event);
+    };
+
+    // Corte de segurança (Hard Cap) no retorno da IA para contas Grátis
+    const _origHandleGenerateAI = handleGenerateAIWorkout;
+    handleGenerateAIWorkout = async function(e) {
+      const pro = isProUser();
+      const replaceExisting = document.getElementById('aiReplaceWorkouts')?.checked;
+
+      if (!pro) {
+        if (userSubscription.aiTrialUsed >= userSubscription.aiTrialLimit) {
+          e.preventDefault();
+          closeModal('aiWorkoutModal');
+          openPaywall('Você já utilizou o seu teste gratuito de Treino com IA. Assine o PRO para gerar fichas ilimitadas.');
+          return;
+        }
+        const remainingSlots = replaceExisting
+          ? FREE_WORKOUT_LIMIT
+          : Math.max(0, FREE_WORKOUT_LIMIT - state.workouts.length);
+        if (!replaceExisting && remainingSlots === 0) {
+          e.preventDefault();
+          closeModal('aiWorkoutModal');
+          openPaywall(`Você já atingiu o limite de ${FREE_WORKOUT_LIMIT} fichas do plano Grátis. Marque "Substituir minhas fichas atuais" ou assine o PRO.`);
+          return;
+        }
+      }
+
+      const prevWorkoutsRef = state.workouts;
+      await _origHandleGenerateAI(e);
+
+      if (!pro && state.workouts !== prevWorkoutsRef) {
+        const maxTotal = replaceExisting ? FREE_WORKOUT_LIMIT : FREE_WORKOUT_LIMIT;
+        if (state.workouts.length > maxTotal) {
+          state.workouts = state.workouts.slice(0, maxTotal);
+          if (!state.workouts.some(w => w.id === state.activeWorkoutId)) {
+            state.activeWorkoutId = state.workouts[0]?.id || null;
+          }
+          saveState(true);
+          render();
+        }
+        userSubscription.aiTrialUsed += 1;
+        renderSubscriptionUI();
+      }
+    };
+
+    // Carrega assinatura sempre que entrar na aplicação
+    const _origEnterApp = enterApp;
+    enterApp = async function(user) {
+      await _origEnterApp(user);
+      if (user?.id) {
+        await loadUserSubscription(user.id);
+      }
+    };
     
   </script>
 </body>
