@@ -1703,7 +1703,7 @@
         </div>
         
         <p style="text-align:center; font-size:0.75rem; color:var(--muted); margin: 16px 0 24px;">
-         Meu Treino • Versão <strong>1.3.2</strong>
+         Meu Treino • Versão <strong>1.3.3</strong>
         </p>
       </section>
     </main>
@@ -3921,25 +3921,30 @@ function updateTabsArrows() {
     ];
 
     const POPULAR_EXERCISES = [
-      'Supino Reto com Barra', 'Supino Reto com Halteres', 'Supino Inclinado com Halteres',
-      'Supino Inclinado com Barra', 'Supino Declinado', 'Supino Máquina Articulado',
-      'Crucifixo com Halteres', 'Peck Deck (Voador)', 'Crossover Polia Alta', 'Flexão de Braços',
-      'Puxada Frontal Aberta', 'Puxada Triângulo', 'Puxada Supinada', 'Remada Curvada com Barra',
-      'Remada Baixa Triângulo', 'Remada Unilateral (Serrote)', 'Remada Cavalinho',
-      'Remada Máquina Articulada', 'Pulldown na Polia', 'Barra Fixa', 'Levantamento Terra',
-      'Desenvolvimento com Halteres', 'Desenvolvimento Máquina', 'Desenvolvimento Arnold',
-      'Elevação Lateral com Halteres', 'Elevação Lateral na Polia', 'Elevação Frontal',
-      'Crucifixo Inverso (Peck Deck)', 'Face Pull', 'Encolhimento de Ombros',
-      'Rosca Direta Barra W', 'Rosca Direta com Halteres', 'Rosca Alternada', 'Rosca Martelo',
-      'Rosca Scott Máquina', 'Rosca Concentrada', 'Rosca Inclinada 45°',
+      'Supino Reto com Barra', 'Supino Reto com Halteres', 'Supino Reto no Smith',
+      'Supino Máquina Articulada Reto', 'Supino Máquina Articulada Inclinado', 'Supino Máquina Articulada Declinado',
+      'Supino Inclinado com Halteres', 'Supino Inclinado com Barra', 'Supino Inclinado no Smith',
+      'Supino Declinado com Barra', 'Supino Declinado com Halteres', 'Supino Vertical Máquina',
+      'Crucifixo Reto com Halteres', 'Crucifixo Inclinado com Halteres', 'Peck Deck (Voador)',
+      'Crossover Polia Alta', 'Crossover Polia Média', 'Crossover Polia Baixa', 'Flexão de Braços',
+      'Puxada Frontal Aberta', 'Puxada Triângulo', 'Puxada Supinada', 'Puxada Máquina Articulada',
+      'Remada Curvada com Barra', 'Remada Baixa Triângulo', 'Remada Aberta Máquina',
+      'Remada Unilateral (Serrote)', 'Remada Cavalinho', 'Remada Máquina Articulada',
+      'Pulldown na Polia', 'Barra Fixa', 'Graviton (Barra Fixa Assistida)', 'Levantamento Terra',
+      'Desenvolvimento com Halteres', 'Desenvolvimento Máquina', 'Desenvolvimento Máquina Articulada',
+      'Desenvolvimento Arnold', 'Elevação Lateral com Halteres', 'Elevação Lateral na Polia',
+      'Elevação Lateral Máquina', 'Elevação Frontal', 'Crucifixo Inverso (Peck Deck)', 'Face Pull', 'Encolhimento de Ombros',
+      'Rosca Direta Barra W', 'Rosca Direta na Polia', 'Rosca Direta com Halteres', 'Rosca Alternada',
+      'Rosca Martelo com Halteres', 'Rosca Martelo na Corda', 'Rosca Scott Máquina', 'Rosca Concentrada', 'Rosca Inclinada 45°',
       'Tríceps Pulley Barra', 'Tríceps Pulley Corda', 'Tríceps Testa', 'Tríceps Francês',
-      'Tríceps Coice', 'Mergulho nas Paralelas',
-      'Agachamento Livre com Barra', 'Agachamento no Smith', 'Leg Press 45°', 'Leg Press Horizontal',
-      'Cadeira Extensora', 'Hack Machine', 'Afundo com Halteres', 'Passada', 'Cadeira Adutora',
-      'Mesa Flexora', 'Cadeira Flexora', 'Flexora em Pé', 'Stiff com Barra', 'Stiff com Halteres',
-      'Agachamento Búlgaro', 'Elevação Pélvica (Hip Thrust)', 'Cadeira Abdutora', 'Glúteo na Polia',
+      'Tríceps Coice', 'Tríceps Máquina (Mergulho)', 'Mergulho nas Paralelas',
+      'Agachamento Livre com Barra', 'Agachamento no Smith', 'Agachamento Hack (Hack Machine)', 'Agachamento Pêndulo',
+      'Leg Press 45°', 'Leg Press Horizontal', 'Leg Press Articulado', 'Cadeira Extensora', 'Cadeira Extensora Unilateral',
+      'Afundo com Halteres', 'Passada', 'Cadeira Adutora',
+      'Mesa Flexora', 'Cadeira Flexora', 'Flexora em Pé Unilateral', 'Stiff com Barra', 'Stiff com Halteres', 'Levantamento Terra Romeno (RDL)',
+      'Agachamento Búlgaro', 'Elevação Pélvica Máquina (Hip Thrust)', 'Elevação Pélvica com Barra', 'Cadeira Abdutora', 'Glúteo na Polia',
       'Panturrilha em Pé Máquina', 'Panturrilha Sentado (Gêmeos)', 'Panturrilha no Leg Press',
-      'Abdominal Supra', 'Abdominal Infra', 'Abdominal Máquina', 'Prancha Isométrica'
+      'Abdominal Supra', 'Abdominal Infra', 'Abdominal Máquina', 'Abdominal na Polia', 'Prancha Isométrica'
     ];
 
     const MUSCLE_STATUS_META = {
@@ -4016,17 +4021,27 @@ function updateTabsArrows() {
 
       if (!cachedExerciseSuggestions.length) populateExerciseSuggestions();
 
+      const tokens = query.split(/\s+/).filter(Boolean);
       const startsWith = [];
       const contains = [];
+      const tokenMatches = [];
 
       cachedExerciseSuggestions.forEach(item => {
         const normItem = normalizeSearchText(item);
         if (normItem === query) return;
-        if (normItem.startsWith(query)) startsWith.push(item);
-        else if (normItem.includes(query)) contains.push(item);
+        if (normItem.startsWith(query)) {
+          startsWith.push(item);
+        } else if (normItem.includes(query)) {
+          contains.push(item);
+        } else if (
+          tokens.length > 1 &&
+          tokens.every(t => normItem.includes(t) || (t.length >= 4 && normItem.includes(t.replace(/[oa]s?$/, ''))))
+        ) {
+          tokenMatches.push(item);
+        }
       });
 
-      const matches = [...startsWith, ...contains].slice(0, 7);
+      const matches = [...startsWith, ...contains, ...tokenMatches].slice(0, 7);
       if (!matches.length) {
         hideExSuggestions();
         return;
