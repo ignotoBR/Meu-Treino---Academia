@@ -984,9 +984,13 @@
     .history-meta {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       margin-bottom: 8px;
-      gap: 8px;
+      gap: 10px;
+    }
+
+    .history-meta .btn {
+      flex-shrink: 0;
     }
 
     .badge {
@@ -1001,18 +1005,71 @@
 
     .history-list {
       list-style: none;
-      margin-top: 8px;
+      margin-top: 10px;
       border-top: 1px solid var(--border);
-      padding-top: 8px;
-      font-size: 0.82rem;
+      padding-top: 6px;
+      font-size: 0.83rem;
       color: var(--text-secondary);
     }
 
     .history-list li {
-      padding: 3px 0;
+      padding: 7px 0;
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .history-list li:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .history-list li > span:first-child {
+      min-width: 0;
+      line-height: 1.35;
+    }
+
+    .history-list li > span:last-child,
+    .history-list li > strong:last-child {
+      white-space: nowrap;
+      text-align: right;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .history-list li.history-table-head,
+    .history-list li.history-table-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 48px 84px;
       gap: 8px;
+      align-items: center;
+    }
+
+    .history-list li.history-table-head {
+      padding: 2px 0 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .history-col-sets {
+      text-align: center;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .history-col-weight {
+      text-align: right;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: var(--text);
     }
 
     /* Floating Rest Timer */
@@ -1703,7 +1760,7 @@
         </div>
         
         <p style="text-align:center; font-size:0.75rem; color:var(--muted); margin: 16px 0 24px;">
-         Meu Treino • Versão <strong>1.3.3</strong>
+         Meu Treino • Versão <strong>1.3.4</strong>
         </p>
       </section>
     </main>
@@ -3195,12 +3252,24 @@
           hour: '2-digit', minute: '2-digit'
         });
 
-        const exList = (item.exercises || []).map(ex => `
-          <li>
+        const exRows = (item.exercises || []).map(ex => `
+          <li class="history-table-row">
             <span>${escapeHtml(ex.name)}</span>
-            <span>${ex.setsDone} série(s) • máx ${ex.maxWeight} kg</span>
+            <span class="history-col-sets">${ex.setsDone}x</span>
+            <span class="history-col-weight">${String(ex.maxWeight).replace('.', ',')} kg</span>
           </li>
         `).join('');
+
+        const exListHtml = exRows
+          ? `<ul class="history-list">
+              <li class="history-table-head">
+                <span>Exercício</span>
+                <span style="text-align:center;">Séries</span>
+                <span style="text-align:right;">Carga máx.</span>
+              </li>
+              ${exRows}
+            </ul>`
+          : '';
 
         return `
           <div class="card">
@@ -3215,7 +3284,7 @@
               <span class="badge">${item.completedSets} séries concluídas</span>
               <span class="badge">Volume: ${item.totalVolume.toLocaleString('pt-BR')} kg</span>
             </div>
-            <ul class="history-list">${exList}</ul>
+            ${exListHtml}
           </div>
         `;
       }).join('');
