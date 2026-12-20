@@ -5085,23 +5085,27 @@ function updateTabsArrows() {
           .maybeSingle();
 
         if (error) throw error;
+
         if (data) {
           localStorage.setItem(SUB_CACHE_PREFIX + userId, JSON.stringify(data));
           applySubscriptionState(data);
           return;
         }
+
+        // Se não existe linha no banco, não confia em cache PRO antigo
+        localStorage.removeItem(SUB_CACHE_PREFIX + userId);
+        applySubscriptionState(null);
       } catch (err) {
         console.warn('Falha ao ler user_subscriptions, usando cache local:', err);
+        const cached = localStorage.getItem(SUB_CACHE_PREFIX + userId);
+        if (cached) {
+          try {
+            applySubscriptionState(JSON.parse(cached));
+            return;
+          } catch (_) {}
+        }
+        applySubscriptionState(null);
       }
-
-      const cached = localStorage.getItem(SUB_CACHE_PREFIX + userId);
-      if (cached) {
-        try {
-          applySubscriptionState(JSON.parse(cached));
-          return;
-        } catch (_) {}
-      }
-      applySubscriptionState(null);
     }
 
     function openPaywall(reasonText) {
@@ -5132,10 +5136,9 @@ function updateTabsArrows() {
         }
       }
 
-      // Bloqueia temas exclusivos no plano Grátis (mantém Escuro Verde e Claro Limpo)
       const freeThemes = new Set(['dark-green', 'light']);
       if (!pro && !freeThemes.has(state.theme)) {
-        applyTheme('dark-green', false, false);
+        _origApplyTheme('dark-green', false, false);
       }
       document.querySelectorAll('.theme-option').forEach(btn => {
         const onclickAttr = btn.getAttribute('onclick') || '';
@@ -5163,7 +5166,6 @@ function updateTabsArrows() {
       openModal('aiWorkoutModal');
     }
 
-    // Guarda de limite de fichas manuais (3 no Grátis)
     const _origOpenWorkoutModal = openWorkoutModal;
     openWorkoutModal = function(editId = null) {
       if (!editId && !isProUser() && state.workouts.length >= FREE_WORKOUT_LIMIT) {
@@ -5173,7 +5175,6 @@ function updateTabsArrows() {
       return _origOpenWorkoutModal(editId);
     };
 
-    // Guarda de temas exclusivos (Escuro Verde e Claro Limpo livres no Grátis)
     const _origApplyTheme = applyTheme;
     applyTheme = function(themeId, notify = false, persist = true) {
       const freeThemes = new Set(['dark-green', 'light']);
@@ -5184,7 +5185,6 @@ function updateTabsArrows() {
       return _origApplyTheme(themeId, notify, persist);
     };
 
-    // Guarda de Modo Relógio e Exportar/Importar CSV
     const _origStartWatchMode = startWatchWorkoutMode;
     startWatchWorkoutMode = function() {
       if (!isProUser()) {
@@ -5213,7 +5213,6 @@ function updateTabsArrows() {
       return _origImportCSV(event);
     };
 
-    // Corte de segurança (Hard Cap) no retorno da IA para contas Grátis
     const _origHandleGenerateAI = handleGenerateAIWorkout;
     handleGenerateAIWorkout = async function(e) {
       const pro = isProUser();
@@ -5241,9 +5240,8 @@ function updateTabsArrows() {
       await _origHandleGenerateAI(e);
 
       if (!pro && state.workouts !== prevWorkoutsRef) {
-        const maxTotal = replaceExisting ? FREE_WORKOUT_LIMIT : FREE_WORKOUT_LIMIT;
-        if (state.workouts.length > maxTotal) {
-          state.workouts = state.workouts.slice(0, maxTotal);
+        if (state.workouts.length > FREE_WORKOUT_LIMIT) {
+          state.workouts = state.workouts.slice(0, FREE_WORKOUT_LIMIT);
           if (!state.workouts.some(w => w.id === state.activeWorkoutId)) {
             state.activeWorkoutId = state.workouts[0]?.id || null;
           }
@@ -5255,7 +5253,6 @@ function updateTabsArrows() {
       }
     };
 
-    // Carrega assinatura sempre que entrar na aplicação
     const _origEnterApp = enterApp;
     enterApp = async function(user) {
       await _origEnterApp(user);
@@ -5263,6 +5260,11 @@ function updateTabsArrows() {
         await loadUserSubscription(user.id);
       }
     };
+
+    // Se a sessão já estiver ativa quando o script terminar de carregar, busca a assinatura
+    if (sb && currentUser?.id) {
+      loadUserSubscription(currentUser.id);
+    }
     
   </script>
 </body>
