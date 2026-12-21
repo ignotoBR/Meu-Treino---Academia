@@ -1312,6 +1312,20 @@
       margin-top: 16px;
     }
 
+    #paywallModal .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    #paywallModal .modal-actions .btn {
+      width: 100%;
+      white-space: nowrap;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -1745,17 +1759,28 @@
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      margin: 12px 0 16px;
+      gap: 10px;
+      margin: 14px 0 16px;
       padding: 0;
-      font-size: 0.86rem;
-      color: var(--text-secondary);
     }
 
     .paywall-benefits li {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
+      display: grid;
+      grid-template-columns: 22px minmax(0, 1fr);
+      align-items: start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border-soft);
+      font-size: 0.85rem;
+      line-height: 1.4;
+      color: var(--text-secondary);
+    }
+
+    .paywall-benefits li strong {
+      color: var(--text);
+      font-weight: 700;
     }
     
   </style>
@@ -2222,10 +2247,10 @@
         Desbloqueie recursos avançados para o seu treino.
       </p>
       <ul class="paywall-benefits">
-        <li>✅ <strong>Fichas ilimitadas</strong> (no plano Grátis o limite é de 3 fichas).</li>
-        <li>✅ <strong>Treino com IA ilimitado</strong> (no Grátis tem 1 geração de teste).</li>
-        <li>✅ <strong>Modo Relógio (⌚)</strong> e <strong>todos os temas</strong> desbloqueados.</li>
-        <li>✅ <strong>Exportar e importar planilha (.csv)</strong> e análises completas.</li>
+        <li><span>✅</span><span><strong>Fichas ilimitadas</strong> — no plano Grátis o limite é de 3 fichas.</span></li>
+        <li><span>✅</span><span><strong>Treino com IA ilimitado</strong> — no Grátis você tem 1 geração de teste.</span></li>
+        <li><span>✅</span><span><strong>Modo Relógio (⌚) e todos os temas</strong> — incluindo Rosa Suave e Vem Monstro.</span></li>
+        <li><span>✅</span><span><strong>Planilhas (.csv) e análises</strong> — exporte, importe e acompanhe tudo.</span></li>
       </ul>
       <div class="card" style="background:var(--bg);margin-bottom:12px;padding:12px;">
         <p style="margin:0;font-size:0.8rem;color:var(--text-secondary);">
