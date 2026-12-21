@@ -3339,9 +3339,11 @@
       render();
 
       if (!wasDone) {
-        startTimer(ex.rest || 90, `Descanso — ${ex.name}`);
+        const isPro = typeof isProUser === 'function' && isProUser();
+        if (isPro && state.timerEnabled !== false) {
+          startTimer(ex.rest || 90, `Descanso — ${ex.name}`);
+        }
       }
-    }
 
     function finishWorkout() {
       const workout = getActiveWorkout();
@@ -3462,8 +3464,10 @@
       }
     }
 
-    function startTimer(seconds, label = 'Descanso') {
-      if (state.timerEnabled === false) return;
+    function startTimer(seconds, label = 'Descanso', options = {}) {
+      const force = Boolean(options && options.force);
+      if (!force && state.timerEnabled === false) return;
+    
       clearInterval(timerInterval);
       timerRemaining = Math.max(0, Math.round(seconds));
       timerEndTime = Date.now() + timerRemaining * 1000;
@@ -3475,7 +3479,7 @@
     }
 
     function openTimerQuick() {
-      startTimer(60, 'Cronômetro livre');
+      startTimer(60, 'Cronômetro livre', { force: true });
     }
 
     function adjustTimer(delta) {
