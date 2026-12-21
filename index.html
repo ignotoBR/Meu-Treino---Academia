@@ -2254,6 +2254,17 @@
     const LAST_THEME_KEY = 'meu_treino_last_theme_cloud';
     const CACHE_PREFIX = 'meu_treino_cloud_cache_';
 
+    const FREE_WORKOUT_LIMIT = 3;
+    const SUB_CACHE_PREFIX = 'meu_treino_sub_cache_';
+
+    let userSubscription = {
+      planTier: 'free',
+      isPro: false,
+      expiresAt: null,
+      aiTrialUsed: 0,
+      aiTrialLimit: 1
+    };
+
     const THEMES = [
       { id: 'dark-green',  name: 'Escuro Verde',    desc: 'Padrão academia', bg: '#0b0f14', accent: '#22c55e' },
       { id: 'light',       name: 'Claro Limpo',     desc: 'Alto contraste',  bg: '#f1f5f9', accent: '#2563eb' },
@@ -2876,7 +2887,9 @@
 
     function renderThemeSelectors() {
       const freeThemes = new Set(['dark-green', 'light']);
-      const pro = typeof isProUser === 'function' ? isProUser() : true;
+      const pro = (typeof userSubscription !== 'undefined' && typeof isProUser === 'function')
+        ? isProUser()
+        : true;
 
       const html = THEMES.map(t => {
         const isLocked = !pro && !freeThemes.has(t.id);
@@ -5157,19 +5170,11 @@ function updateTabsArrows() {
     }
 
     /* ---------------- ASSINATURA GRÁTIS / PRO ---------------- */
-    const FREE_WORKOUT_LIMIT = 3;
-    const SUB_CACHE_PREFIX = 'meu_treino_sub_cache_';
-
-    let userSubscription = {
-      planTier: 'free',
-      isPro: false,
-      expiresAt: null,
-      aiTrialUsed: 0,
-      aiTrialLimit: 1
-    };
-
+     
     function isProUser() {
-      if (!userSubscription || !userSubscription.isPro) return false;
+      if (typeof userSubscription === 'undefined' || !userSubscription || !userSubscription.isPro) {
+        return false;
+      }
       if (userSubscription.expiresAt) {
         const exp = Date.parse(userSubscription.expiresAt);
         if (!Number.isNaN(exp) && exp <= Date.now()) return false;
