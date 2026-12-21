@@ -5257,6 +5257,14 @@ function updateTabsArrows() {
       openModal('paywallModal');
     }
 
+    const _origOpenPaywall = openPaywall;
+    openPaywall = function(reason = '') {
+      if (typeof isProUser === 'function' && isProUser()) {
+        return;
+      }
+      return _origOpenPaywall(reason);
+    };
+
     function handlePaywallSubscribeClick() {
       showToast('Assinaturas via Google Play serão ativadas no lançamento na loja.');
     }
