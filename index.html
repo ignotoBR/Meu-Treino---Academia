@@ -623,6 +623,7 @@
       cursor: pointer;
       text-align: left;
       transition: all 0.2s;
+      position: relative;
     }
 
     .theme-option:hover {
@@ -632,6 +633,22 @@
     .theme-option.active {
       border-color: var(--accent);
       background: var(--accent-soft);
+    }
+ 
+
+    .theme-pro-pill {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--warn-soft);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+      line-height: 1.1;
+      pointer-events: none;
     }
 
     .theme-swatch {
@@ -1298,9 +1315,9 @@
     /* Toast */
     .toast {
       position: fixed;
-      top: 16px;
+      top: calc(12px + env(safe-area-inset-top, 0px));
       left: 50%;
-      transform: translateX(-50%) translateY(-80px);
+      transform: translateX(-50%) translateY(-140%);
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--accent);
@@ -1309,14 +1326,38 @@
       font-size: 0.85rem;
       font-weight: 600;
       z-index: 60;
-      transition: transform 0.25s ease;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: transform 0.25s ease, opacity 0.2s ease, visibility 0.2s ease;
       box-shadow: var(--shadow);
       max-width: calc(100% - 32px);
       text-align: center;
     }
 
     .toast.show {
+      opacity: 1;
+      visibility: visible;
       transform: translateX(-50%) translateY(0);
+    }
+
+    .account-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .account-actions-grid .btn {
+      width: 100%;
+      white-space: nowrap;
+      padding: 8px 6px;
+      font-size: 0.78rem;
+    }
+
+    @media (max-width: 480px) {
+      .account-actions-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     .tabs-carousel-wrap {
@@ -1883,9 +1924,9 @@
             </div>
             <button class="btn btn-sm btn-outline" onclick="logout()">🚪 Sair</button>
           </div>
-          <div class="btn-row">
-            <button class="btn btn-outline btn-sm" onclick="forceSyncNow()">☁️ Sincronizar agora</button>
-            <button id="changePasswordBtn" class="btn btn-outline btn-sm" onclick="openModal('passwordModal')">🔑 Alterar senha</button>
+          <div class="account-actions-grid">
+            <button type="button" class="btn btn-outline btn-sm" onclick="forceSyncNow()">☁️ Sincronizar agora</button>
+            <button type="button" id="changePasswordBtn" class="btn btn-outline btn-sm" onclick="openModal('passwordModal')">🔑 Alterar senha</button>
             <button type="button" id="refreshPlanBtn" class="btn btn-outline btn-sm" onclick="refreshSubscriptionNow()">👑 Atualizar plano</button>
           </div>
           <div id="syncErrorBox" class="sync-error-box hidden"></div>
@@ -1921,7 +1962,7 @@
         </div>
         
         <p style="text-align:center; font-size:0.75rem; color:var(--muted); margin: 16px 0 24px;">
-         Meu Treino • Versão <strong>1.4.1</strong>
+         Meu Treino • Versão <strong>1.4.2</strong>
         </p>
       </section>
     </main>
@@ -2386,9 +2427,12 @@
 
     function showToast(msg) {
       const toast = document.getElementById('toast');
-      toast.textContent = msg;
-      toast.classList.add('show');
       clearTimeout(toast._t);
+      toast.classList.remove('show');
+      toast.textContent = msg;
+      requestAnimationFrame(() => {
+        toast.classList.add('show');
+      });
       toast._t = setTimeout(() => toast.classList.remove('show'), 3200);
     }
 
@@ -2831,19 +2875,27 @@
     }
 
     function renderThemeSelectors() {
-      const html = THEMES.map(t => `
-        <button
-          type="button"
-          class="theme-option ${state.theme === t.id ? 'active' : ''}"
-          onclick="applyTheme('${t.id}', true, true)"
-        >
-          <span class="theme-swatch" style="background:${t.bg};--swatch-accent:${t.accent};"></span>
-          <span>
-            <span class="theme-name">${t.name}</span>
-            <span class="theme-desc">${t.desc}</span>
-          </span>
-        </button>
-      `).join('');
+      const freeThemes = new Set(['dark-green', 'light']);
+      const pro = typeof isProUser === 'function' ? isProUser() : true;
+
+      const html = THEMES.map(t => {
+        const isLocked = !pro && !freeThemes.has(t.id);
+        return `
+          <button
+            type="button"
+            data-theme-id="${t.id}"
+            class="theme-option ${state.theme === t.id ? 'active' : ''}"
+            onclick="applyTheme('${t.id}', true, true)"
+          >
+            <span class="theme-swatch" style="background:${t.bg};--swatch-accent:${t.accent};"></span>
+            <span>
+              <span class="theme-name">${t.name}</span>
+              <span class="theme-desc">${t.desc}</span>
+            </span>
+            ${isLocked ? '<span class="theme-pro-pill">👑 PRO</span>' : ''}
+          </button>
+        `;
+      }).join('');
 
       const settingsGrid = document.getElementById('settingsThemeGrid');
       const modalGrid = document.getElementById('modalThemeGrid');
@@ -5201,12 +5253,13 @@ function updateTabsArrows() {
       if (!pro && !freeThemes.has(state.theme)) {
         _origApplyTheme('dark-green', false, false);
       }
+
+      renderThemeSelectors();
+
       document.querySelectorAll('.theme-option').forEach(btn => {
-        const onclickAttr = btn.getAttribute('onclick') || '';
-        const match = onclickAttr.match(/applyTheme\('([^']+)'/);
-        const themeId = match ? match[1] : '';
+        const themeId = btn.dataset.themeId || '';
         const locked = !pro && themeId && !freeThemes.has(themeId);
-        btn.style.opacity = locked ? '0.62' : '1';
+        btn.style.opacity = locked ? '0.65' : '1';
         btn.title = locked ? 'Recurso exclusivo do plano PRO' : '';
       });
     }
