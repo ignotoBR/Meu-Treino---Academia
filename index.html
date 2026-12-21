@@ -3785,14 +3785,6 @@
         : 'Timer de descanso desativado.'
     );
   }
-
-  state.timerEnabled = wantEnable;
-  if (!state.timerEnabled) {
-    closeTimer();
-  }
-  saveState(true);
-  showToast(state.timerEnabled ? 'Timer de descanso ativado.' : 'Timer de descanso desativado.');
-}
     
     function exportHistoryCSV() {
       if (!state.history.length) {
@@ -5333,6 +5325,12 @@ function updateTabsArrows() {
         btn.style.opacity = locked ? '0.65' : '1';
         btn.title = locked ? 'Recurso exclusivo do plano PRO' : '';
       });
+
+      const timerChk = document.getElementById('toggleTimerEnabled');
+      if (timerChk && !pro) {
+        timerChk.checked = false;
+        state.timerEnabled = false;
+     }
     }
 
     function handleOpenAIModal() {
