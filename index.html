@@ -131,6 +131,64 @@
       --radius: 14px;
     }
 
+    [data-theme="rose-light"] {
+      --bg: #fdf2f8;
+      --header-bg: rgba(253, 242, 248, 0.92);
+      --surface: #ffffff;
+      --surface-2: #fce7f3;
+      --border: #f9a8d4;
+      --border-soft: rgba(244, 114, 182, 0.35);
+      --text: #3b0724;
+      --text-secondary: #6b1d45;
+      --muted: #9d4edd;
+      --accent: #ec4899;
+      --accent-hover: #f472b6;
+      --accent-dark: #db2777;
+      --accent-soft: rgba(236, 72, 153, 0.14);
+      --accent-border: rgba(236, 72, 153, 0.42);
+      --accent-text: #ffffff;
+      --accent-badge-text: #be185d;
+      --danger: #e11d48;
+      --danger-soft: rgba(225, 29, 72, 0.12);
+      --danger-border: rgba(225, 29, 72, 0.35);
+      --danger-text: #be123c;
+      --warn-soft: rgba(217, 119, 6, 0.14);
+      --warn-border: rgba(217, 119, 6, 0.38);
+      --warn-text: #b45309;
+      --timer-bg: #fff1f7;
+      --shadow: 0 8px 24px rgba(190, 24, 93, 0.14);
+      --radius: 14px;
+    }
+
+    [data-theme="monster-dark"] {
+      --bg: #050506;
+      --header-bg: rgba(5, 5, 6, 0.94);
+      --surface: #111114;
+      --surface-2: #1c1c21;
+      --border: #2e2e36;
+      --border-soft: rgba(220, 38, 38, 0.25);
+      --text: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --muted: #94a3b8;
+      --accent: #dc2626;
+      --accent-hover: #ef4444;
+      --accent-dark: #991b1b;
+      --accent-soft: rgba(220, 38, 38, 0.18);
+      --accent-border: rgba(239, 68, 68, 0.48);
+      --accent-text: #ffffff;
+      --accent-badge-text: #fca5a5;
+      --danger: #f43f5e;
+      --danger-soft: rgba(244, 63, 94, 0.16);
+      --danger-border: rgba(244, 63, 94, 0.38);
+      --danger-text: #fda4af;
+      --warn-soft: rgba(234, 179, 8, 0.14);
+      --warn-border: rgba(234, 179, 8, 0.38);
+      --warn-text: #fde047;
+      --timer-bg: #0c0c0f;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.72);
+      --radius: 14px;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -1828,6 +1886,7 @@
           <div class="btn-row">
             <button class="btn btn-outline btn-sm" onclick="forceSyncNow()">☁️ Sincronizar agora</button>
             <button id="changePasswordBtn" class="btn btn-outline btn-sm" onclick="openModal('passwordModal')">🔑 Alterar senha</button>
+            <button type="button" id="refreshPlanBtn" class="btn btn-outline btn-sm" onclick="refreshSubscriptionNow()">👑 Atualizar plano</button>
           </div>
           <div id="syncErrorBox" class="sync-error-box hidden"></div>
         </div>
@@ -1862,7 +1921,7 @@
         </div>
         
         <p style="text-align:center; font-size:0.75rem; color:var(--muted); margin: 16px 0 24px;">
-         Meu Treino • Versão <strong>1.4.0</strong>
+         Meu Treino • Versão <strong>1.4.1</strong>
         </p>
       </section>
     </main>
@@ -2158,7 +2217,9 @@
       { id: 'dark-green',  name: 'Escuro Verde',    desc: 'Padrão academia', bg: '#0b0f14', accent: '#22c55e' },
       { id: 'light',       name: 'Claro Limpo',     desc: 'Alto contraste',  bg: '#f1f5f9', accent: '#2563eb' },
       { id: 'dark-orange', name: 'Grafite Laranja', desc: 'Estilo energia',  bg: '#111113', accent: '#f97316' },
-      { id: 'dark-blue',   name: 'Azul Noturno',    desc: 'Visual moderno',  bg: '#080d1a', accent: '#38bdf8' }
+      { id: 'dark-blue',   name: 'Azul Noturno',    desc: 'Visual moderno',  bg: '#080d1a', accent: '#38bdf8' },
+      { id: 'rose-light',   name: 'Rosa Suave',     desc: 'Delicado & clean', bg: '#fdf2f8', accent: '#ec4899' },
+      { id: 'monster-dark', name: 'Vem Monstro',    desc: 'Hardcore vermelho', bg: '#050506', accent: '#dc2626' }
     ];
 
     const isSupabaseConfigured =
@@ -5145,7 +5206,8 @@ function updateTabsArrows() {
         const match = onclickAttr.match(/applyTheme\('([^']+)'/);
         const themeId = match ? match[1] : '';
         const locked = !pro && themeId && !freeThemes.has(themeId);
-        btn.style.opacity = locked ? '0.6' : '1';
+        btn.style.opacity = locked ? '0.62' : '1';
+        btn.title = locked ? 'Recurso exclusivo do plano PRO' : '';
       });
     }
 
@@ -5264,6 +5326,26 @@ function updateTabsArrows() {
     // Se a sessão já estiver ativa quando o script terminar de carregar, busca a assinatura
     if (sb && currentUser?.id) {
       loadUserSubscription(currentUser.id);
+    }
+
+    async function refreshSubscriptionNow() {
+      if (!sb || !currentUser?.id) return;
+      const btn = document.getElementById('refreshPlanBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ Atualizando...';
+      }
+
+      try {
+        localStorage.removeItem(SUB_CACHE_PREFIX + currentUser.id);
+        await loadUserSubscription(currentUser.id);
+        showToast(isProUser() ? '👑 Plano PRO ativo!' : 'Plano Grátis atualizado.');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '👑 Atualizar plano';
+        }
+      }
     }
     
   </script>
