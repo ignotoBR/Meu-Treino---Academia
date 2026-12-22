@@ -1829,6 +1829,15 @@
         <div class="form-group">
           <label for="loginPassword">Senha</label>
           <input type="password" id="loginPassword" class="form-control" placeholder="Digite sua senha" autocomplete="current-password" required />
+          <div style="text-align:right; margin-top:-4px; margin-bottom:10px;">
+            <button
+              type="button"
+              onclick="handleForgotPassword()"
+              style="background:none;border:none;color:var(--accent);font-size:0.8rem;font-weight:600;cursor:pointer;padding:0;"
+            >
+              Esqueci minha senha
+            </button>
+          </div>
         </div>
         <button type="submit" id="loginSubmitBtn" class="btn btn-primary btn-block" style="margin-top: 6px;">Entrar no Aplicativo</button>
       </form>
@@ -2794,6 +2803,33 @@
       }
     }
 
+    async function handleForgotPassword() {
+      showAuthAlert('');
+      if (!sb) {
+        showAuthAlert('Supabase não configurado.');
+        return;
+      }
+    
+      const emailInput = document.getElementById('loginEmail');
+      const email = (emailInput?.value || '').trim();
+    
+      if (!email) {
+        showAuthAlert('Digite seu e-mail no campo acima e clique em "Esqueci minha senha".', 'warn');
+        emailInput?.focus();
+        return;
+      }
+    
+      const redirectTo = window.location.origin + window.location.pathname;
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
+    
+      if (error) {
+        showAuthAlert(translateAuthError(error.message));
+        return;
+      }
+    
+      showAuthAlert('Enviamos um link de recuperação para o seu e-mail. Abra-o para definir uma nova senha.', 'info');
+    }
+
     async function enterApp(user) {
       if (!user) return;
       if (currentUser && currentUser.id === user.id) return;
@@ -2884,10 +2920,10 @@
     async function handleChangePassword(e) {
       e.preventDefault();
       if (!sb || !currentUser) return;
-
+    
       const newPwd = document.getElementById('newPwd').value;
       const confirmNewPwd = document.getElementById('confirmNewPwd').value;
-
+    
       if (newPwd.length < 6) {
         alert('A nova senha deve ter pelo menos 6 caracteres.');
         return;
@@ -2896,13 +2932,17 @@
         alert('A confirmação da nova senha não confere.');
         return;
       }
-
+    
       const { error } = await sb.auth.updateUser({ password: newPwd });
       if (error) {
         alert(translateAuthError(error.message));
         return;
       }
-
+    
+      if (window.location.hash) {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+    
       document.getElementById('passwordForm').reset();
       closeModal('passwordModal');
       showToast('Senha atualizada na nuvem!');
@@ -4197,6 +4237,14 @@
       }
 
       sb.auth.onAuthStateChange(async (event, session) => {
+        if (event === 'PASSWORD_RECOVERY' && session?.user) {
+          await enterApp(session.user);
+          document.getElementById('changePasswordBtn')?.classList.remove('hidden');
+          openModal('passwordModal');
+          showToast('Digite sua nova senha para concluir a recuperação.');
+          return;
+        }
+      
         if (session && session.user) {
           await enterApp(session.user);
         }
