@@ -5245,6 +5245,11 @@ function updateTabsArrows() {
         aiTrialUsed: Math.max(0, parseInt(row?.ai_trial_used, 10) || 0),
         aiTrialLimit: Math.max(1, parseInt(row?.ai_trial_limit, 10) || 1)
       };
+    
+      if (isProUser()) {
+        closeModal('paywallModal');
+      }
+    
       renderSubscriptionUI();
     }
 
@@ -5447,6 +5452,8 @@ function updateTabsArrows() {
       await _origEnterApp(user);
       if (user?.id) {
         await loadUserSubscription(user.id);
+        if (typeof renderSubscriptionUI === 'function') renderSubscriptionUI();
+        if (typeof renderThemeSelectors === 'function') renderThemeSelectors();
       }
     };
 
