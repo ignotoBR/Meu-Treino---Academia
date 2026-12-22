@@ -1829,16 +1829,17 @@
         <div class="form-group">
           <label for="loginPassword">Senha</label>
           <input type="password" id="loginPassword" class="form-control" placeholder="Digite sua senha" autocomplete="current-password" required />
-          <div style="text-align:right; margin-top:-4px; margin-bottom:10px;">
+          <div style="display:flex; justify-content:flex-end; margin-top:8px; margin-bottom:14px;">
             <button
               type="button"
               onclick="handleForgotPassword()"
-              style="background:none;border:none;color:var(--accent);font-size:0.8rem;font-weight:600;cursor:pointer;padding:0;"
+              style="background:none;border:none;color:var(--accent);font-size:0.82rem;font-weight:600;cursor:pointer;padding:2px 0;"
             >
               Esqueci minha senha
             </button>
           </div>
         </div>
+        <div id="forgotPasswordAlert" class="auth-alert" style="margin-top:-4px; margin-bottom:12px;"></div>
         <button type="submit" id="loginSubmitBtn" class="btn btn-primary btn-block" style="margin-top: 6px;">Entrar no Aplicativo</button>
       </form>
 
@@ -2702,6 +2703,11 @@
 
     function switchAuthMode(mode) {
       showAuthAlert('');
+      const forgotBox = document.getElementById('forgotPasswordAlert');
+      if (forgotBox) {
+        forgotBox.className = 'auth-alert';
+        forgotBox.textContent = '';
+      }
       const isLogin = mode === 'login';
       document.getElementById('tabLoginBtn').classList.toggle('active', isLogin);
       document.getElementById('tabRegisterBtn').classList.toggle('active', !isLogin);
@@ -2805,8 +2811,18 @@
 
     async function handleForgotPassword() {
       showAuthAlert('');
+      const localBox = document.getElementById('forgotPasswordAlert');
+      const setLocalAlert = (msg, type = 'info') => {
+        if (!localBox) return;
+        localBox.className = msg ? `auth-alert ${type}` : 'auth-alert';
+        localBox.textContent = msg || '';
+        localBox.style.marginTop = '-4px';
+        localBox.style.marginBottom = '12px';
+      };
+      setLocalAlert('');
+    
       if (!sb) {
-        showAuthAlert('Supabase não configurado.');
+        setLocalAlert('Supabase não configurado.', 'error');
         return;
       }
     
@@ -2814,7 +2830,7 @@
       const email = (emailInput?.value || '').trim();
     
       if (!email) {
-        showAuthAlert('Digite seu e-mail no campo acima e clique em "Esqueci minha senha".', 'warn');
+        setLocalAlert('Preencha o campo E-mail acima e clique em "Esqueci minha senha".', 'warn');
         emailInput?.focus();
         return;
       }
@@ -2823,12 +2839,12 @@
       const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
     
       if (error) {
-        showAuthAlert(translateAuthError(error.message));
+        setLocalAlert(translateAuthError(error.message), 'error');
         return;
       }
     
-      showAuthAlert('Enviamos um link de recuperação para o seu e-mail. Abra-o para definir uma nova senha.', 'info');
-    }
+      setLocalAlert('Enviamos um link de recuperação para o seu e-mail. Abra-o para definir uma nova senha.', 'info');
+    }  
 
     async function enterApp(user) {
       if (!user) return;
