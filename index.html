@@ -2565,7 +2565,8 @@
           client_id: GOOGLE_CLIENT_ID,
           callback: handleGoogleCredentialResponse,
           nonce: hashedNonce,
-          use_fedcm_for_prompt: true
+          use_fedcm_for_prompt: false,
+          auto_select: false
         });
 
         container.innerHTML = '';
@@ -2864,6 +2865,9 @@
         } catch (_) {
           try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {}
         }
+      }
+      if (window.google?.accounts?.id?.disableAutoSelect) {
+        try { window.google.accounts.id.disableAutoSelect(); } catch (_) {}
       }
       currentUser = null;
       enteringUserId = null;
