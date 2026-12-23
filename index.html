@@ -355,7 +355,6 @@ em{font-style:normal;font-weight:800;font-size:10px;background:var(--sky);color:
 .setGrid.head .priorButton{font-size:inherit;color:var(--accent);min-height:36px}
 .setGrid .last{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.25;font-variant-numeric:tabular-nums}
 .setGrid .last small{font-size:11px;letter-spacing:0;margin:2px 0 0}
-.setGrid.noPairs{grid-template-columns:36px minmax(0,1fr) minmax(0,1fr) 46px;gap:12px}
 .summaryRef,.noReference{margin:0 14px 4px;display:flex;align-items:center;gap:6px;font-size:12px;line-height:1.35}
 .summaryRef{width:calc(100% - 28px);background:var(--sky);color:var(--accent);padding:9px 10px;border-radius:10px;min-height:42px;text-align:left;font-weight:600}
 .summaryRef strong{margin-left:auto;font-weight:700;color:var(--ink);text-align:right}
@@ -370,7 +369,7 @@ em{font-style:normal;font-weight:800;font-size:10px;background:var(--sky);color:
 .pastExercise .grow{font-weight:600}
 .pastExercise .count{font-size:12px;color:var(--muted)}
 .summaryMax{font-size:13px;color:var(--muted);margin-top:5px}
-@media(max-width:369px){.setGrid.noPairs{gap:7px}.summaryRef{padding:8px;gap:4px;width:calc(100% - 18px);margin-inline:9px}.pastPair{padding:5px 7px}}
+@media(max-width:369px){.summaryRef{padding:8px;gap:4px;width:calc(100% - 18px);margin-inline:9px}.pastPair{padding:5px 7px}}
 @media(min-width:890px){.summaryRef,.noReference{font-size:13px}.setGrid.head .priorButton{min-height:42px}}
 </style></head>
 <body>
@@ -722,7 +721,7 @@ em{font-style:normal;font-weight:800;font-size:10px;background:var(--sky);color:
 <script>
 
     // =========================================================================
-    // MEU TREINO 1.5.2 • Guia rápido para editar este arquivo
+    // MEU TREINO 1.5.3 • Guia rápido para editar este arquivo
     // Use Ctrl+F para localizar cada parte.
     // - THEMES e [data-theme=...] definem as opções e cores.
     // - normalizeState lê fichas e históricos das versões anteriores.
@@ -3108,7 +3107,6 @@ function work(){
  const p=plan(),e=active()
  if(!p||!e)return emptyWorkout(p)
  const a=completed(),n=countAll(),ref=comparisons(e,p)
- const gridClass=ref.byNumber.size?'':' noPairs'
  const next=e.sets.findIndex(s=>!s.ok)
  return `<div class="workgrid"><div class="stack">
  <div class="hero">${wave}<div class="grow"><button class="pick" onclick="choosePlan()" aria-label="Trocar ficha, atual ${p.id}">Ficha ${p.id} ${icon('down',15)}</button><h1>${html(p.name)}</h1><p>${html(p.focus)}</p></div>
@@ -3116,8 +3114,8 @@ function work(){
  <section class="card" id="active"><div class="exTop">${drawing(e)}<div class="grow"><h2>${html(e.name)}</h2><small>${html([e.eq,muscleName(e)].filter(Boolean).join(" · "))} · ${e.rest} s</small></div>${ico('more','exerciseMenu()','Opções do exercício','',24)}</div>
  ${e.note?`<p class="note">${html(e.note)}</p>`:''}
  ${comparisonHeader(ref)}
- <div class="setGrid head${gridClass}"><span>Série</span>${ref.byNumber.size?'<button type="button" onclick="previous()" class="priorButton" title="Ver séries anteriores">Anterior</button>':''}<span>Reps</span><span>kg</span><span>Feito</span></div>
- ${e.sets.map((s,i)=>{return `<div class="setGrid line${gridClass} ${s.ok?'done':i===next?'next':''}"><span class="num">${i+1}</span>
+ <div class="setGrid head"><span>Série</span><button type="button" onclick="previous()" class="priorButton" title="Ver séries anteriores">Anterior</button><span>Reps</span><span>kg</span><span>Feito</span></div>
+ ${e.sets.map((s,i)=>{return `<div class="setGrid line ${s.ok?'done':i===next?'next':''}"><span class="num">${i+1}</span>
  ${comparisonCell(ref,i+1)}
  ${['reps','kg'].map(k=>`<input type="text" maxlength="9" inputmode="${k==='kg'?'decimal':'numeric'}" autocomplete="off" aria-label="${k==='kg'?'Carga em kg':'Repetições'} da série ${i+1}" value="${html(String(s[k]).replace('.',','))}" onfocus="this.select()" onchange="editSet(${i},'${k}',this)" onkeydown="if(event.key==='Enter') this.blur()">`).join('')}
  <button aria-pressed="${s.ok}" class="tick" aria-label="${s.ok?'Desmarcar':'Concluir'} série ${i+1}" onclick="tick(${i})"><span>${icon('check',21)}</span></button></div>`}).join('')}
@@ -3240,11 +3238,10 @@ function comparisonHeader(info) {
  if (!last) return `<div class="noReference">${icon('history',16)} Sem registro anterior</div>`
  if (info.byNumber.size && last.ex.sets.length) return ''
  return `<button type="button" class="summaryRef" onclick="previous()">
-  ${icon('history',17)}<span>Anterior · ${shortDate(last.time)}</span>
+  ${icon('history',17)}<span>Resumo · ${shortDate(last.time)}</span>
   <strong>${setCount(last.ex)} · máx. ${fmt(last.ex.maxWeight)} kg</strong>${icon('right',14)}</button>`
 }
 function comparisonCell(info,number) {
- if (!info.byNumber.size) return ''
  const match = info.byNumber.get(number)
  if (!match) return '<span class="last" aria-label="Sem registro desta série">—</span>'
  const {set,session} = match
@@ -3256,7 +3253,7 @@ function previous() {
  const e=active(), records=previousRecords(e,plan())
  const summaryOnly = records[0] && !records[0].ex.sets.length
  const hint = summaryOnly
-  ? 'O último treino só tem o resumo. Quando há detalhes de outros dias, a data aparece junto de cada série.'
+  ? 'O último treino só tem o resumo. O traço (—) indica que faltam os dados daquela série. Ao finalizar um treino, as séries marcadas ficam disponíveis para a próxima comparação.'
   : 'Anterior mostra o registro mais recente de cada série. Se as datas forem diferentes, elas aparecem abaixo dos valores.'
  sheet(e.name,`<div class="stack priorSheet">
  ${records.length?`<p class="sub">${hint}</p>`:'Finalize um treino com este exercício para começar a comparar.'}
@@ -3501,7 +3498,7 @@ function settings(){
  <div class="pair"><button class="btn" onclick="exportHistoryCSV()">Exportar CSV</button><button class="btn" onclick="isProUser()?by('csvFile').click():openPaywall('A importação de planilhas faz parte do plano PRO.')">Importar CSV</button></div>
  <input hidden type="file" id="csvFile" accept=".csv,text/csv" onchange="importHistoryCSV(event)"></section>
  <details class="card pad"><summary class="between bold">Limpar treinos da conta ${icon('down',18)}</summary><p class="sub sectionTitle">Apaga todas as fichas e o histórico desta conta.</p><button class="btn wide danger" onclick="clearAllData()">${icon('trash',17)} Zerar meus treinos</button></details>
- <p class="sub">Meu Treino · 1.5.2</p></div></div></div>`
+ <p class="sub">Meu Treino · 1.5.3</p></div></div></div>`
 }
 
     function buildBodyMapSVG(muscles) {
