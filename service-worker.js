@@ -1,4 +1,6 @@
-const CACHE_NAME = 'meu-treino-v1.4.2';
+const CACHE_NAME = 'meu-treino-v1.5.0';
+// Armazenar apenas a biblioteca pública, sem incluir consultas ou sessões.
+const SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 const ASSETS = [
   './',
   './index.html',
@@ -8,15 +10,19 @@ const ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then(async cache => {
+      await cache.addAll(ASSETS);
+      try { await cache.add(new Request(SDK, {mode: 'cors', credentials: 'omit'})); }
+      catch (_) { /* A próxima abertura com internet tentará de novo. */ }
+    })
   );
-  self.skipWaiting();
+  // A nova versão assume depois que as abas anteriores forem fechadas.
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => ['meu-treino-v1.4.2','meu-treino-v1.4.3-teste'].includes(k)).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();
@@ -25,8 +31,21 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
+  if (event.request.method === 'GET' && url.href === SDK) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const hit = await cache.match(SDK);
+      if (hit) return hit;
+      const res = await fetch(event.request);
+      if (res.ok) await cache.put(SDK, res.clone()).catch(() => {});
+      return res;
+    })());
+    return;
+  }
+
   // Não faz cache de chamadas de API (Supabase / Groq)
-  if (event.request.method !== 'GET' || url.origin !== self.location.origin) {
+  const allowed = ASSETS.some(path => new URL(path, self.registration.scope).href === url.href);
+  if (event.request.method !== 'GET' || url.origin !== self.location.origin || !allowed) {
     return;
   }
 
@@ -40,7 +59,12 @@ self.addEventListener('fetch', (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(event.request))
+      .catch(async () => {
+        const cache = await caches.open(CACHE_NAME);
+        return await cache.match(event.request) ||
+          (event.request.mode === 'navigate' && await cache.match('./index.html')) ||
+          Response.error();
+      })
   );
 });
 
