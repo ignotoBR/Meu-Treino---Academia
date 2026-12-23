@@ -372,6 +372,97 @@ em{font-style:normal;font-weight:800;font-size:10px;background:var(--sky);color:
 .summaryMax{font-size:13px;color:var(--muted);margin-top:5px}
 @media(max-width:369px){.summaryRef{padding:8px;gap:4px;width:calc(100% - 18px);margin-inline:9px}.pastPair{padding:5px 7px}}
 @media(min-width:890px){.summaryRef,.noReference{font-size:13px}.setGrid.head .priorButton{min-height:42px}}
+
+/* Primeiro acesso, exercícios e planejamento semanal */
+.equip>svg{display:block;width:100%;height:100%;padding:1px}
+.ex-suggestion-item{align-items:center;gap:10px;padding:7px 10px;line-height:1.28}
+.ex-suggestion-item .equip{width:38px;height:38px;border-radius:11px}
+.ex-suggestion-muscle{font-size:.8125rem;max-width:32%;font-weight:500}
+.buildTraining{gap:15px;padding-top:5px}
+.buildTraining fieldset{min-width:0;margin:0;border:0;padding:0}
+.buildTraining legend,.buildTraining .trialName{font-size:1rem;font-weight:700;padding:0}
+.buildTraining legend{margin-bottom:9px}
+.buildTraining .form-control{font-weight:500;min-height:48px}
+.weekChoices{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(4px,1.45vw,8px)}
+.weekChoices label{position:relative;cursor:pointer;touch-action:manipulation}
+.weekChoices input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.weekChoices span{display:grid;place-items:center;min-height:48px;background:var(--field);border:1px solid var(--line);border-radius:12px;font-weight:700;font-size:1.0625rem}
+.weekChoices input:checked+span{background:var(--action);color:var(--on-action);border-color:transparent}
+.weekChoices input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+@media(hover:hover){.weekChoices input:hover+span{border-color:var(--accent)}}
+.planHint{margin-top:7px;color:var(--muted);font-size:.875rem;line-height:1.4}
+.weekSummary{display:grid;gap:6px;background:var(--spot);padding:14px 16px;border-radius:15px}
+.weekSummary strong{font-size:1.0625rem;color:var(--ink);letter-spacing:-.02em}
+.weekSummary p{font-size:.9375rem;line-height:1.45;color:var(--muted)}
+.weekSummary .weekOrder{color:var(--accent);font-size:1.0625rem;font-weight:700;word-spacing:.13em;overflow-wrap:anywhere}
+.weekSummary .weekOrder:empty{display:none}
+@media(forced-colors:active){.weekChoices input:checked+span{outline:3px solid Highlight;outline-offset:-4px}}
+
+
+.intro{display:grid;gap:22px;padding:4px 0 12px}.introHero{min-height:176px;padding:22px 20px;justify-content:space-between;background:radial-gradient(ellipse at 99% 25%,#ffffff14,transparent 55%),var(--banner)}
+.introCopy{max-width:57%;z-index:1}
+.introHero h1{font-size:clamp(1.65rem,7.7vw,2.25rem);letter-spacing:-.045em;line-height:1.03;margin:0 0 10px;text-wrap:balance}
+.introHero p{font-size:.93rem;line-height:1.4;max-width:26ch;color:#fff}
+.welcomeArt{position:absolute;right:-3.5%;width:48%;color:#a6ffce;filter:drop-shadow(0 8px 7px #002d4455)}
+[data-theme=dark-blue] .welcomeArt,[data-theme=light] .welcomeArt{color:#6edfff}
+[data-theme=monster-dark] .welcomeArt,[data-theme=dark-orange] .welcomeArt{color:#ffb275}
+[data-theme=rose-light] .welcomeArt{color:#ffaad2}
+.introChoices{display:grid;gap:12px;align-content:center}.introChoices h2{margin:0 0 2px;font-size:1.31rem}
+.startOption{min-height:88px;display:flex;align-items:center;gap:15px;padding:16px;text-align:left;justify-content:flex-start;font-size:1.0625rem;letter-spacing:-.018em;line-height:1.25;border-radius:17px}
+.startOption small{margin-top:5px;font-size:.91rem;letter-spacing:0}
+.entryLogo{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:14px;color:var(--accent);background:var(--sky)}
+.startOption.featured{border-color:color-mix(in srgb,var(--accent) 64%,var(--white));background:linear-gradient(100deg,var(--spot),var(--white))}
+.featured .entryLogo{background:var(--action);color:var(--on-action)}
+.startOption:hover{border-color:var(--accent)}
+.tryOne{font-size:.94rem;gap:10px;justify-self:center}
+.helpText{font-size:1rem;line-height:1.45;color:var(--muted)}
+.helpText b{color:var(--ink)}
+.trialName,.trialLine label,.trialLine button{display:grid;font-weight:700;font-size:.925rem;gap:7px}
+.trialLine{display:grid;grid-template-columns:1fr 1fr 64px;align-items:end;gap:13px;text-align:center}
+.trialLine .form-control{text-align:center;font-size:1.1rem}
+.trialLine button{justify-items:center;gap:7px}
+.sampleCheck{width:46px;height:46px;border-radius:14px;border:2px solid var(--accent);display:grid;place-items:center;color:var(--accent);background:var(--sky)}
+#oneSet .helpText{margin-top:18px}
+#oneSet .text{font-size:1rem}
+.sampleItem{cursor:pointer;gap:12px}
+.sampleItem .grow{font-weight:700}.sampleItem small{font-size:.875rem}
+.sampleItem input{flex:none;width:23px;height:23px;margin:0}
+.demoSuccess{background:var(--spot);border:1px solid var(--line);border-radius:17px;display:grid;gap:8px;padding:19px;overflow-wrap:anywhere}
+.demoSuccess span{display:flex;align-items:center;gap:9px;color:var(--accent);font-weight:700}
+.demoSuccess strong{font-size:1.4rem;line-height:1.2;letter-spacing:-.03em}
+.firstTip{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;color:var(--ink);background:var(--spot);border:1px solid var(--line);font-size:.94rem;line-height:1.4;border-radius:14px}
+.firstTip svg{color:var(--accent);margin-top:2px}
+.firstTip b{color:var(--accent)}
+#sheet .btn,.modal-actions .btn{font-size:1rem}
+#aiWorkoutForm .trialName select{appearance:none;padding-right:34px;background-image:linear-gradient(45deg, transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 19px) 52%, calc(100% - 13px) 52%;background-size:6px 6px;background-repeat:no-repeat}
+@media(max-width:370px){.intro{gap:16px}.introChoices{gap:9px}.introHero{padding:16px}.introHero p{font-size:.89rem}.startOption{padding:13px;gap:12px}.startOption small{font-size:.875rem}}
+@media(min-width:890px){.intro{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;gap:clamp(32px,5vw,74px);padding:5vh 0 0}
+.introHero{align-items:flex-start;padding:36px 34px;min-height:493px;border-radius:28px}
+.introCopy{max-width:100%}
+.welcomeArt{width:67%;bottom:-1%;right:-1%}
+.introHero h1{font-size:clamp(2.6rem,4vw,3.4rem)}
+.introHero p{font-size:1.15rem;line-height:1.45;max-width:31ch}
+.introChoices h2{font-size:1.63rem;margin-bottom:9px}
+.startOption{padding:21px;font-size:1.15rem}
+.startOption small{font-size:1rem}
+.tryOne{margin-top:4px}
+
+}
+
+@media(max-width:369px){.introHero h1{font-size:1.55rem}}
+@media(min-width:890px){.introHero{min-height:520px}.welcomeArt{width:62%}.introHero p{max-width:32ch}}
+#aiWorkoutForm .trialName{min-width:0;align-content:end;font-size:.93rem}
+#aiWorkoutForm .form-row{align-items:end}
+#aiWorkoutForm .planHint:empty{display:none}
+#aiWorkoutForm .btn{font-size:1rem}
+#aiWorkoutForm #aiReplaceRow{cursor:pointer;font-weight:600}
+#aiWorkoutForm #aiReplaceWorkouts{flex-shrink:0;margin:0}
+#aiWorkoutForm[aria-busy=true] :is(input,select){pointer-events:none}
+#aiWorkoutForm #aiTrialInfo,#aiWorkoutForm #aiError{margin:0}
+#aiWorkoutForm .weekSummary{margin:0}
+#aiWorkoutForm select.form-control{padding-left:9px}
+@media(max-width:380px){#aiWorkoutForm .form-row{grid-template-columns:minmax(0,1fr)}}
+
 </style></head>
 <body>
 
@@ -591,77 +682,73 @@ em{font-style:normal;font-weight:800;font-size:10px;background:var(--sky);color:
 
   <!-- MODAL: MONTAR TREINO COM IA -->
   <div id="aiWorkoutModal" class="modal-backdrop">
-    <div class="modal" role="dialog" aria-modal="true">
-      <h2>✨ Montar Treino com IA</h2>
-      <form id="aiWorkoutForm" onsubmit="handleGenerateAIWorkout(event)">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="aiHeading">
+      <h2 id="aiHeading">Montar com IA</h2>
+      <form id="aiWorkoutForm" class="stack buildTraining" onsubmit="handleGenerateAIWorkout(event)">
+        <fieldset>
+          <legend>Dias de treino por semana</legend>
+          <div class="weekChoices" id="aiDays"></div>
+          <p class="planHint">A frequência ajuda a IA a distribuir os exercícios e os períodos de descanso.</p>
+        </fieldset>
+        <label id="aiReplaceRow" class="row" hidden>
+          <input type="checkbox" id="aiReplaceWorkouts" onchange="refreshAIChoices('replace')">
+          Substituir minhas fichas atuais
+        </label>
+        <fieldset>
+          <legend id="aiCountLabel">Quantas fichas diferentes quer criar?</legend>
+          <div class="weekChoices" id="aiCount"></div>
+          <p class="planHint" id="aiLimit"></p>
+        </fieldset>
+        <div class="weekSummary" id="aiSummary" role="status" aria-atomic="true">
+          <strong id="aiCountText"></strong>
+          <p id="aiOrder" class="weekOrder"></p>
+          <p id="aiRotation"></p>
+        </div>
         <div class="form-row">
-          <div class="form-group">
-            <label for="aiGoal">Objetivo</label>
+          <label class="trialName">Objetivo
             <select id="aiGoal" class="form-control">
               <option value="Hipertrofia (ganho de massa)">Hipertrofia</option>
               <option value="Emagrecimento e definição">Emagrecimento</option>
               <option value="Ganho de força">Força</option>
               <option value="Condicionamento físico">Condicionamento</option>
             </select>
-          </div>
-          <div class="form-group">
-            <label for="aiLevel">Nível</label>
+          </label>
+          <label class="trialName">Nível
             <select id="aiLevel" class="form-control">
               <option value="Iniciante">Iniciante</option>
               <option value="Intermediário" selected>Intermediário</option>
               <option value="Avançado">Avançado</option>
             </select>
-          </div>
+          </label>
         </div>
-
         <div class="form-row">
-          <div class="form-group">
-            <label for="aiDays">Dias por semana</label>
-            <select id="aiDays" class="form-control">
-              <option value="2">2 dias</option>
-              <option value="3" selected>3 dias</option>
-              <option value="4">4 dias</option>
-              <option value="5">5 dias</option>
-              <option value="6">6 dias</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="aiDuration">Tempo por treino</label>
+          <label class="trialName">Duração do treino
             <select id="aiDuration" class="form-control">
               <option value="30">30 min</option>
               <option value="45">45 min</option>
               <option value="60" selected>60 min</option>
               <option value="90">90 min</option>
             </select>
-          </div>
+          </label>
+          <label class="trialName">Equipamentos
+            <select id="aiEquipment" class="form-control">
+              <option value="Academia completa">Academia</option>
+              <option value="Halteres e banco em casa">Halteres e banco</option>
+              <option value="Apenas peso corporal (calistenia)">Peso corporal</option>
+            </select>
+          </label>
         </div>
-
-        <div class="form-group">
-          <label for="aiEquipment">Local / Equipamentos</label>
-          <select id="aiEquipment" class="form-control">
-            <option value="Academia completa">Academia completa</option>
-            <option value="Halteres e banco em casa">Halteres em casa</option>
-            <option value="Apenas peso corporal (calistenia)">Apenas peso corporal</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="aiNotes">Foco muscular ou lesões (opcional)</label>
-          <input type="text" id="aiNotes" class="form-control" placeholder="Ex.: Foco em ombros / dor no joelho esquerdo" />
-        </div>
-
-        <div class="form-group" style="display:flex;align-items:center;gap:8px;margin-top:8px;">
-          <input type="checkbox" id="aiReplaceWorkouts" />
-          <label for="aiReplaceWorkouts" style="margin:0;cursor:pointer;">Substituir minhas fichas atuais</label>
-        </div>
-
-        <div class="modal-actions">
-          <button type="button" class="btn btn-outline" onclick="closeModal('aiWorkoutModal')">Cancelar</button>
-          <button type="submit" id="aiSubmitBtn" class="btn btn-primary">✨ Gerar Fichas</button>
-        </div>
+        <label class="trialName">Foco e restrições (opcional)
+          <input type="text" id="aiNotes" class="form-control" placeholder="Ex. Foco em ombros" />
+        </label>
+        <p class="planHint" id="aiTrialInfo"></p>
+        <p class="planHint danger" id="aiError" role="alert" hidden></p>
+        <button type="submit" id="aiSubmitBtn" class="btn primary" aria-live="polite">Criar fichas</button>
+        <button type="button" class="btn" onclick="closeModal('aiWorkoutModal')">Cancelar</button>
       </form>
     </div>
   </div>
+
 
   <!-- MODAL: GUIA DE CARGA -->
   <div id="weightGuideModal" class="modal-backdrop">
@@ -722,7 +809,7 @@ em{font-style:normal;font-weight:800;font-size:10px;background:var(--sky);color:
 <script>
 
     // =========================================================================
-    // MEU TREINO 1.5.4 • Guia rápido para editar este arquivo
+    // MEU TREINO 1.6.0 • Guia rápido para editar este arquivo
     // Use Ctrl+F para localizar cada parte.
     // - THEMES e [data-theme=...] definem as opções e cores.
     // - normalizeState lê fichas e históricos das versões anteriores.
@@ -835,6 +922,7 @@ const THEMES=[
             .map(w => ({
               id: typeof w.id === 'string' && w.id.trim() ? w.id : uid(),
               name: typeof w.name === 'string' && w.name.trim() ? w.name.trim() : 'Ficha sem nome',
+              ...(Number.isInteger(w.trainingDays) && w.trainingDays>=1 && w.trainingDays<=7 ? {trainingDays:w.trainingDays} : {}),
               selectedExerciseId: typeof w.selectedExerciseId === 'string' ? w.selectedExerciseId : null,
               exercises: Array.isArray(w.exercises)
                 ? w.exercises
@@ -1597,25 +1685,24 @@ const THEMES=[
 
     function saveWorkout(e) {
       e.preventDefault();
-      const id = document.getElementById('workoutId').value;
-      const name = document.getElementById('workoutName').value.trim();
+      const id = by('workoutId').value;
+      const name = by('workoutName').value.trim();
       if (!name) return;
-
+      const first = !id && !state.history.length && !state.workouts.length;
       if (id) {
         const w = state.workouts.find(item => item.id === id);
-        if (w) w.name = name;
-        showToast('Ficha atualizada!');
+        if (!w) return;
+        const previous = w.name;
+        w.name = name;
+        if (!saveState(true)) { w.name = previous; return; }
       } else {
-        stopTimer(); watchModeActive=false;
-        const newWorkout = { id: uid(), name, exercises: [] };
-        state.workouts.push(newWorkout);
-        state.activeWorkoutId = newWorkout.id;
-        showToast('Nova ficha criada!');
+        if (!availablePlans()) return showToast('O FREE permite até 3 fichas no total.');
+        if (!storeNewPlans([{id:uid(), name, exercises:[]}])) return;
       }
-
-      saveState(true);
       closeModal('workoutModal');
       render();
+      if (first) openExerciseModal();
+      else showToast(id ? 'Ficha atualizada!' : 'Nova ficha criada!');
     }
 
     function selectWorkout(id) {
@@ -1650,62 +1737,170 @@ const THEMES=[
       showToast('Ficha removida.');
     }
 
-    /* ---------------- IA GENERATOR (SUPABASE EDGE FUNCTION) ---------------- */
+    /* ---------------- MONTAR COM IA ---------------- */
+    // A frequência organiza a semana. Só as fichas distintas contam para o limite FREE.
+    function daysLabel(n) { return n === 1 ? '1 dia' : n + ' dias'; }
+    function plansLabel(n) { return n === 1 ? '1 ficha' : n + ' fichas'; }
+    function trialUsed() {
+      return !isProUser() && userSubscription.aiTrialUsed >= userSubscription.aiTrialLimit;
+    }
+    function availablePlans(replace = false) {
+      return isProUser() ? 7 : Math.max(0, FREE_WORKOUT_LIMIT - (replace ? 0 : state.workouts.length));
+    }
+    function trainingChoices(name, limit, selected, label) {
+      const action = name === 'days' ? 'onchange="refreshAIChoices(\'days\')"'
+        : 'onclick="this.form.dataset.manualCount=1" onchange="this.form.dataset.manualCount=1;refreshAIChoices()"';
+      return Array.from({length:limit}, (_,i) => {
+        const n=i+1;
+        return `<label><input type="radio" name="${name}" value="${n}" aria-label="${label(n)}" ${action} ${n===selected?'checked':''}><span>${n}</span></label>`;
+      }).join('');
+    }
+
+    function planCodes(count, retained) {
+      const used = new Set(retained.map(w => w.name.trim().match(/^(?:(?:treino|ficha)\s+)?([a-z]+)(?:$|\s|[-:—–])/i)?.[1].toUpperCase()));
+      const codes=[];
+      for(let i=1; codes.length<count; i++){
+        let code='';
+        for(let n=i; n>0; n=Math.floor((n-1)/26)) code=String.fromCharCode(65+(n-1)%26)+code;
+        if(!used.has(code)) codes.push(code);
+      }
+      return codes;
+    }
+
+    let aiRequest = null;
+    function handleOpenAIModal() {
+      if (trialUsed()) return openPaywall('Você já usou a geração gratuita de treino.');
+      if (aiRequest) return showToast('Aguarde a geração em andamento.');
+      const form=by('aiWorkoutForm');
+      form.reset();
+      delete form.dataset.manualCount;
+      by('aiReplaceWorkouts').checked=false;
+      by('aiReplaceRow').hidden=!state.workouts.length;
+      by('aiDays').innerHTML=trainingChoices('days',7,3,daysLabel);
+      by('aiError').hidden=true;
+      by('aiTrialInfo').textContent=isProUser()?'':userSubscription.aiTrialLimit===1
+        ? 'O FREE inclui uma geração grátis. Confira suas escolhas antes de criar as fichas.'
+        : `Gerações gratuitas disponíveis — ${userSubscription.aiTrialLimit-userSubscription.aiTrialUsed}`;
+      refreshAIChoices('open');
+      openModal('aiWorkoutModal');
+    }
+
+    function refreshAIChoices(change='') {
+      const form=by('aiWorkoutForm');
+      const days=Number(form.elements.days.value);
+      const replace=by('aiReplaceWorkouts').checked;
+      const retained=replace?[]:state.workouts;
+      const limit=availablePlans(replace);
+      const oldCount=Number(form.elements.planCount?.value);
+      const suggested=Math.min(days,limit);
+      if(change==='open' || change==='replace'){
+        const selected=form.dataset.manualCount && oldCount ? Math.min(oldCount,limit):suggested;
+        by('aiCount').innerHTML=trainingChoices('planCount',limit,selected,plansLabel);
+      } else if(change==='days' && !form.dataset.manualCount && limit>1){
+        form.elements.planCount.value=String(suggested);
+      }
+      const count=Number(form.elements.planCount?.value);
+      by('aiCountLabel').textContent=retained.length?'Quantas fichas novas quer criar?':'Quantas fichas diferentes quer criar?';
+      const hints=[];
+      if(!isProUser()) hints.push(`O FREE permite até ${FREE_WORKOUT_LIMIT} fichas no total.`);
+      if(!limit) hints.push('Para criar outras, escolha substituir as atuais ou libere espaço em Minhas fichas.');
+      else if(retained.length) hints.push(`Você já tem ${plansLabel(retained.length)}. ${retained.length===1?'Ela continua':'Elas continuam'} na sequência.`);
+      if(replace) hints.push('As fichas atuais e as séries em andamento serão substituídas. O histórico será mantido.');
+      by('aiLimit').textContent=hints.join(' ');
+      by('aiError').hidden=true;
+      by('aiSummary').hidden=!limit;
+      const button=by('aiSubmitBtn');
+      button.disabled=!limit || !!aiRequest;
+      if(!limit){button.textContent='Criar fichas';return;}
+      const codes=planCodes(count,retained);
+      const prior=retained.map((w,i)=>planTitle(w.name,i).id);
+      const cycle=codes.concat(prior);
+      const order=Array.from({length:days},(_,i)=>cycle[i%cycle.length]);
+      by('aiCountText').textContent=plansLabel(count)+(retained.length?(count===1?' nova':' novas'):'')+' para '+daysLabel(days)+' de treino';
+      by('aiOrder').textContent=cycle.length===1?'':order.join(' · ');
+      by('aiRotation').textContent=cycle.length===1?'Você usa a mesma ficha em todos os treinos.':
+        `A semana seguinte começa com a ficha ${cycle[days%cycle.length]}.`;
+      button.textContent='Criar '+plansLabel(count);
+    }
+
+    function buildWorkoutRequest(trainingDays,workoutCount,retainedCount) {
+      // Compatibilidade com generate-workout, que usava "days" como quantidade de fichas.
+      // O campo notes também leva a frequência a versões que ainda não leem trainingDays.
+      const context=[
+        `Frequência real: ${daysLabel(trainingDays)} de treino por semana. Crie exatamente ${plansLabel(workoutCount)}.`,
+        retainedCount?`O rodízio inclui também ${plansLabel(retainedCount)} já existentes, que não devem ser geradas.`:'',
+        'Considere a frequência real e o rodízio contínuo para distribuir grupos musculares, volume e recuperação entre sessões.',
+        by('aiNotes').value.trim()
+      ];
+      return {
+        goal:by('aiGoal').value, level:by('aiLevel').value,
+        trainingDays, workoutCount, days:workoutCount,
+        duration:Number(by('aiDuration').value), equipment:by('aiEquipment').value,
+        notes:context.filter(Boolean).join('\n')
+      };
+    }
+
+    function prepareAIPlans(workouts, codes, trainingDays) {
+      if (!Array.isArray(workouts) || workouts.length!==codes.length)
+        throw Error(`A IA não devolveu a quantidade solicitada (${plansLabel(codes.length)}). Suas fichas foram mantidas.`);
+      if (!workouts.every(w=>Array.isArray(w?.exercises) && w.exercises.length &&
+        w.exercises.every(ex=>typeof ex?.name==='string' && ex.name.trim())))
+        throw Error('A IA retornou uma ficha incompleta. Suas fichas foram mantidas.');
+      const created=workouts.map((w,i)=>{
+        const title=typeof w.name==='string'?w.name.trim():'';
+        const detail=title.replace(/^(?:(?:treino|ficha|dia)\s+)?(?:[a-z]\d{0,2}|\d{1,3})(?:\s*[-:—–·]\s*|\s*$)/i,'');
+        const name='Treino '+codes[i]+(detail?' — '+detail:'');
+        const exercises=w.exercises.map(ex=>({
+          ...ex,id:uid(),
+          sets:Array.isArray(ex.sets)?ex.sets.filter(Boolean).map(set=>({...set,done:false})):ex.sets
+        }));
+        return {id:uid(),name,trainingDays,exercises};
+      });
+      return normalizeState({workouts:created}).workouts;
+    }
+
+    function showAIError(message) {
+      const el=by('aiError');
+      el.textContent=message;
+      el.hidden=false;
+      el.scrollIntoView({block:'nearest'});
+    }
+
     async function handleGenerateAIWorkout(e) {
       e.preventDefault();
-      if (!sb || !currentUser) return;
-
-      const account = sync;
-      const btn = document.getElementById('aiSubmitBtn');
-      const replaceExisting = document.getElementById('aiReplaceWorkouts').checked;
-
-      const payload = {
-        goal: document.getElementById('aiGoal').value,
-        level: document.getElementById('aiLevel').value,
-        days: parseInt(document.getElementById('aiDays').value, 10),
-        duration: parseInt(document.getElementById('aiDuration').value, 10),
-        equipment: document.getElementById('aiEquipment').value,
-        notes: document.getElementById('aiNotes').value.trim()
-      };
-
-      if(btn.disabled) return;
-      if(!isProUser() && userSubscription.aiTrialUsed>=userSubscription.aiTrialLimit){
+      if (!sb || !currentUser || !isCloudLoaded || !sync || aiRequest) return;
+      const form=by('aiWorkoutForm'),btn=by('aiSubmitBtn');
+      const replace=by('aiReplaceWorkouts').checked;
+      const days=Number(form.elements.days.value), count=Number(form.elements.planCount?.value);
+      if(trialUsed()){
         closeModal('aiWorkoutModal');
         return openPaywall('Você já usou a geração gratuita de treino.');
       }
-      if(!isProUser() && payload.days + (replaceExisting ? 0 : state.workouts.length)>FREE_WORKOUT_LIMIT)
-        return showToast('O plano grátis permite até 3 fichas. Reduza os dias ou escolha substituir as fichas.');
-      if(replaceExisting && state.workouts.length && !confirm('Substituir todas as fichas e as séries em andamento? O histórico será mantido.')) return;
-      const before=JSON.stringify(state.workouts);
-      btn.disabled = true;
-      btn.textContent = 'Montando treino…';
-
+      if(!Number.isInteger(days)||days<1||days>7||!Number.isInteger(count)||count<1||count>availablePlans(replace))
+        return showAIError('Confira os dias e a quantidade de fichas disponíveis no seu plano.');
+      if(navigator.onLine===false) return showAIError('Conecte-se à internet para montar o treino com IA.');
+      if(sync.conflict || sync.storageError) return showAIError('Resolva a pendência de sincronização em Ajustes antes de gerar as fichas.');
+      if(replace && state.workouts.length && !confirm('Substituir todas as fichas e as séries em andamento? O histórico será mantido.')) return;
+      const account=sync, before=JSON.stringify(state.workouts);
+      const retained=replace?[]:state.workouts;
+      const codes=planCodes(count,retained);
+      const payload=buildWorkoutRequest(days,count,retained.length);
+      const job={account};
+      aiRequest=job;
+      by('aiError').hidden=true;
+      form.setAttribute('aria-busy','true');
+      form.querySelectorAll('input,select').forEach(el=>el.disabled=true);
+      btn.disabled=true;
+      btn.textContent='Montando treino…';
       try {
-        const { data, error } = await sb.functions.invoke('generate-workout', {
-          body: payload
-        });
-
-        if (error) throw error;
-        if (!data || !Array.isArray(data.workouts) || !data.workouts.length) {
-          throw new Error(data?.error || 'A IA não retornou fichas válidas.');
-        }
-
-        if(!isCurrent(account) || !by('aiWorkoutModal').classList.contains('open')) return;
-        if(before!==JSON.stringify(state.workouts)) return showToast('Suas fichas mudaram. Tente novamente.');
-        if(!isProUser() && data.workouts.length + (replaceExisting ? 0 : state.workouts.length)>FREE_WORKOUT_LIMIT)
-          return showToast('A IA retornou fichas demais para o plano grátis. Suas fichas foram mantidas.');
-        if(!data.workouts.every(w=>w && Array.isArray(w.exercises) && w.exercises.length))
-          throw Error('A resposta contém uma ficha vazia. Suas fichas foram mantidas.');
-        const created = data.workouts.map(w=>({...w,id:uid(),exercises:w.exercises.map(ex=>({...ex,id:uid()}))}));
-        const sanitized = normalizeState({
-          ...state,
-          workouts: replaceExisting ? created : [...state.workouts, ...created],
-          activeWorkoutId: created[0].id,
-          history: state.history,
-          theme: state.theme
-        });
-
-        stopTimer();
+        const {data,error}=await sb.functions.invoke('generate-workout',{body:payload});
+        if(!isCurrent(account) || aiRequest!==job || !by('aiWorkoutModal').classList.contains('open'))return;
+        if(error || data?.error)throw Error('A IA não conseguiu montar o treino com essas opções. Suas fichas foram mantidas.');
+        if(before!==JSON.stringify(state.workouts)||sync.conflict||sync.storageError)
+          throw Error('Suas fichas mudaram durante a geração. Confira os dados antes de tentar novamente.');
+        if(count>availablePlans(replace))throw Error('O limite do seu plano mudou. Suas fichas foram mantidas.');
+        const created=prepareAIPlans(data?.workouts,codes,days);
+        if(!storeNewPlans(created,replace))return showAIError('Não foi possível salvar neste aparelho. Suas fichas foram mantidas.');
         if(!isProUser()){
           userSubscription.aiTrialUsed++;
           try {
@@ -1714,20 +1909,24 @@ const THEMES=[
             localStorage.setItem(key,JSON.stringify({...row,ai_trial_used:userSubscription.aiTrialUsed}));
           } catch (_) {}
         }
-        state = sanitized;
-        saveState(true);
-        document.getElementById('aiWorkoutForm').reset();
+        form.reset();
         closeModal('aiWorkoutModal');
-        render();
-        showToast(`✨ ${data.workouts.length} ficha(s) criada(s) com IA!`);
-      } catch (err) {
-        console.error('Erro ao gerar treino com IA:', err);
-        alert(`Não foi possível gerar o treino: ${err.message || 'verifique sua conexão'}`);
+        go('work');
+        showToast(count===1?'Ficha criada com IA!':`${count} fichas criadas com IA!`);
+      } catch(err) {
+        if(isCurrent(account) && by('aiWorkoutModal').classList.contains('open'))
+          showAIError(err.message || 'Não foi possível montar as fichas. Confira sua conexão.');
       } finally {
-        btn.disabled = false;
-        btn.textContent = '✨ Gerar Fichas';
+        if(aiRequest===job){
+          aiRequest=null;
+          form.setAttribute('aria-busy','false');
+          form.querySelectorAll('input,select').forEach(el=>el.disabled=false);
+          btn.disabled=false;
+          btn.textContent='Criar '+plansLabel(count);
+        }
       }
     }
+
 
     /* ---------------- EXERCISES ---------------- */
     
@@ -1837,7 +2036,7 @@ const THEMES=[
         exMuscleManualLock = false;
         setsInput.value = 4;
         repsInput.value = '10';
-        weightInput.value = 20;
+        weightInput.value = 0;
         restInput.value = 90;
         noteInput.value = '';
       }
@@ -2088,7 +2287,8 @@ const THEMES=[
       const message = next.id === workout.id
         ? 'Treino salvo neste aparelho.'
         : 'Treino salvo neste aparelho. Ficha ' + plan().id + ' selecionada.';
-      showToast(message);
+      if(!before.history.length) firstSaved(entry);
+      else showToast(message);
     }
 
     /* ---------------- TIMER (BASEADO EM TIMESTAMP) ---------------- */
@@ -2641,7 +2841,7 @@ const THEMES=[
         }
         return `
           <button type="button" class="ex-suggestion-item" data-name="${escapeHtml(name)}" onclick="selectExSuggestion(this.dataset.name)">
-            <span>${escapeHtml(name)}</span>
+            ${drawing({name})}<span class="grow">${escapeHtml(name)}</span>
             ${badge}
           </button>
         `;
@@ -2892,24 +3092,6 @@ const THEMES=[
       showToast('Assinaturas via Google Play serão ativadas no lançamento na loja.');
     }
 
-    function handleOpenAIModal() {
-      if(!isProUser() && userSubscription.aiTrialUsed>=userSubscription.aiTrialLimit) return openPaywall('Você já usou a geração gratuita de treino.');
-      const daysSelect = document.getElementById('aiDays');
-      const pro = isProUser();
-      if (daysSelect) {
-        Array.from(daysSelect.options).forEach(opt => {
-          const val = parseInt(opt.value, 10);
-          const isProOption = !pro && val > FREE_WORKOUT_LIMIT;
-          opt.disabled = isProOption;
-          opt.textContent = isProOption ? `${val} dias (👑 PRO)` : `${val} dias`;
-        });
-        if (!pro && parseInt(daysSelect.value, 10) > FREE_WORKOUT_LIMIT) {
-          daysSelect.value = String(FREE_WORKOUT_LIMIT);
-        }
-      }
-      openModal('aiWorkoutModal');
-    }
-
     const _origOpenWorkoutModal = openWorkoutModal;
     openWorkoutModal = function(editId = null) {
       if (!editId && !isProUser() && state.workouts.length >= FREE_WORKOUT_LIMIT) {
@@ -2991,14 +3173,274 @@ swap:'M4 7h15m-5-4 5 4-5 4M20 17H5m5 4-5-4 5-4',calendar:'M4 5h16v16H4zM8 3v4m8-
 function icon(id,size=20){return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${id==='more'?3.7:id==='check'?2.6:1.85}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${glyph[id]}"/></svg>`}
 function ico(key,action,label,cls='',size=21){return `<button type="button" class="icon ${cls}" aria-label="${label}" title="${label}" onclick="${action}">${icon(key,size)}</button>`}
 const logo=`<div class="brandmark"><svg viewBox="0 0 36 36" width="31" height="31" aria-hidden="true"><g transform="rotate(-32,18,18)" fill="currentColor"><rect x="3" y="13" width="3" height="10" rx="1.4"/><rect x="7.5" y="9" width="4.8" height="18" rx="2"/><path d="M11 16h14v4H11z"/><rect x="23.7" y="9" width="4.8" height="18" rx="2"/><rect x="30" y="13" width="3" height="10" rx="1.4"/></g></svg></div>`
-function drawing(ex){
- const incline=ex.name.toLowerCase().includes('inclina')
- const bench=`<path d="M9 37v-7m16 7v-7M6 38h7m9 0h7M35 38V12m-3 26h7M29 18h5"/><path stroke="var(--ink)" stroke-width="3.5" d="M5 29h8m4 0 ${incline?'12-9':'13 0'}"/><path d="M19 12h22M23 7v10m-3-8v6m17-8v10m3-8v6"/>`
- const weights='<g transform="rotate(-34 23 23)"><path d="M4 22h38" stroke-width="3.5"/><path stroke-width="4" stroke="var(--ink)" d="M13 12v20m20-20v20"/><path stroke-width="3.5" d="M8 16v12m30-12v12"/></g>'
- const rack='<path d="M6 38h34M12 38V8h22v30M6 18h34M8 12v12m30-12v12"/><path stroke="var(--ink)" stroke-width="3" d="M17 38v-9h10m0 0 5-6" />'
- const pulley='<path d="M5 38h36M9 38V7h27L28 18M22 20h12M16 8v14M8 26h12m-12 4h12m-12 4h12"/><path stroke="var(--ink)" stroke-width="3" d="M24 38V28h10M21 23l4 5"/>'
- return `<span class="equip"><svg width="40" height="40" viewBox="0 0 46 46" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" fill="none" aria-hidden="true">${/supino/i.test(ex.name)?bench:/agachamento|leg press/i.test(ex.name)?rack:/máquina|polia|cabo/i.test(ex.eq)?pulley:weights}</svg></span>`
+// Pictogramas de exercício. Coordenadas de 0 a 64, sem imagens externas.
+// A silhueta usa a cor do texto. Aparelhos, apoios e pesos seguem o tema.
+const exerciseArt=(()=>{
+ const ink='var(--ink)', accent='currentColor', bg='var(--sky)'
+ const line=(d,w=3,c=accent)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`
+ const fill=(d,c=ink)=>`<path d="${d}" fill="${c}"/>`
+ const dot=(x,y,r,c=ink)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`
+ const group=(t,s)=>`<g transform="${t}">${s}</g>`
+ const pair=s=>s+group('translate(64 0) scale(-1 1)',s)
+ const far=s=>`<g opacity=".57">${s}</g>`
+ const head=(x,y,r=4.8)=>dot(x,y,r)
+ const arm=(d,cut=false)=>(cut?line(d,7,bg):'')+line(d,4.5,ink)
+ const leg=(thigh,shin,foot='')=>line(thigh,6.6,ink)+line(shin,4.9,ink)+(foot?line(foot,4,ink):'')
+ const body=(sx,sy,hx,hy)=>{
+  const len=Math.hypot(hx-sx,hy-sy),deg=Math.atan2(sx-hx,hy-sy)*180/Math.PI
+  return group(`translate(${sx} ${sy}) rotate(${deg.toFixed(1)}) scale(1 ${(len/18).toFixed(3)})`,
+   fill('M-5 1Q-5-3 0-3Q5-3 5.3 1C6 6 3 9 3.7 15Q5 22 0 22Q-5 22-4 16C-3 11-6 7-5 1Z'))
+ }
+ const torso=(y=18,h=18)=>group(`translate(32 ${y}) scale(1 ${h/18})`,fill('M-8 1Q-8-2.7-4-2.7H4Q8-2.7 8 1C8 7 4 10 5 16L5 19H-5L-5 16C-4 10-8 7-8 1Z'))
+ const stance=(y=36)=>pair(leg(`M29 ${y}L27 46`,'M27 46 25 57','M25 57 21 58'))
+ const front=head(32,8.5)+torso()+stance()
+ const base=(d)=>line(d,3)
+ const cushion=d=>line(d,5)
+ const cable=d=>line(d,2.1)
+ const disk=(x,y,r=6.5)=>dot(x,y,r+1.3,bg)+dot(x,y,r,accent)+dot(x,y,1.8,bg)
+ const roller=(x,y,r=4)=>dot(x,y,r+1.2,bg)+dot(x,y,r,accent)
+ const dumb=(x,y,a=0)=>group(`translate(${x} ${y}) rotate(${a})`,line('M-6 0H6',3.2)+line('M-5-3.6V3.6M5-3.6V3.6',4))
+ const bar=(x,y,w=36)=>group(`translate(${x} ${y}) scale(${w/36} 1)`,line('M-18 0H18',3.3)+line('M-13-6V6M13-6V6',4.6)+line('M-17-3V3M17-3V3',2.6))
+ const stand=base('M5 58H16M10 58V6H20')+cable('M14 6V36')+line('M7 39H17M7 45H17M7 51H17',4)
+ const benchFrame=base('M11 43V55M6 55H16M35 43V55M30 55H40')
+ const flat=benchFrame+cushion('M6 42H40')
+ const onBench=leg('M36 35 49 37','M49 37 51 54','M51 54H58')
+ const seated=base('M32 46V58M25 58H39')+cushion('M19 45H45')+pair(leg('M29 39 21 43','M21 43 19 56','M19 56H15'))
+ const chair=base('M45 43V57M39 57H52')+cushion('M36 43H52L55 23')
+ const sitting=chair+leg('M46 36H29','M29 36 27 56','M27 56H21')+body(47,18,46,36)+head(46,9)
+ const standing=far(leg('M43 35 46 46','M46 46 50 57','M50 57H45'))+leg('M42 35 39 46','M39 46 37 57','M37 57H31')
+ const profile=standing+body(41,18,42,35)+head(39,9)
+ const art={}
+ // Peito. A inclinação do tronco acompanha o encosto.
+ function press(angle,weight){
+  const up=angle==='up',down=angle==='down'
+  const bench=up?base('M14 31 26 56H37M34 45V56')+cushion('M6 23 32 45H41'):
+   down?benchFrame+cushion('M6 47 39 37'):flat
+  const person=up?head(13,17)+body(20,24,35,38)+leg('M35 38H49','M49 38 51 55','M51 55H57'):
+   down?head(10,39)+body(19,36,36,30)+leg('M36 30 48 34','M48 34 51 53','M51 53H57'):head(10,34)+body(19,35,36,35)+onBench
+  const x=up?33:down?22:21,y=up?8:down?16:13
+  const reach=up?'M20 24 27 19 33 8':down?'M20 35 18 26 22 16':'M20 34 17 24 21 13'
+  if(weight==='machine')return base(up?'M53 55H58M55 55V30L42 12H35':'M51 55H58M55 55V26L42 13H31')+bench+person+arm(up?'M21 24 30 26 36 13':'M20 35 29 29 34 14')+cushion(up?'M36 10V15':'M34 10V16')
+  if(weight==='db')return bench+far(arm(up?'M21 25 35 22 46 15':'M21 34 30 26 34 15')+dumb(up?46:34,up?15:15,12))+person+arm(reach)+dumb(x-2,y,-10)
+  return bench+person+arm(reach)+bar(x,y,up?30:34)
+ }
+ for(const angle of ['flat','up','down']){
+  for(const weight of ['bar','db','machine'])art[angle+weight]=press(angle,weight)
+ }
+ art.chest=sitting+arm('M45 18 36 25 22 20')+base('M14 56H25M20 56 16 20H24')+cushion('M22 16V24')
+ art.fly=base('M32 49V57M24 57H40')+cushion('M19 48H45')+head(32,28)+torso(38,6)+pair(arm('M26 37 13 30 9 19')+dumb(9,18,-19))
+ art.flyUp=head(32,22)+torso(32,16)+pair(arm('M26 32 14 27 10 14')+dumb(10,13,-19)+leg('M29 47 24 52','M24 52 23 58'))+cushion('M26 52H38')
+ art.pecDeck=seated+torso(21,18)+head(32,11)+pair(arm('M26 22 15 25V13')+base('M7 12V49H13')+cushion('M11 15V26'))
+ art.reverseFly=seated+torso(21,18)+head(32,11)+pair(arm('M26 22 16 19 8 22')+base('M7 11V33'))+cushion('M32 29V41')
+ function cross(h,y){
+  return pair(base('M6 8V55H11')+roller(6,h,3)+cable(`M6 ${h}L26 ${y}`))+front+pair(arm(`M25 19 17 25 28 ${y}`)+roller(27,y,2.6))
+ }
+ art.highCross=cross(9,34)
+ art.cross=cross(22,30)
+ art.lowCross=cross(49,17)
+ art.pushup=base('M5 52H59')+leg('M30 35 20 39','M20 39 8 43','M8 43 10 48')+body(47,28,30,35)+head(55,26)+arm('M46 29 39 37 45 48H50')
+ art.kneePush=base('M5 54H59')+leg('M29 40 17 50','M17 50 9 38','M9 38 5 36')+body(44,30,29,40)+head(53,28)+arm('M44 31 37 38 44 50H49')
+ // Costas
+ const pullSeat=base('M32 46V57M24 57H40')+cushion('M19 46H45')+pair(leg('M29 40 21 44','M21 44 19 56','M19 56H15'))+torso(27,14)+head(32,17)
+ art.lat=pullSeat+pair(arm('M25 28 12 31 9 15'))+cable('M32 3V8')+line('M6 16 18 9H46L58 16',3.9)
+ art.closeLat=pullSeat+pair(arm('M25 28 15 23 25 10'))+cable('M32 3V6')+line('M24 11 32 6 40 11',4)
+ art.latMachine=pair(base('M6 56V14L17 8H24'))+pullSeat+pair(arm('M25 28 15 30 16 15')+cushion('M13 13H20'))
+ art.pullup=line('M6 7H58',4)+pair(arm('M25 26 11 29 14 8'))+torso(25,14)+head(32,15)+pair(leg('M29 38 25 48','M25 48 31 55','M31 55 28 58'))
+ art.straightPull=stand+cable('M20 6 32 42')+standing+body(36,21,42,35)+head(30,14)+arm('M35 22 30 32 32 42')+cushion('M28 42H35')
+ const rowSeat=base('M33 54H58M47 49V54')+cushion('M37 48H56')+leg('M46 41 30 35','M30 35 15 43','M15 43 12 38')
+ art.lowRow=rowSeat+cushion('M9 37 14 49')+base('M6 54H18')+cable('M5 29H33')+body(49,21,46,41)+head(48,12)+arm('M49 22 55 33 34 29',true)+cushion('M33 25V33')
+ art.machineRow=base('M7 56H22M15 55 10 22 28 27')+cushion('M35 44H54M36 33V19')+base('M47 45V56H54')+leg('M46 37 27 40','M27 40 18 53','M18 53H13')+body(45,19,46,37)+head(43,10)+arm('M45 20 56 30 30 27',true)+cushion('M28 23V31')
+ const bend=leg('M45 31 35 43','M35 43 40 57','M40 57H33')+body(26,21,45,31)+head(17,17)
+ art.bentRow=bend+arm('M26 22 36 31 24 38')+disk(24,40)
+ art.tbar=bend+arm('M27 22 30 33 21 40')+line('M54 56 12 36',3.5)+disk(14,37,7)
+ art.oneRow=base('M8 43V56M35 43V56')+cushion('M5 41H40')+far(arm('M23 20 13 38')+leg('M39 25 31 35','M31 35 38 36'))+leg('M40 26 47 40','M47 40 51 56','M51 56H45')+body(22,19,40,26)+head(13,16)+arm('M23 20 32 28 24 34')+dumb(23,34,12)
+ art.deadlift=leg('M39 32 27 42','M27 42 33 56','M33 56H26')+body(26,19,39,32)+head(20,12)+arm('M26 20 20 43')+disk(18,47,9)
+ art.rdl=leg('M43 32 38 44','M38 44 40 57','M40 57H33')+body(25,23,43,32)+head(16,19)+arm('M25 24 24 43')+disk(24,46,7)
+ // Ombros
+ art.lateral=front+pair(arm('M26 19 16 16 8 19')+dumb(8,19,90))
+ art.sideCable=base('M6 8V55H13')+cable('M7 51 55 23')+front+arm('M25 20 19 30 21 39M39 19 48 20 56 22')+cushion('M56 18V25')+roller(7,50,3.2)
+ art.sideMachine=seated+head(32,11)+torso(21,18)+pair(arm('M26 22 14 21 10 30')+roller(15,26,4)+base('M7 42 15 26'))
+ art.raise=profile+arm('M41 19 29 17 17 19')+dumb(16,19,90)
+ art.shoulder=head(32,14)+torso(24,15)+seated+pair(arm('M26 25 14 24 14 10')+dumb(14,10))
+ art.shoulderMachine=pair(base('M6 47V10H18'))+seated+head(32,14)+torso(24,15)+pair(arm('M25 25 14 27V11')+cushion('M11 10H19'))
+ art.shrug=front+pair(arm('M25 16 19 25 17 37')+dumb(17,37,16))
+ art.facePull=stand+cable('M20 6 33 15')+standing+body(47,20,42,35)+head(46,11)+arm('M47 21 55 24 34 15')+roller(33,15,3.5)
+ art.uprightRow=front+pair(arm('M25 19 11 13 25 28'))+bar(32,28,43)
+
+ // Bíceps e tríceps
+ const curlArm=arm('M41 19 35 32 23 22')
+ art.curl=profile+curlArm+disk(21,21)
+ art.curlDB=profile+curlArm+dumb(21,21,-22)
+ art.hammer=profile+arm('M41 19 35 32 27 18')+dumb(25,18,68)
+ art.cableCurl=stand+cable('M10 54 25 24')+profile+curlArm+line('M19 26 27 19',4.4)
+ art.scott=sitting+base('M14 56H25M20 55 29 29')+cushion('M22 36 35 25')+arm('M46 18 24 29 16 16')+disk(15,14,5.5)
+ art.concentrated=chair+leg('M46 36H30','M30 36 23 55','M23 55H17')+body(34,21,46,36)+head(28,14)+arm('M34 22 23 31 13 22')+dumb(12,22,25)
+ art.inclineCurl=base('M26 57H40M32 57V43')+cushion('M56 14 44 43H26')+leg('M40 36H25','M25 36 22 56','M22 56H16')+body(47,18,40,36)+head(49,9)+arm('M46 19 36 31 23 21')+dumb(21,20,-20)
+ const pressDown=stand+cable('M20 6 24 32')+standing+body(38,20,42,35)+head(34,11)
+ art.rope=pressDown+arm('M37 21 34 32 31 43')+line('M18 42 24 32 31 43',3.6)+dot(18,42,2.9,accent)+dot(31,43,2.9,accent)
+ art.pushdown=pressDown+arm('M38 21 33 31 25 39')+cable('M24 32 25 39')+cushion('M18 39H32')
+ art.skull=flat+onBench+head(10,34)+body(19,35,36,35)+arm('M20 34 22 16 10 21')+disk(10,21,5.6)
+ art.overheadCable=base('M5 57H14M8 57V12')+line('M5 43H11M5 49H11',4)+cable('M8 54 29 10')+roller(9,54,3)+far(leg('M34 37 27 46','M27 46 20 57','M20 57H25'))+leg('M34 37 46 44','M46 44 47 57','M47 57H54')+body(41,23,34,37)+head(48,17)+arm('M38 23 40 8 27 13')+line('M23 10 30 15',4)
+ art.french=standing+body(41,22,42,37)+head(36,15)+arm('M43 22 43 7 54 18')+dumb(54,18,-33)
+ art.kickback=bend+arm('M26 22 42 18 56 14')+dumb(55,14,68)
+ art.dips=pair(base('M11 57V34H20M7 57H15'))+head(32,10)+torso(20,18)+pair(arm('M25 20 14 23 19 34')+leg('M29 37 30 48','M30 48 25 55','M25 55 21 56'))
+ // Pernas
+ const squat=far(leg('M37 39 27 37','M27 37 31 55','M31 55H26'))+leg('M37 39 19 38','M19 38 24 56','M24 56H16')+body(29,22,37,39)+head(22,14)
+ art.squat=squat+arm('M29 23 23 31 11 25')+disk(11,24,5.5)
+ art.squatBar=squat+arm('M29 22 23 30 35 19')+disk(35,18,7.1)
+ art.squatBW=squat+arm('M28 23 15 19 7 20')
+ art.hack=base('M6 56H53L27 6M29 8 20 12')+cushion('M28 15 41 42M7 51 21 59')+body(24,24,34,43)+head(17,17)+leg('M34 43 12 35','M12 35 17 51','M17 51 11 48')+arm('M24 24 15 28 24 19')+disk(37,21,5)
+ art.legPress=base('M6 55H56M30 54 58 24')+cushion('M6 32 17 51H29M32 10 54 32')+body(14,34,23,44)+head(9,25)+leg('M23 44 29 25','M29 25 42 25','M42 25 38 20')+arm('M14 35 12 44 22 46')+disk(50,15,5.6)
+ art.legFlat=base('M5 54H59M17 53V42')+cushion('M6 17 13 44H26M56 23V44')+body(15,20,19,37)+head(13,11)+leg('M19 37 32 28','M32 28 51 37','M51 37V30')+arm('M15 21 11 33 20 40')
+ art.extend=chair+body(47,18,46,36)+head(46,9)+leg('M46 36H28','M28 36 11 28','M11 28 11 22')+arm('M47 20 43 32 39 39')+base('M31 43 17 34')+roller(16,27,4.5)
+ art.singleExtend=far(leg('M46 36 31 37','M31 37 30 55','M30 55H25'))+art.extend
+ art.lyingCurl=base('M12 56V43M41 43V56')+cushion('M6 43 29 39 48 43')+body(18,36,34,33)+head(10,35)+arm('M18 36 20 45 12 51')+leg('M33 33 47 37','M47 37 38 19','M38 19 43 16')+base('M48 42 52 29 44 20')+roller(44,20,4.6)
+ art.seatedCurl=chair+body(47,18,46,36)+head(46,9)+arm('M47 19 50 31 43 40')+leg('M46 36H27','M27 36 33 54','M33 54 26 56')+base('M28 36 37 45 38 51')+roller(38,51)+roller(28,30)
+ art.standCurl=base('M7 57H21M14 57V23H25')+cushion('M17 26H25')+head(28,10)+body(32,19,35,35)+leg('M34 35 32 46','M32 46 31 57','M31 57H25')+leg('M36 35 40 46','M40 46 53 33','M53 33 57 37')+arm('M31 19 24 28 15 19')+roller(49,31)
+ const stride=leg('M34 36H17','M17 36 16 56','M16 56H10')+body(32,18,34,36)+head(29,9)
+ const backStride=leg('M34 36 44 51','M44 51 57 51','M57 51 55 57')
+ art.lunge=stride+backStride+arm('M32 19 22 26 16 18')
+ art.dbLunge=stride+backStride+arm('M32 19 36 38')+dumb(36,39)
+ art.bulgarian=base('M54 56V37')+cushion('M48 36H59')+stride+leg('M34 36 43 47','M43 47 52 32','M52 32H57')+arm('M32 18 25 28 18 22')
+ const pelvis=base('M10 56V41M5 56H16')+cushion('M5 39H21')+body(17,32,35,34)+head(10,26)+leg('M35 34 49 34','M49 34 51 54','M51 54H58')+arm('M18 32 27 26 34 29')
+ art.thrust=pelvis+disk(34,29,7.5)
+ art.bridge=base('M5 54H59')+head(10,45)+body(18,45,32,36)+leg('M32 36 45 28','M45 28 51 50','M51 50H57')+arm('M18 46 33 49')
+ art.gluteCable=stand+head(22,12)+body(29,20,35,34)+arm('M29 20 17 23 10 18')+leg('M35 34 32 44','M32 44 33 56','M33 56H27')+leg('M35 34 47 37','M47 37 55 30','M55 30 59 34')+cable('M10 52 53 32')+roller(53,32,3.1)
+ const hips=base('M32 44V57M27 57H37')+cushion('M20 42H44')+head(32,10)+torso(20,17)+pair(arm('M25 21 18 26 19 35'))
+ art.abduct=hips+pair(leg('M29 36 15 42','M15 42 13 55','M13 55H8')+roller(9,40,4))
+ art.adduct=hips+pair(leg('M29 36 21 43','M21 43 19 56','M19 56H14')+roller(27,45,4))
+ art.calf=base('M8 56H23M13 56V9H26')+cushion('M21 18H44M19 57H29')+body(37,21,37,36)+head(35,10)+arm('M37 21 25 29 22 19')+leg('M37 36 37 44','M37 44 37 48','M37 48 28 54')
+ art.seatedCalf=chair+body(47,18,46,36)+head(46,9)+leg('M46 36H26','M26 36 26 51','M26 51 19 55')+arm('M46 20 37 30 27 28')+cushion('M15 58H24M19 31H32')+disk(22,25,5.5)
+ art.pressCalf=base('M6 56H54M24 54 58 20')+cushion('M6 35 17 51H25M38 7 56 25')+head(11,28)+body(14,36,20,44)+leg('M20 44 34 32','M34 32 48 20','M48 20 43 16')
+
+ // Abdômen, cardio e símbolos neutros para exercícios personalizados
+ const mat=base('M5 52H59')
+ art.crunch=mat+body(18,38,31,45)+head(14,29)+arm('M19 38 29 30 22 22')+leg('M31 45 43 29','M43 29 52 48','M52 48H57')
+ art.infra=mat+body(19,45,34,45)+head(10,43)+leg('M34 45 40 29','M40 29 41 12','M41 12 47 10')+arm('M18 46 33 49')
+ art.reverseCrunch=mat+head(10,43)+body(19,45,34,42)+leg('M34 42 27 25','M27 25H45','M45 25V20')+arm('M18 46 30 49')
+ art.bikeCrunch=mat+head(12,30)+body(18,38,31,45)+arm('M18 38 26 29 19 22')+far(leg('M31 45 45 41','M45 41 57 36'))+leg('M31 45 34 24','M34 24 49 18','M49 18 49 13')
+ art.hanging=base('M11 8H53M17 8V56')+arm('M23 26 19 17 26 8')+head(32,23)+body(26,31,26,48)+leg('M26 48 42 40','M42 40 55 34','M55 34 54 29')
+ art.cableCrunch=stand+cable('M20 6 29 23')+leg('M48 43 32 54','M32 54 53 55','M53 55H58')+body(36,32,48,43)+head(28,32)+arm('M36 32 27 41 29 23')+roller(29,23,3)
+ art.abMachine=chair+leg('M46 36H26','M26 36 19 54','M19 54H13')+body(32,24,46,36)+head(24,20)+arm('M32 24 23 32 35 17')+cushion('M42 12 30 15')+base('M52 24 42 12')
+ art.plank=mat+leg('M30 34 18 39','M18 39 7 43','M7 43 8 48')+body(45,29,30,34)+head(54,28)+arm('M46 30 45 47 56 48')
+ art.run=head(40,10)+body(36,18,28,34)+arm('M35 20 45 28 55 19M32 20 20 19 12 29')+leg('M28 34 44 39','M44 39 50 55','M50 55 56 54')+leg('M28 34 19 46','M19 46 6 40')
+ art.bike=line('M5 44a10 10 0 1 0 20 0 10 10 0 0 0-20 0M39 44a10 10 0 1 0 20 0 10 10 0 0 0-20 0M15 44 23 30 31 44H15M49 44 43 24H50')+head(40,10)+body(34,18,22,28)+arm('M35 19 38 28 48 24')+leg('M22 28 34 31','M34 31 30 43','M30 43H35')
+ art.weights=group('rotate(-35 32 32)',line('M7 32H57',5)+line('M17 19V45M47 19V45',6,ink)+line('M10 24V40M54 24V40',5))
+ art.cable=base('M7 56H28M15 55V9H47')+cable('M45 8V29M21 9V36')+line('M32 36 39 30H51L58 36',4,ink)+line('M11 36H26M11 42H26M11 48H26',4)
+ art.bench=base('M11 49V39M42 49V39M8 49H16M38 49H47')+cushion('M7 37H19M25 37H49')+bar(38,17,33)
+ art.mat=base('M8 45H47A10 10 0 1 0 37 35V45M37 35H5V44')+dot(47,35,4,ink)
+ const guides=pair(base('M5 6V57H10'))
+ art.smithBench=guides+art.flatbar
+ art.smithInclined=guides+art.upbar
+ art.smithSquat=pair(base('M9 56V7H15M9 55H14'))+art.squatBar
+ art.arnold=seated+torso(24,15)+head(32,13)+pair(arm('M25 26 15 32 17 15')+disk(17,14,5.4))
+ art.rdlDB=leg('M43 32 38 44','M38 44 40 57','M40 57H33')+body(25,23,43,32)+head(16,19)+arm('M25 24 24 43')+dumb(24,45,-12)
+ art.underhand=pullSeat+pair(arm('M25 28 21 34 16 10'))+cable('M32 3V9')+line('M10 9H54',4)
+ return art
+})()
+
+
+// O nome identifica o movimento. O equipamento ajuda a distinguir as variações.
+function exerciseIllustration(ex){
+ const clean=value=>normalizeSearchText(value).replace(/[^a-z0-9]+/g,' ').trim()
+ const name=clean(ex.name)
+ // Em fichas antigas o aparelho às vezes era a única observação.
+ const note=clean(ex.note)
+ const legacy=/^(barra|halter(es)?|maquina( articulada)?|smith|polia|cabo|peso corporal)$/.test(note)?note:''
+ const eq=clean(ex.eq||ex.equipment||legacy)
+ const n=name+' '+eq
+ const machine=/maquina|machine|articulad/.test(n)
+ const cable=/polia|cabo|pulley|corda|cable/.test(n)
+ const dumb=/halter|dumbbell|\bdb\b/.test(n)
+ const bar=/\bbarra\b|smith|barbell/.test(n)
+ const free=/corporal|calistenia|sem peso|sem carga|bodyweight/.test(n)
+ // As formas mais específicas vêm antes das famílias de movimentos.
+ if(/pantur+ilha|gemeos|soleo|calf/.test(name))return /leg ?press/.test(n)?'pressCalf':/sentad|banco|seated/.test(n)?'seatedCalf':'calf'
+ if(/prancha|plank/.test(name))return 'plank'
+ if(/abdom|abdo |\babs\b|infra|crunch|eleva.*(perna|joelho)|leg raise/.test(name)){
+  if(/paralela|suspens|barra fixa|pendur|hanging/.test(n))return 'hanging'
+  if(/bicicleta|alternad|pedala|bike/.test(name))return 'bikeCrunch'
+  if(cable)return 'cableCrunch'
+  if(machine)return 'abMachine'
+  if(/revers|invers/.test(name))return 'reverseCrunch'
+  return /infra|elev|perna|leg raise/.test(name)?'infra':'crunch'
+ }
+ if(/triceps|tricepis|\btesta\b|frances|push ?down|extensao de cotovelo|skull ?crusher/.test(name)){
+  if(/mergulho|paralela|dip/.test(name))return 'dips'
+  if(/coice|kick ?back/.test(name))return 'kickback'
+  if(/\btesta\b|skull ?crusher/.test(name))return cable&&!/deitad|banco/.test(n)?'overheadCable':'skull'
+  if(/frances|acima|sobre a cabeca|overhead/.test(name))return cable?'overheadCable':'french'
+  return /corda|rope/.test(n)?'rope':'pushdown'
+ }
+ if(/mergulho|paralelas?|\bdips?\b/.test(name))return 'dips'
+ if(/pelvic|hip ?thrust|ponte|glute bridge/.test(name))return free||/ponte|bridge/.test(name)?'bridge':'thrust'
+ if(/abdutor|abducao/.test(name))return 'abduct'
+ if(/adutor|aducao/.test(name))return 'adduct'
+ if(/gluteo.*polia|coice|glute kick|extensao.*quadril/.test(name))return 'gluteCable'
+ if(/bulgar|bulgarian split/.test(name))return 'bulgarian'
+ if(/afundo|passada|avanco|lunge/.test(name))return dumb?'dbLunge':'lunge'
+ if(/leg ?press|press de pernas/.test(name))return /horizontal|sentado/.test(n)?'legFlat':'legPress'
+ if(/agach|agax|squat|hack/.test(name)){
+  if(/hack|pendulo/.test(n)&&!/livre ou/.test(name))return 'hack'
+  if(/smith/.test(n))return 'smithSquat'
+  return dumb||/goblet/.test(name)?'squat':free?'squatBW':bar||/livre|smith/.test(name)?'squatBar':'squatBW'
+ }
+ if(/extens+ora|extensao.*joelho|leg extension/.test(name))return /unilateral/.test(name)?'singleExtend':'extend'
+ if(/flexora|flexsora|flexao de joelho|leg curl/.test(name))return /em pe|vertical|standing/.test(n)?'standCurl':/cadeira|sentad|seated/.test(n)?'seatedCurl':'lyingCurl'
+ if(/sti[fp]+|romeno|romano|rdl|romanian|good morning|bom dia/.test(name))return dumb?'rdlDB':'rdl'
+ if(/levantamento terra|\bterra\b|dead ?lift/.test(name))return 'deadlift'
+ if(/cru[cx]ifixo.*(invers|revers)|voador invers|posterior de ombro|reverse fly|reverse pec/.test(name))return 'reverseFly'
+ if(/peck? ?deck|voador|crucifixo.*maquina/.test(name))return 'pecDeck'
+ if(/cross ?over|crucifixo.*(polia|cabo)|cable fly/.test(name))return /alta|alto|high/.test(n)?'highCross':/baixa|baixo|low/.test(n)?'lowCross':'cross'
+ if(/crucifixo|cruxifixo|\bfly\b/.test(name))return cable?'cross':machine?'pecDeck':/inclina/.test(n)?'flyUp':'fly'
+ if(/flexao|push ?up/.test(name))return /joelho|apoiada/.test(n)?'kneePush':'pushup'
+ if(/supino|spino|supno|bench ?press|chest ?press/.test(name)){
+  if(/vertical|sentad|chest ?press/.test(name))return 'chest'
+  const angle=/declin|negativo/.test(n)?'down':/inclina|\b(30|45)\b/.test(n)?'up':'flat'
+  if(/smith/.test(n)&&angle!=='down')return angle==='up'?'smithInclined':'smithBench'
+  return angle+(dumb?'db':machine&&!/smith/.test(n)?'machine':'bar')
+ }
+ if(/elev[a]?cao lateral|lateral raise|elevacao de lado/.test(name))return cable?'sideCable':machine?'sideMachine':'lateral'
+ if(/elev[a]?cao frontal|front raise/.test(name))return 'raise'
+ if(/remada alta|upright row/.test(name))return 'uprightRow'
+ if(/arnold/.test(name))return 'arnold'
+ if(/desenvolvimento|desemvolvimento|militar|shoulder press|overhead press/.test(name))return machine?'shoulderMachine':'shoulder'
+ if(/encolhimento|shrug/.test(name))return 'shrug'
+ if(/face ?pull/.test(name))return 'facePull'
+ if(/barra fixa|graviton|pull ?up|chin ?up/.test(name))return 'pullup'
+ if(/remada|remda|serrote|cavalinho|\brow\b/.test(name)){
+  if(/cavalinho|t bar/.test(n))return 'tbar'
+  if(/serrote|unilateral|one arm/.test(n)&&!machine&&!cable)return 'oneRow'
+  if(/curvad|bent over/.test(n))return 'bentRow'
+  return machine?'machineRow':'lowRow'
+ }
+ if(/pull ?down|pullover|bracos? (estendido|reto)/.test(name)&&!/lat pull/.test(name))return 'straightPull'
+ if(/puxad|puxador|pulley|lat pull/.test(name)){
+  if(/supinad/.test(n))return 'underhand'
+  if(/triangulo|fechad|neutra|close/.test(n))return 'closeLat'
+  return machine?'latMachine':'lat'
+ }
+ if(/rosca|biceps|bicepis|martelo|scott|\bcurl\b/.test(name)){
+  if(/scott|preacher/.test(name))return 'scott'
+  if(/concentrad/.test(name))return 'concentrated'
+  if(/inclinad/.test(name))return 'inclineCurl'
+  if(cable)return 'cableCurl'
+  if(/martelo|hammer/.test(name))return 'hammer'
+  return dumb||/alternad/.test(name)?'curlDB':'curl'
+ }
+ if(/bicicleta|spinning|bike|ciclismo/.test(name))return 'bike'
+ if(/corrida|caminhada|esteira|running|trote/.test(name))return 'run'
+ if(cable)return 'cable'
+ if(/banco/.test(n))return 'bench'
+ if(free||/solo|colchonete/.test(n))return 'mat'
+ return 'weights'
 }
+function drawing(ex){
+ const key=exerciseIllustration(ex)
+ return `<span class="equip" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 64 64" stroke-linecap="round" stroke-linejoin="round" data-move="${key}">${exerciseArt[key]}</svg></span>`
+}
+
+
 const displayDate=t=>new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}).replace(' de ',' ').replace('.','')
 const daysSince=t=>{const epoch=v=>{let d=new Date(v);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())};return Math.round((epoch(Date.now())-epoch(t))/864e5)}
 const muscles={peito:'Peito',costas:'Costas',ombros:'Ombros',biceps:'Bíceps',triceps:'Tríceps',abdomen:'Abdômen',quadriceps:'Quadríceps',posterior:'Posterior de coxa',gluteos:'Glúteos',panturrilhas:'Panturrilhas'}
@@ -3078,9 +3520,11 @@ document.addEventListener('keydown',event=>{
  if(top)closeModal(top.id)
 })
 function planTitle(name,i){
- const code=name.match(/^(?:(?:treino|ficha)\s+)?([a-z]\d{0,2}|\d{1,3})\s*[-:—–]\s*(.+)/i)
+ const code=name.match(/^(?:(?:treino|ficha)\s+)?([a-z]{1,2}\d{0,2}|\d{1,3})\s*[-:—–]\s*(.+)/i)
  const title=code?code[2]:name, parts=title.match(/^(.+?)\s+\((.+)\)$/)
- return {id:code?code[1].toUpperCase():String(i+1).padStart(2,'0'),name:parts?parts[1]:title,focus:parts?parts[2]:''}
+ const shortCode=name.match(/^(?:treino|ficha)\s+([a-z]{1,2}\d{0,2})$/i)
+ const id=(code||shortCode)?.[1].toUpperCase()||String(i+1).padStart(2,'0')
+ return {id,name:parts?parts[1]:title,focus:parts?parts[2]:''}
 }
 function muscleName(e){return muscles[e.muscle]||(e.muscle==='cardio'?'Cardio':'Sem grupo')}
 function classify(e){
@@ -3089,7 +3533,7 @@ function classify(e){
 }
 function screenData(){
  const plans=state.workouts.map((w,i)=>({
-   ...planTitle(w.name,i),uid:w.id,
+   ...planTitle(w.name,i),uid:w.id,trainingDays:w.trainingDays,
    index:Math.max(0,w.exercises.findIndex(e=>e.id===w.selectedExerciseId)),
    ex:w.exercises.map(e=>({
     id:e.id,name:e.name,...classify(e),rest:e.rest,
@@ -3114,11 +3558,11 @@ function work(){
  const a=completed(),n=countAll(),ref=comparisons(e,p)
  const next=e.sets.findIndex(s=>!s.ok)
  return `<div class="workgrid"><div class="stack">
- <div class="hero">${wave}<div class="grow"><button class="pick" onclick="choosePlan()" aria-label="Trocar ficha, atual ${p.id}">Ficha ${p.id} ${icon('down',15)}</button><h1>${html(p.name)}</h1><p>${html(p.focus)}</p></div>
+ <div class="hero">${wave}<div class="grow"><button class="pick" onclick="choosePlan()" aria-label="Trocar ficha, atual ${p.id}">Ficha ${p.id} ${icon('down',15)}</button><h1>${html(p.name)}</h1><p>${html(p.focus)}</p>${p.trainingDays?`<p>${daysLabel(p.trainingDays)} por semana</p>`:''}</div>
  <div class="ring" role="progressbar" aria-valuenow="${a}" aria-valuemin="0" aria-valuemax="${n}" aria-label="Séries concluídas"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" stroke="#ffffff38" stroke-width="7" fill="none"/><circle cx="50" cy="50" r="45" pathLength="100" stroke="#fff" stroke-width="7" fill="none" stroke-dasharray="${a*100/n} 100" stroke-linecap="round" opacity="${a?1:0}"/></svg><div class="center"><b>${a}</b><span> / ${n}</span><small>Séries</small></div></div></div>
  <section class="card" id="active"><div class="exTop">${drawing(e)}<div class="grow"><h2>${html(e.name)}</h2><small>${html([e.eq,muscleName(e)].filter(Boolean).join(" · "))} · ${e.rest} s</small></div>${ico('more','exerciseMenu()','Opções do exercício','',24)}</div>
  ${e.note?`<p class="note">${html(e.note)}</p>`:''}
- ${comparisonHeader(ref)}
+ ${!state.history.length && !a ? `<p class="firstTip" style="margin:0 14px 6px">${icon('info',19)}<span>Ajuste <b>Reps</b> e <b>kg</b>. Ao terminar cada série, marque <b>Feito</b>.</span></p>` : !state.history.length ? `<p class="firstTip" style="margin:0 14px 6px">${icon('done',19)}<span>${a===1?'Série marcada!':'Séries marcadas!'} Toque em <b>Finalizar treino</b> quando terminar.</span></p>` : comparisonHeader(ref)}
  <div class="setGrid head"><span>Série</span><button type="button" onclick="previous()" class="priorButton" title="Ver séries anteriores">Anterior</button><span>Reps</span><span>kg</span><span>Feito</span></div>
  ${e.sets.map((s,i)=>{return `<div class="setGrid line ${s.ok?'done':i===next?'next':''}"><span class="num">${i+1}</span>
  ${comparisonCell(ref,i+1)}
@@ -3135,7 +3579,120 @@ function work(){
 function planActions(){
  return `<div class="between manage"><button class="text" onclick="choosePlan()">Minhas fichas</button><button class="text" onclick="handleOpenAIModal()">Treino com IA</button><button class="text" onclick="openWorkoutModal()">${icon('add',17)} Nova ficha</button></div>`
 }
+// Primeiro acesso. A ficha só é criada quando a pessoa confirma.
+const welcomeArt=`<svg class="welcomeArt" viewBox="0 0 280 232" fill="none" aria-hidden="true">
+<defs>
+ <linearGradient id="grip" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8fa2a8"/><stop offset=".2" stop-color="#ffffff"/><stop offset=".55" stop-color="#95b3c0"/><stop offset=".8" stop-color="#526677"/><stop offset="1" stop-color="#bbd0df"/></linearGradient>
+ <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#6a7d8e"/><stop offset=".17" stop-color="#36475c"/><stop offset=".4" stop-color="#192b3b"/><stop offset=".87" stop-color="#080f1a"/><stop offset="1" stop-color="#2b3e4c"/></linearGradient>
+ <linearGradient id="disc" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#40566a"/><stop offset=".52" stop-color="#172735"/><stop offset="1" stop-color="#0b1220"/></linearGradient>
+ <pattern id="knurl" patternUnits="userSpaceOnUse" width="5" height="5"><path d="M0 0 5 5M5 0 0 5" stroke="#1e3349" stroke-width=".65"/></pattern>
+ <g id="plate"><path d="M0-61H24C40-61 53-34 53 0S40 61 24 61H0Z" fill="url(#rim)" stroke="#132336"/>
+ <path d="M10-61C26-61 39-34 39 0S26 61 10 61" stroke="#ffffff" stroke-opacity=".14" stroke-width="2"/>
+ <ellipse rx="30" ry="61" fill="url(#disc)" stroke="#8098a7" stroke-width="1.4"/>
+ <ellipse rx="25" ry="53" stroke="#071422" stroke-width="2"/>
+ <ellipse rx="21" ry="46" stroke="currentColor" stroke-width="3.5"/>
+ <ellipse rx="12" ry="25" fill="#071421" stroke="#526576"/><ellipse rx="7" ry="16" fill="url(#grip)"/></g>
+</defs>
+<g stroke="white" stroke-opacity=".19"><circle cx="143" cy="118" r="103"/><circle cx="143" cy="118" r="88"/><circle cx="143" cy="118" r="73"/></g>
+<g transform="rotate(-32 141 114) translate(0 114)">
+ <use href="#plate" transform="translate(200 0) scale(.87)"/>
+ <use href="#plate" transform="translate(167 0)"/>
+ <path fill="url(#grip)" d="M60-11h108v22H60z"/><path fill="url(#knurl)" d="M90-11h63v22H90z"/>
+ <rect x="144" y="-13" width="10" height="26" rx="3" fill="url(#rim)"/>
+ <use href="#plate" transform="translate(46 0)"/><use href="#plate" transform="translate(20 0) scale(.84)"/>
+ <path fill="url(#grip)" d="M12-8h9v16h-9z"/><ellipse cx="12" rx="4" ry="8" fill="#516273" stroke="#d1e4ef"/>
+</g>
+<g transform="translate(194 162) rotate(9)"><rect width="51" height="51" rx="16" fill="#f2fffa"/><path d="m14 26 8 8 16-18" stroke="var(--hero-a)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
+<path d="M70 33v19m-9-10h18m-44 31v11m-5-5h10m103 119v13m-6-6h12" stroke="#edfffa" stroke-width="3" stroke-linecap="round"/>
+</svg>`
+const spark=`<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="m10 4 2.4 7L19 13.5l-6.6 2.4L10 23l-2.5-7.1-6.5-2.4L7.5 11Z"/><path d="M19 1v7m-3.5-3.5h7"/></svg>`
+function firstAccess(){
+ return `<section class="intro">
+  <div class="hero introHero">${wave}<div class="introCopy"><h1>Seu primeiro<br>treino</h1><p>Leve seu histórico com você, mesmo quando mudar de academia.</p></div>${welcomeArt}</div>
+  <div class="introChoices">
+   <h2>Como quer começar?</h2>
+   <button class="card startOption featured" onclick="previewSample()"><span class="entryLogo">${icon('list',26)}</span><span>Ver ficha de exemplo<small>Experimente com três exercícios. Você escolhe quais usar.</small></span></button>
+   <button class="card startOption" onclick="firstManual()"><span class="entryLogo">${icon('edit',23)}</span><span>Já tenho um treino<small>Cadastre os exercícios da sua ficha e ajuste as séries.</small></span></button>
+   <button class="card startOption" onclick="handleOpenAIModal()"><span class="entryLogo">${spark}</span><span>Montar com IA<small>${isProUser()?'Escolha os dias, a quantidade de fichas e os equipamentos.':trialUsed()?'Sua geração gratuita já foi usada. Conheça o PRO.':'Treine de 1 a 7 dias por semana com até 3 fichas grátis.'}</small></span></button>
+   <button class="text tryOne" onclick="demoSet()">${icon('play',17)} Como registrar uma série?</button>
+  </div>
+ </section>`
+}
+function firstManual(){
+ openWorkoutModal()
+ by('workoutModalTitle').textContent='Dê um nome à sua ficha'
+ by('workoutName').value='Treino A'
+ by('workoutName').select()
+}
+function demoSet(){
+ sheet('Experimente uma série',`<div class="stack"><p class="helpText">Imagine que você fez 8 repetições com 20 kg. Toque nos números para mudar e marque <b>Feito</b>.</p>
+ <form id="oneSet" onsubmit="markExample(event)">
+ <div class="trialLine"><label>Reps<input id="trialReps" class="form-control" value="8" type="number" inputmode="numeric" min="1" max="9999" required></label>
+ <label>kg<input id="trialKg" class="form-control" value="20" inputmode="decimal" maxlength="7" required></label>
+ <button type="submit" aria-label="Feito"><span>Feito</span><span class="sampleCheck">${icon('check',22)}</span></button></div>
+ <p class="helpText" id="sampleStatus" role="status">Este exemplo fica fora do seu histórico.</p></form>
+ <button class="btn primary" onclick="previewSample()">Ver ficha de exemplo</button>
+ <button class="btn" onclick="hide()">Voltar</button></div>`)
+}
+function markExample(event){
+ event.preventDefault()
+ const reps=Number(by('trialReps').value),kg=by('trialKg').value.trim().replace(',','.')
+ if(!Number.isInteger(reps)||reps<1||reps>9999||!/^\d{1,4}(?:\.\d{1,2})?$/.test(kg)) {
+  by('sampleStatus').textContent='Confira o número de repetições e a carga em kg.'
+  return
+ }
+ by('oneSet').innerHTML=`<div class="demoSuccess"><span>${icon('done',24)} Série marcada!</span><strong>${reps} × ${fmt(Number(kg))} kg</strong></div>
+ <p class="helpText" role="status">Em um treino, toque em <b>Finalizar treino</b> para salvar. Na próxima vez, esse valor aparecerá em <b>Anterior</b>.</p>
+ <button type="button" class="text" onclick="demoSet()">Tentar de novo</button>`
+}
+const examples=[
+ ['Supino reto','peito','Barra'],['Puxada frontal','costas','Polia'],['Leg press 45°','quadriceps','Máquina']
+]
+function starterExercise([name,muscle,equipment]){
+ return {id:uid(),name,muscle,equipment,secondaryMuscle:'',targetReps:'10',rest:90,note:'',
+  sets:Array.from({length:2},()=>({weight:0,reps:'10',done:false}))}
+}
+function previewSample(){
+ sheet('Ficha de exemplo',`<form class="stack" onsubmit="useSample(event)">
+ <p class="helpText">Escolha o que quer testar. Você pode mudar os exercícios, as séries e as cargas depois.</p>
+ <label class="trialName">Nome da ficha<input class="form-control" id="sampleName" value="Treino A" required maxlength="70" oninput="this.setCustomValidity('')"></label>
+ <div class="card list">${examples.map(([name,muscle,eq],i)=>`<label class="entry sampleItem">${drawing({name,eq})}<span class="grow">${name}<small>2 séries · 10 repetições</small></span>
+ <input type="checkbox" id="sampleEx${i}" checked onchange="checkSample()"></label>`).join('')}</div>
+ <p class="helpText" id="sampleHelp" role="status">As cargas começam em 0 kg. Preencha com os valores que você usou.</p>
+ <button class="btn primary" id="sampleSave" type="submit">Usar esta ficha</button>
+ <button class="btn" type="button" onclick="hide()">Voltar</button></form>`)
+}
+function pickedExamples(){return examples.filter((_,i)=>by('sampleEx'+i).checked)}
+function checkSample(){
+ const none=pickedExamples().length===0
+ by('sampleSave').disabled=none
+ by('sampleHelp').textContent=none?'Escolha pelo menos um exercício.':'As cargas começam em 0 kg. Preencha com os valores que você usou.'
+}
+function useSample(event){
+ event.preventDefault()
+ const field=by('sampleName'), name=field.value.trim(),items=pickedExamples()
+ if (!name){field.setCustomValidity('Digite um nome para a ficha.');field.reportValidity();return}
+ if (!items.length || state.workouts.length) return
+ if(storeNewPlans([{id:uid(),name,exercises:items.map(starterExercise)}])){hide();go('work')}
+}
+function storeNewPlans(newPlans,replace=false){
+ if(!currentUser || !sync || !isCloudLoaded || !newPlans.length || newPlans.length>availablePlans(replace))return false
+ const before=state
+ state={...state,workouts:replace?newPlans:[...state.workouts,...newPlans],activeWorkoutId:newPlans[0].id,nextWorkoutId:null}
+ if(!saveState(true)){state=before;return false}
+ stopTimer();watchModeActive=false
+ return true
+}
+function firstSaved(entry){
+ sheet('Primeiro treino salvo!',`<div class="stack">
+ <div class="demoSuccess"><span>${icon('done',24)} ${html(entry.workoutName)}</span><strong>${entry.completedSets} ${entry.completedSets===1?'série':'séries'} · ${fmt(entry.totalVolume)} kg de volume</strong></div>
+ <p class="helpText">Suas séries estão no <b>Histórico</b>. Na próxima sessão, você poderá comparar repetições e carga na coluna <b>Anterior</b>.</p>
+ <button class="btn primary" onclick="hide();go('history')">Ver histórico</button>
+ <button class="btn" onclick="hide()">Voltar ao treino</button></div>`)
+}
+
 function emptyWorkout(p){
+ if(!p && !state.history.length) return firstAccess()
  return `<div class="stack first">
  <div class="hero">${wave}<div class="grow">${p?`<button class="pick" onclick="choosePlan()">Ficha ${p.id} ${icon('down',15)}</button>`:icon('bell',30)}
  <h1>${p?html(p.name):'Seu primeiro treino'}</h1>
@@ -3145,7 +3702,7 @@ function emptyWorkout(p){
 }
 function choosePlan(){
  const i=data.active
- sheet('Minhas fichas',`<div class="options">${data.plans.map((p,j)=>`<button onclick="pickWorkout(${j})"><span class="tag">${p.id}</span><span class="grow">${html(p.name)}<small>${p.focus?html(p.focus)+' · ':''}${j!==i&&p.uid===state.nextWorkoutId?'Próxima · ':''}${total(p.ex,done)}/${total(p.ex,e=>e.sets.length)} séries</small></span>${j===i?icon('check'):icon('right')}</button>`).join('')}</div>
+ sheet('Minhas fichas',`<div class="options">${data.plans.map((p,j)=>`<button onclick="pickWorkout(${j})"><span class="tag">${p.id}</span><span class="grow">${html(p.name)}<small>${p.focus?html(p.focus)+' · ':''}${j!==i&&j===(i+1)%data.plans.length?'Próxima · ':''}${total(p.ex,done)}/${total(p.ex,e=>e.sets.length)} séries</small></span>${j===i?icon('check'):icon('right')}</button>`).join('')}</div>
  <div class="pair"><button class="btn primary" onclick="hide();openWorkoutModal()">${icon('add',17)} Nova ficha</button><button class="btn" onclick="hide();handleOpenAIModal()">Treino com IA</button></div>
  <p class="sub sectionTitle">Opções da ficha atual</p><div class="options">
  ${option('edit','Renomear ficha','openWorkoutModal(plan().uid)')}
@@ -3541,7 +4098,7 @@ function settings(){
  <div class="pair"><button class="btn" onclick="exportHistoryCSV()">Exportar CSV</button><button class="btn" onclick="isProUser()?by('csvFile').click():openPaywall('A importação de planilhas faz parte do plano PRO.')">Importar CSV</button></div>
  <input hidden type="file" id="csvFile" accept=".csv,text/csv" onchange="importHistoryCSV(event)"></section>
  <details class="card pad"><summary class="between bold">Limpar treinos da conta ${icon('down',18)}</summary><p class="sub sectionTitle">Apaga todas as fichas e o histórico desta conta.</p><button class="btn wide danger" onclick="clearAllData()">${icon('trash',17)} Zerar meus treinos</button></details>
- <p class="sub">Meu Treino · 1.5.4</p></div></div></div>`
+ <p class="sub">Meu Treino · 1.6.0</p></div></div></div>`
 }
 
     function buildBodyMapSVG(muscles) {
