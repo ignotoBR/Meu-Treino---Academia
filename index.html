@@ -698,7 +698,7 @@ em{font-style:normal;font-weight:800;font-size:10px;background:var(--sky);color:
 <script>
 
     // =========================================================================
-    // MEU TREINO 1.5.0 • Guia rápido para editar este arquivo
+    // MEU TREINO 1.5.1 • Guia rápido para editar este arquivo
     // Use Ctrl+F para localizar cada parte.
     // - THEMES e [data-theme=...] definem as opções e cores.
     // - normalizeState lê fichas e históricos das versões anteriores.
@@ -1986,30 +1986,55 @@ const THEMES=[
         return;
       }
 
-      state.history.unshift({
+      const entry = {
         id: uid(),
         date: new Date().toISOString(),
         workoutName: workout.name,
         completedSets,
         totalVolume: Math.round(totalVolume),
         exercises: summaryExercises
-      });
+      };
 
-      workout.exercises.forEach(ex => {
-        ex.sets.forEach(s => { s.done = false; });
-      });
+      // A ordem é a que a pessoa definiu em Minhas fichas. A última volta à primeira.
+      const currentIndex = state.workouts.indexOf(workout);
+      const next = state.workouts[(currentIndex + 1) % state.workouts.length];
 
-      workout.selectedExerciseId=null;
-      const currentIdx = state.workouts.findIndex(w => w.id === workout.id);
-      if (currentIdx !== -1 && state.workouts.length > 0) {
-        const nextIdx = (currentIdx + 1) % state.workouts.length;
-        state.nextWorkoutId = state.workouts[nextIdx].id;
+      // Zera somente a ficha concluída. As demais podem ter séries em andamento.
+      const workouts = state.workouts.slice();
+      workouts[currentIndex] = {
+        ...workout,
+        selectedExerciseId: null,
+        exercises: workout.exercises.map(ex => ({
+          ...ex,
+          sets: ex.sets.map(s => ({ ...s, done: false }))
+        }))
+      };
+
+      // Um único salvamento local registra o treino e a ficha a abrir, mesmo sem rede.
+      const before = state;
+      state = {
+        ...state,
+        workouts,
+        history: [entry, ...state.history],
+        activeWorkoutId: next.id,
+        nextWorkoutId: next.id,
+        cycleCompleted: (parseInt(state.cycleCompleted, 10) || 0) + 1
+      };
+      if (!saveState(true)) {
+        // Sem espaço local, preserve as séries para a pessoa tentar novamente.
+        state = before;
+        return;
       }
-      state.cycleCompleted = (parseInt(state.cycleCompleted, 10) || 0) + 1;
-      const saved = saveState(true);
-      stopTimer(); watchModeActive=false;
-      render();
-      if (saved) showToast('Treino salvo neste aparelho. Confira a sincronização no topo.');
+
+      stopTimer();
+      watchModeActive = false;
+      q = month = '';
+      visibleCount = 15;
+      go('work');
+      const message = next.id === workout.id
+        ? 'Treino salvo neste aparelho.'
+        : 'Treino salvo neste aparelho. Ficha ' + plan().id + ' selecionada.';
+      showToast(message);
     }
 
     /* ---------------- TIMER (BASEADO EM TIMESTAMP) ---------------- */
@@ -3065,7 +3090,7 @@ function emptyWorkout(p){
 }
 function choosePlan(){
  const i=data.active
- sheet('Minhas fichas',`<div class="options">${data.plans.map((p,j)=>`<button onclick="pickWorkout(${j})"><span class="tag">${p.id}</span><span class="grow">${html(p.name)}<small>${p.focus?html(p.focus)+' · ':''}${p.uid===state.nextWorkoutId?'Próxima · ':''}${total(p.ex,done)}/${total(p.ex,e=>e.sets.length)} séries</small></span>${j===i?icon('check'):icon('right')}</button>`).join('')}</div>
+ sheet('Minhas fichas',`<div class="options">${data.plans.map((p,j)=>`<button onclick="pickWorkout(${j})"><span class="tag">${p.id}</span><span class="grow">${html(p.name)}<small>${p.focus?html(p.focus)+' · ':''}${j!==i&&p.uid===state.nextWorkoutId?'Próxima · ':''}${total(p.ex,done)}/${total(p.ex,e=>e.sets.length)} séries</small></span>${j===i?icon('check'):icon('right')}</button>`).join('')}</div>
  <div class="pair"><button class="btn primary" onclick="hide();openWorkoutModal()">${icon('add',17)} Nova ficha</button><button class="btn" onclick="hide();handleOpenAIModal()">Treino com IA</button></div>
  <p class="sub sectionTitle">Opções da ficha atual</p><div class="options">
  ${option('edit','Renomear ficha','openWorkoutModal(plan().uid)')}
@@ -3122,10 +3147,7 @@ function move(n){
 function finish(){
  const n=completed();if(!n)return
  const volume=total(plan().ex,e=>total(e.sets,s=>s.ok?s.kg*(parseInt(s.reps,10)||0):0))
- ask('Finalizar treino?',`${n} de ${countAll()} séries concluídas · ${fmt(Math.round(volume))} kg de volume. Apenas as séries marcadas entrarão no histórico.`,'Finalizar',()=>{
-  q=month='';visibleCount=15;tab='history'
-  finishWorkout();window.scrollTo(0,0)
- })
+ ask('Finalizar treino?',`${n} de ${countAll()} séries concluídas · ${fmt(Math.round(volume))} kg de volume. Apenas as séries marcadas entrarão no histórico.`,'Finalizar',finishWorkout)
 }
 
 function nextExercise(){
@@ -3345,7 +3367,7 @@ function settings(){
  <div class="pair"><button class="btn" onclick="exportHistoryCSV()">Exportar CSV</button><button class="btn" onclick="isProUser()?by('csvFile').click():openPaywall('A importação de planilhas faz parte do plano PRO.')">Importar CSV</button></div>
  <input hidden type="file" id="csvFile" accept=".csv,text/csv" onchange="importHistoryCSV(event)"></section>
  <details class="card pad"><summary class="between bold">Limpar treinos da conta ${icon('down',18)}</summary><p class="sub sectionTitle">Apaga todas as fichas e o histórico desta conta.</p><button class="btn wide danger" onclick="clearAllData()">${icon('trash',17)} Zerar meus treinos</button></details>
- <p class="sub">Meu Treino · 1.5.0</p></div></div></div>`
+ <p class="sub">Meu Treino · 1.5.1</p></div></div></div>`
 }
 
     function buildBodyMapSVG(muscles) {
