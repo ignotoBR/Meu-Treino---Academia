@@ -354,6 +354,7 @@ em{font-style:normal;font-weight:800;font-size:10px;background:var(--sky);color:
 .setGrid.head{min-height:36px}
 .setGrid.head .priorButton{font-size:inherit;color:var(--accent);min-height:36px}
 .setGrid .last{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.25;font-variant-numeric:tabular-nums}
+.setGrid .last .estimate{color:var(--accent);font-weight:600}
 .setGrid .last small{font-size:11px;letter-spacing:0;margin:2px 0 0}
 .summaryRef,.noReference{margin:0 14px 4px;display:flex;align-items:center;gap:6px;font-size:12px;line-height:1.35}
 .summaryRef{width:calc(100% - 28px);background:var(--sky);color:var(--accent);padding:9px 10px;border-radius:10px;min-height:42px;text-align:left;font-weight:600}
@@ -721,7 +722,7 @@ em{font-style:normal;font-weight:800;font-size:10px;background:var(--sky);color:
 <script>
 
     // =========================================================================
-    // MEU TREINO 1.5.3 • Guia rápido para editar este arquivo
+    // MEU TREINO 1.5.4 • Guia rápido para editar este arquivo
     // Use Ctrl+F para localizar cada parte.
     // - THEMES e [data-theme=...] definem as opções e cores.
     // - normalizeState lê fichas e históricos das versões anteriores.
@@ -860,6 +861,7 @@ const THEMES=[
                         rest: Number.isFinite(restNum) && restNum >= 10 ? restNum : 90,
                         equipment: typeof ex.equipment === 'string' ? ex.equipment : '',
                         note: typeof ex.note === 'string' ? ex.note : '',
+                        initialReference: readEstimate(ex.initialReference),
                         sets: sets.length ? sets : [{ weight: 0, reps: targetReps, done: false }]
                       };
                     })
@@ -1878,6 +1880,7 @@ const THEMES=[
       if (id) {
         const ex = workout.exercises.find(item => item.id === id);
         if (ex) {
+          preserveEstimate(ex);
           ex.name = name;
           ex.muscle = muscle;
           ex.secondaryMuscle = secondaryMuscle;
@@ -1957,6 +1960,7 @@ const THEMES=[
       const ex = workout.exercises.find(item => item.id === exId);
       if (!ex || !ex.sets[setIdx]) return;
 
+      preserveEstimate(ex);
       if (field === 'weight') {
         ex.sets[setIdx].weight = Math.max(0, parseFloat(String(value).replace(',', '.')) || 0);
       } else if (field === 'reps') {
@@ -2055,6 +2059,7 @@ const THEMES=[
         selectedExerciseId: null,
         exercises: workout.exercises.map(ex => ({
           ...ex,
+          initialReference: ex.sets.some(s => s.done) ? undefined : ex.initialReference,
           sets: ex.sets.map(s => ({ ...s, done: false }))
         }))
       };
@@ -3088,13 +3093,13 @@ function screenData(){
    index:Math.max(0,w.exercises.findIndex(e=>e.id===w.selectedExerciseId)),
    ex:w.exercises.map(e=>({
     id:e.id,name:e.name,...classify(e),rest:e.rest,
-    eq:e.equipment||'',note:e.note,target:e.targetReps,
+    eq:e.equipment||'',note:e.note,target:e.targetReps,initialReference:e.initialReference,
     sets:e.sets.map(s=>({kg:s.weight,reps:s.reps,ok:s.done}))
    }))
  }))
  for(const p of plans)if(!p.focus)p.focus=Array.from(new Set(p.ex.map(muscleName))).slice(0,3).join(' · ')
  const history=state.history.map((h,i)=>({
-   pos:i,workoutId:h.workoutId,name:h.workoutName,time:Date.parse(h.date),kg:h.totalVolume,count:h.completedSets,
+   pos:i,recordId:h.id,workoutId:h.workoutId,name:h.workoutName,time:Date.parse(h.date),kg:h.totalVolume,count:h.completedSets,
    ex:h.exercises.map(e=>({...e,...classify(e),sets:(e.performed||[]).map(s=>({...s,kg:s.weight}))}))
  }))
  return {plans,active:Math.max(0,plans.findIndex(p=>p.uid===state.activeWorkoutId)),history,
@@ -3160,8 +3165,8 @@ function editSet(i,key,input){
  const valid=kg?/^\d*(?:[.,]\d{1,2})?$/.test(value)&&Number.isFinite(n)&&n>=0&&n<=9999:range||(/^\d{1,4}$/.test(value)&&n>0)
  if(!value||!valid)toast(kg?'Use uma carga entre 0 e 9.999 kg.':'Digite as repetições, por exemplo 10 ou 8-12.')
  else {
-  active().sets[i][key]=kg?n:value
   updateSetField(active().id,i,kg?'weight':'reps',kg?n:value)
+  active().sets[i][key]=kg?n:value
  }
  input.value=String(active().sets[i][key]).replace('.',',')
 }
@@ -3174,6 +3179,7 @@ function selectEx(i){
 function addSet(){
  const ex=getActiveWorkout().exercises[plan().index]
  if(ex.sets.length>=20)return toast('Limite de 20 séries por exercício.')
+ preserveEstimate(ex)
  const last=ex.sets.at(-1)
  ex.sets.push({weight:last?.weight||0,reps:last?.reps||ex.targetReps,done:false})
  saveState();render()
@@ -3202,11 +3208,41 @@ function previousRecords(exercise, workout) {
    if (named.length === 1) ex = named[0]
   }
   if (ex && (ex.setsDone || ex.sets.length || ex.maxWeight)) {
-   matches.push({time:session.time, workout:session.name, ex})
+   matches.push({recordId:session.recordId, time:session.time, workout:session.name, ex})
   }
  }
  return matches
 }
+// A referência pertence à ficha. Só séries finalizadas entram no histórico.
+function readEstimate(value) {
+ if (!value || typeof value.sourceId !== 'string' || !value.sourceId || !Array.isArray(value.pairs)) return
+ const pairs=value.pairs.slice(0,20).map(pair=>{
+  if (!pair || !Number.isFinite(pair.kg) || pair.kg<0 || pair.kg>9999) return null
+  const reps=String(pair.reps??'').trim()
+  if (!/^[1-9]\d{0,3}(?:\s*[-–]\s*[1-9]\d{0,3})?$/.test(reps)) return null
+  return {kg:pair.kg,reps}
+ })
+ if (pairs.some(Boolean)) return {sourceId:value.sourceId,pairs}
+}
+
+function initialEstimate(exercise,sessions) {
+ const latest=sessions[0]
+ if (!latest?.ex.setsDone || sessions.some(s=>s.ex.sets.length)) return
+ if (exercise.initialReference?.sourceId===latest.recordId) return exercise.initialReference
+ return readEstimate({sourceId:latest.recordId, pairs:exercise.sets.slice(0,latest.ex.setsDone)})
+}
+
+// Antes de editar, conserve os números originais junto à ficha para poder reabrir offline.
+function preserveEstimate(ex) {
+ const shown=active()
+ if (shown?.id!==ex.id) return
+ const estimate=initialEstimate(shown,previousRecords(shown,plan()))
+ if (estimate) {
+  ex.initialReference=estimate
+  shown.initialReference=estimate
+ }
+}
+
 function comparisons(exercise, workout) {
  const sessions = previousRecords(exercise,workout)
  const latest = sessions[0]
@@ -3220,7 +3256,7 @@ function comparisons(exercise, workout) {
   if (byNumber.size === exercise.sets.length) break
  }
  const mixed = [...byNumber.values()].some(v => v.session !== latest)
- return {latest, byNumber, mixed}
+ return {latest, byNumber, mixed, estimate:initialEstimate(exercise,sessions)}
 }
 function shortDate(time) {
  const date = new Date(time)
@@ -3243,6 +3279,11 @@ function comparisonHeader(info) {
 }
 function comparisonCell(info,number) {
  const match = info.byNumber.get(number)
+ const estimated=info.estimate?.pairs[number-1]
+ if (!match && estimated) {
+  const label='Estimado pela ficha, '+html(estimated.reps)+' repetições com '+fmt(estimated.kg)+' kg'
+  return `<span class="last" aria-label="${label}" title="${label}">${pairLabel(estimated)}<small class="estimate">Estimado</small></span>`
+ }
  if (!match) return '<span class="last" aria-label="Sem registro desta série">—</span>'
  const {set,session} = match
  const date = shortDate(session.time)
@@ -3252,8 +3293,10 @@ function comparisonCell(info,number) {
 function previous() {
  const e=active(), records=previousRecords(e,plan())
  const summaryOnly = records[0] && !records[0].ex.sets.length
- const hint = summaryOnly
-  ? 'O último treino só tem o resumo. O traço (—) indica que faltam os dados daquela série. Ao finalizar um treino, as séries marcadas ficam disponíveis para a próxima comparação.'
+ const hint = initialEstimate(e,records)
+  ? 'O treino anterior só tem um resumo. Os valores com a marca “Estimado” vêm da ficha, antes das suas edições. Ao finalizar o treino, as séries marcadas passam a ser a referência.'
+  : summaryOnly
+  ? 'O último treino só tem o resumo. As datas na coluna Anterior mostram de quando são os registros detalhados.'
   : 'Anterior mostra o registro mais recente de cada série. Se as datas forem diferentes, elas aparecem abaixo dos valores.'
  sheet(e.name,`<div class="stack priorSheet">
  ${records.length?`<p class="sub">${hint}</p>`:'Finalize um treino com este exercício para começar a comparar.'}
@@ -3498,7 +3541,7 @@ function settings(){
  <div class="pair"><button class="btn" onclick="exportHistoryCSV()">Exportar CSV</button><button class="btn" onclick="isProUser()?by('csvFile').click():openPaywall('A importação de planilhas faz parte do plano PRO.')">Importar CSV</button></div>
  <input hidden type="file" id="csvFile" accept=".csv,text/csv" onchange="importHistoryCSV(event)"></section>
  <details class="card pad"><summary class="between bold">Limpar treinos da conta ${icon('down',18)}</summary><p class="sub sectionTitle">Apaga todas as fichas e o histórico desta conta.</p><button class="btn wide danger" onclick="clearAllData()">${icon('trash',17)} Zerar meus treinos</button></details>
- <p class="sub">Meu Treino · 1.5.3</p></div></div></div>`
+ <p class="sub">Meu Treino · 1.5.4</p></div></div></div>`
 }
 
     function buildBodyMapSVG(muscles) {
