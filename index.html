@@ -348,6 +348,30 @@ em{font-style:normal;font-weight:800;font-size:10px;background:var(--sky);color:
 @media(max-width:369px){.brand{font-size:17px;gap:6px}.brandmark{width:30px;height:30px}.saved{font-size:11px}header .row:last-child{gap:6px}.modal{padding-inline:14px}.form-row{gap:8px}.form-group label{font-size:12px}.form-control{padding-inline:7px}.stats b{font-size:18px}.btn{padding-inline:9px}}
 @media(min-width:890px) and (max-width:980px){header{gap:10px}.navin button{padding:0 9px}}
 
+</style>
+<style>
+/* Ficha e histórico em repetições × carga. Mantém os temas do aplicativo. */
+.setGrid.head{min-height:36px}
+.setGrid.head .priorButton{font-size:inherit;color:var(--accent);min-height:36px}
+.setGrid .last{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.25;font-variant-numeric:tabular-nums}
+.setGrid .last small{font-size:11px;letter-spacing:0;margin:2px 0 0}
+.setGrid.noPairs{grid-template-columns:36px minmax(0,1fr) minmax(0,1fr) 46px;gap:12px}
+.summaryRef,.noReference{margin:0 14px 4px;display:flex;align-items:center;gap:6px;font-size:12px;line-height:1.35}
+.summaryRef{width:calc(100% - 28px);background:var(--sky);color:var(--accent);padding:9px 10px;border-radius:10px;min-height:42px;text-align:left;font-weight:600}
+.summaryRef strong{margin-left:auto;font-weight:700;color:var(--ink);text-align:right}
+.noReference{min-height:32px;color:var(--muted)}
+.pastSets{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.pastPair{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;line-height:1.4;border-radius:8px;background:var(--field);padding:5px 9px;color:var(--ink);font-variant-numeric:tabular-nums;max-width:100%;overflow-wrap:anywhere}
+.pastNumber{font-size:11.5px;color:var(--muted);padding-right:6px;border-right:1px solid var(--edge)}
+.pastSession{border-top:1px solid var(--line);padding-top:13px;overflow-wrap:anywhere}
+.pastSession small{margin-top:6px}
+.hist .data .pastExercise{display:block;border-top:1px solid var(--line);padding:12px 0}
+.pastExercise .between{padding:0;border:0}
+.pastExercise .grow{font-weight:600}
+.pastExercise .count{font-size:12px;color:var(--muted)}
+.summaryMax{font-size:13px;color:var(--muted);margin-top:5px}
+@media(max-width:369px){.setGrid.noPairs{gap:7px}.summaryRef{padding:8px;gap:4px;width:calc(100% - 18px);margin-inline:9px}.pastPair{padding:5px 7px}}
+@media(min-width:890px){.summaryRef,.noReference{font-size:13px}.setGrid.head .priorButton{min-height:42px}}
 </style></head>
 <body>
 
@@ -698,7 +722,7 @@ em{font-style:normal;font-weight:800;font-size:10px;background:var(--sky);color:
 <script>
 
     // =========================================================================
-    // MEU TREINO 1.5.1 • Guia rápido para editar este arquivo
+    // MEU TREINO 1.5.2 • Guia rápido para editar este arquivo
     // Use Ctrl+F para localizar cada parte.
     // - THEMES e [data-theme=...] definem as opções e cores.
     // - normalizeState lê fichas e históricos das versões anteriores.
@@ -766,6 +790,42 @@ const THEMES=[
       return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     }
 
+    // O histórico antigo pode ter apenas um resumo. Só usamos pares gravados,
+    // sem completar lacunas com o peso atual da ficha ou a carga máxima.
+    function normalizeHistoryExercise(ex) {
+      const source = Array.isArray(ex.performed) && ex.performed.length
+        ? ex.performed : Array.isArray(ex.sets) ? ex.sets : [];
+      const marks = source.some(s => s && (s.done != null || s.ok != null || s.completed != null));
+      const recorded = [];
+      source.forEach((s, i) => {
+        if (!s || typeof s !== 'object') return;
+        if (marks && !(s.done ?? s.ok ?? s.completed)) return;
+        const value = s.weight ?? s.kg;
+        const reps = String(s.reps ?? '').trim();
+        if (value == null || String(value).trim() === '' || !reps) return;
+        const weight = Number(String(value).replace(',', '.'));
+        if (!Number.isFinite(weight) || weight < 0) return;
+        const n = Number(s.number ?? s.setNumber);
+        const number = Number.isSafeInteger(n) && n > 0 ? n : i + 1;
+        recorded.push({ number, weight, reps });
+      });
+      recorded.sort((a,b) => a.number - b.number);
+      const max = Number(String(ex.maxWeight ?? '').replace(',', '.'));
+      const setsDone = Math.max(recorded.length, parseInt(ex.setsDone, 10) || 0);
+      return {
+        ...(typeof ex.exerciseId === 'string' && ex.exerciseId ? {exerciseId:ex.exerciseId} : {}),
+        ...(typeof ex.equipment === 'string' && ex.equipment ? {equipment:ex.equipment} : {}),
+        name: typeof ex.name === 'string' ? ex.name : 'Exercício',
+        muscle: typeof ex.muscle === 'string' ? ex.muscle : '',
+        secondaryMuscle: typeof ex.secondaryMuscle === 'string' ? ex.secondaryMuscle : '',
+        setsDone,
+        ...(recorded.length ? {performed:recorded} : {}),
+        maxWeight: recorded.reduce((v,s) => Math.max(v,s.weight), Number.isFinite(max) ? Math.max(0,max) : 0),
+        volume: Math.max(0, parseFloat(ex.volume) || 0)
+      };
+    }
+
+
     function normalizeState(raw) {
       if (!raw || typeof raw !== 'object') return defaultState();
 
@@ -814,27 +874,14 @@ const THEMES=[
             .map(h => ({
               id: typeof h.id === 'string' && h.id.trim() ? h.id : uid(),
               date: h.date && !Number.isNaN(Date.parse(h.date)) ? h.date : new Date().toISOString(),
+              ...(typeof h.workoutId === 'string' && h.workoutId ? {workoutId:h.workoutId} : {}),
               workoutName: typeof h.workoutName === 'string' && h.workoutName.trim() ? h.workoutName : 'Treino',
               completedSets: Math.max(0, parseInt(h.completedSets, 10) || 0),
               totalVolume: Math.max(0, parseFloat(h.totalVolume) || 0),
               exercises: Array.isArray(h.exercises)
                 ? h.exercises
                     .filter(ex => ex && typeof ex === 'object')
-                    .map(ex => ({
-                      name: typeof ex.name === 'string' ? ex.name : 'Exercício',
-                      muscle: typeof ex.muscle === 'string' ? ex.muscle : '',
-                      secondaryMuscle: typeof ex.secondaryMuscle === 'string' ? ex.secondaryMuscle : '',
-                      setsDone: Math.max(0, parseInt(ex.setsDone, 10) || 0),
-                      ...(Array.isArray(ex.performed) ? {
-                        performed: ex.performed.filter(s => s && typeof s === 'object').map(s => ({
-                          number: Math.max(1, parseInt(s.number, 10) || 1),
-                          weight: Math.max(0, parseFloat(s.weight) || 0),
-                          reps: String(s.reps ?? '')
-                        }))
-                      } : {}),
-                      maxWeight: Math.max(0, parseFloat(ex.maxWeight) || 0),
-                      volume: Math.max(0, parseFloat(ex.volume) || 0)
-                    }))
+                    .map(normalizeHistoryExercise)
                 : []
             }))
         : [];
@@ -1970,6 +2017,8 @@ const THEMES=[
         });
         if (exDone > 0) {
           summaryExercises.push({
+            exerciseId: ex.id,
+            ...(ex.equipment ? {equipment:ex.equipment} : {}),
             name: ex.name,
             muscle: ex.muscle || '',
             secondaryMuscle: ex.secondaryMuscle || '',
@@ -1989,6 +2038,7 @@ const THEMES=[
       const entry = {
         id: uid(),
         date: new Date().toISOString(),
+        workoutId: workout.id,
         workoutName: workout.name,
         completedSets,
         totalVolume: Math.round(totalVolume),
@@ -2378,7 +2428,7 @@ const THEMES=[
       const s = nextEx.sets[nextSetIdx];
       const weightText = String(s.weight).replace('.', ',');
       const title = prefix ? `${prefix} ${nextEx.name}` : `🏋️ ${nextEx.name}`;
-      const body = `Série ${nextSetIdx + 1}/${nextEx.sets.length} • ${weightText} kg × ${s.reps} reps`;
+      const body = `Série ${nextSetIdx + 1}/${nextEx.sets.length} • ${s.reps} reps × ${weightText} kg`;
 
       await reg.showNotification(title, {
         body,
@@ -3045,7 +3095,7 @@ function screenData(){
  }))
  for(const p of plans)if(!p.focus)p.focus=Array.from(new Set(p.ex.map(muscleName))).slice(0,3).join(' · ')
  const history=state.history.map((h,i)=>({
-   pos:i,name:h.workoutName,time:Date.parse(h.date),kg:h.totalVolume,count:h.completedSets,
+   pos:i,workoutId:h.workoutId,name:h.workoutName,time:Date.parse(h.date),kg:h.totalVolume,count:h.completedSets,
    ex:h.exercises.map(e=>({...e,...classify(e),sets:(e.performed||[]).map(s=>({...s,kg:s.weight}))}))
  }))
  return {plans,active:Math.max(0,plans.findIndex(p=>p.uid===state.activeWorkoutId)),history,
@@ -3057,17 +3107,19 @@ function screenData(){
 function work(){
  const p=plan(),e=active()
  if(!p||!e)return emptyWorkout(p)
- const a=completed(),n=countAll(),latest=data.history.flatMap(h=>h.ex).find(x=>norm(x.name)===norm(e.name))
+ const a=completed(),n=countAll(),ref=comparisons(e,p)
+ const gridClass=ref.byNumber.size?'':' noPairs'
  const next=e.sets.findIndex(s=>!s.ok)
  return `<div class="workgrid"><div class="stack">
  <div class="hero">${wave}<div class="grow"><button class="pick" onclick="choosePlan()" aria-label="Trocar ficha, atual ${p.id}">Ficha ${p.id} ${icon('down',15)}</button><h1>${html(p.name)}</h1><p>${html(p.focus)}</p></div>
  <div class="ring" role="progressbar" aria-valuenow="${a}" aria-valuemin="0" aria-valuemax="${n}" aria-label="Séries concluídas"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" stroke="#ffffff38" stroke-width="7" fill="none"/><circle cx="50" cy="50" r="45" pathLength="100" stroke="#fff" stroke-width="7" fill="none" stroke-dasharray="${a*100/n} 100" stroke-linecap="round" opacity="${a?1:0}"/></svg><div class="center"><b>${a}</b><span> / ${n}</span><small>Séries</small></div></div></div>
  <section class="card" id="active"><div class="exTop">${drawing(e)}<div class="grow"><h2>${html(e.name)}</h2><small>${html([e.eq,muscleName(e)].filter(Boolean).join(" · "))} · ${e.rest} s</small></div>${ico('more','exerciseMenu()','Opções do exercício','',24)}</div>
  ${e.note?`<p class="note">${html(e.note)}</p>`:''}
- <div class="setGrid head"><span>Série</span><button onclick="previous()" style="font-size:inherit">Anterior</button><span>kg</span><span>Reps</span><span>Feito</span></div>
- ${e.sets.map((s,i)=>{const old=latest?.sets.find((s,j)=>(s.number??j+1)===i+1);return `<div class="setGrid line ${s.ok?'done':i===next?'next':''}"><span class="num">${i+1}</span>
- <span class="last">${old?fmt(old.kg)+' × '+html(old.reps):'—'}</span>
- ${['kg','reps'].map(k=>`<input type="text" maxlength="9" inputmode="${k==='kg'?'decimal':'numeric'}" autocomplete="off" aria-label="${k==='kg'?'Carga em kg':'Repetições'} da série ${i+1}" value="${html(String(s[k]).replace('.',','))}" onfocus="this.select()" onchange="editSet(${i},'${k}',this)" onkeydown="if(event.key==='Enter') this.blur()">`).join('')}
+ ${comparisonHeader(ref)}
+ <div class="setGrid head${gridClass}"><span>Série</span>${ref.byNumber.size?'<button type="button" onclick="previous()" class="priorButton" title="Ver séries anteriores">Anterior</button>':''}<span>Reps</span><span>kg</span><span>Feito</span></div>
+ ${e.sets.map((s,i)=>{return `<div class="setGrid line${gridClass} ${s.ok?'done':i===next?'next':''}"><span class="num">${i+1}</span>
+ ${comparisonCell(ref,i+1)}
+ ${['reps','kg'].map(k=>`<input type="text" maxlength="9" inputmode="${k==='kg'?'decimal':'numeric'}" autocomplete="off" aria-label="${k==='kg'?'Carga em kg':'Repetições'} da série ${i+1}" value="${html(String(s[k]).replace('.',','))}" onfocus="this.select()" onchange="editSet(${i},'${k}',this)" onkeydown="if(event.key==='Enter') this.blur()">`).join('')}
  <button aria-pressed="${s.ok}" class="tick" aria-label="${s.ok?'Desmarcar':'Concluir'} série ${i+1}" onclick="tick(${i})"><span>${icon('check',21)}</span></button></div>`}).join('')}
  <div class="endrow"><button class="text" onclick="addSet()">${icon('add',16)} Adicionar série</button><button class="text" onclick="editExercise(true)">${icon('target',16)} Meta de ${html(e.target)} reps</button></div></section>
  ${a===n?`<button class="btn primary" onclick="finish()">${icon('flag')} Finalizar treino</button>`:next<0&&a<n?`<button class="btn primary" onclick="nextExercise()">Próximo exercício ${icon('arrow')}</button>`:''}
@@ -3129,11 +3181,96 @@ function addSet(){
  saveState();render()
 }
 function editExercise(edit){openExerciseModal(edit?active().id:null)}
-function previous(){
- const e=active(),entries=data.history.map(h=>({time:h.time,ex:h.ex.find(x=>norm(x.name)===norm(e.name))})).filter(x=>x.ex)
- sheet(e.name,`<div class="stack"><p class="sub">A coluna Anterior compara a mesma série com a última sessão. Treinos antigos podem ter apenas a carga máxima.</p>
- ${entries.slice(0,5).map(({ex,time})=>`<div class="note"><b>${displayDate(time)}</b><p style="margin-top:5px">${seriesSummary(ex)}</p></div>`).join('')||'Finalize um treino para começar a comparar.'}</div>`)
+// As comparações são feitas pelo número da série original, inclusive em treinos parciais.
+function exerciseKey(name) {
+ return normalizeSearchText(name).replace(/\s+/g,' ')
 }
+function previousRecords(exercise, workout) {
+ const key = exerciseKey(exercise.name)
+ const equipment = exerciseKey(exercise.eq)
+ const matches = []
+ // A lista já está em ordem cronológica decrescente, inclusive após a importação.
+ for (const session of data.history) {
+  const samePlan = session.workoutId && session.workoutId === workout.uid
+  let ex = session.ex.find(item => item.exerciseId === exercise.id &&
+    (!session.workoutId || samePlan))
+  if (!ex) {
+   // Nas versões que ainda não registravam IDs, o nome identifica o exercício.
+   const named = session.ex.filter(item => {
+    if (samePlan && item.exerciseId) return false
+    if (!key || exerciseKey(item.name) !== key) return false
+    return !equipment || !item.equipment || equipment === exerciseKey(item.equipment)
+   })
+   if (named.length === 1) ex = named[0]
+  }
+  if (ex && (ex.setsDone || ex.sets.length || ex.maxWeight)) {
+   matches.push({time:session.time, workout:session.name, ex})
+  }
+ }
+ return matches
+}
+function comparisons(exercise, workout) {
+ const sessions = previousRecords(exercise,workout)
+ const latest = sessions[0]
+ const byNumber = new Map()
+ for (const session of sessions) {
+  for (const set of session.ex.sets) {
+   if (set.number <= exercise.sets.length && !byNumber.has(set.number)) {
+    byNumber.set(set.number, {set, session})
+   }
+  }
+  if (byNumber.size === exercise.sets.length) break
+ }
+ const mixed = [...byNumber.values()].some(v => v.session !== latest)
+ return {latest, byNumber, mixed}
+}
+function shortDate(time) {
+ const date = new Date(time)
+ return date.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',
+   ...(date.getFullYear()!==new Date().getFullYear()?{year:'2-digit'}:{})})
+}
+function setCount(ex) {
+ return ex.setsDone + (ex.setsDone === 1 ? ' série' : ' séries')
+}
+function pairLabel(s) {
+ return html(s.reps) + ' × ' + fmt(s.kg)
+}
+function comparisonHeader(info) {
+ const last = info.latest
+ if (!last) return `<div class="noReference">${icon('history',16)} Sem registro anterior</div>`
+ if (info.byNumber.size && last.ex.sets.length) return ''
+ return `<button type="button" class="summaryRef" onclick="previous()">
+  ${icon('history',17)}<span>Anterior · ${shortDate(last.time)}</span>
+  <strong>${setCount(last.ex)} · máx. ${fmt(last.ex.maxWeight)} kg</strong>${icon('right',14)}</button>`
+}
+function comparisonCell(info,number) {
+ if (!info.byNumber.size) return ''
+ const match = info.byNumber.get(number)
+ if (!match) return '<span class="last" aria-label="Sem registro desta série">—</span>'
+ const {set,session} = match
+ const date = shortDate(session.time)
+ const label = html(set.reps)+' repetições com '+fmt(set.kg)+' kg em '+date
+ return `<span class="last" aria-label="${label}" title="${label}">${pairLabel(set)}${info.mixed?`<small>${date}</small>`:''}</span>`
+}
+function previous() {
+ const e=active(), records=previousRecords(e,plan())
+ const summaryOnly = records[0] && !records[0].ex.sets.length
+ const hint = summaryOnly
+  ? 'O último treino só tem o resumo. Quando há detalhes de outros dias, a data aparece junto de cada série.'
+  : 'Anterior mostra o registro mais recente de cada série. Se as datas forem diferentes, elas aparecem abaixo dos valores.'
+ sheet(e.name,`<div class="stack priorSheet">
+ ${records.length?`<p class="sub">${hint}</p>`:'Finalize um treino com este exercício para começar a comparar.'}
+ ${records.slice(0,6).map(({ex,time,workout})=>`<section class="pastSession">
+  <div class="between"><b>${new Date(time).toLocaleDateString('pt-BR')}</b><span class="sub">${setCount(ex)}</span></div>
+  <small>${html(workout)}</small>${seriesSummary(ex)}
+ </section>`).join('')}</div>`)
+}
+function seriesSummary(ex) {
+ if (!ex.sets.length) return `<small class="summaryMax">Carga máxima de ${fmt(ex.maxWeight)} kg</small>`
+ return `<div class="pastSets">${ex.sets.map(set=>`<span class="pastPair"><span class="pastNumber">${set.number}ª</span>${pairLabel(set)} kg</span>`).join('')}</div>`
+}
+
+
 function exerciseMenu(){
  const p=plan()
  sheet(active().name,`<div class="options">${option('edit','Editar exercício','editExercise(true)')}${option('info','Como fazer','openExerciseGuide(active().name)')}${option('history','Séries anteriores','previous()')}${option('timer','Iniciar descanso de '+active().rest+' s','startTimer(active().rest)')}
@@ -3201,12 +3338,9 @@ function historyCards(){
  const cards=matches.slice(0,visibleCount).map((r,i)=>`<details class="card hist" ${i===0?'open':''}><summary><div class="between"><div class="grow"><h3>${html(r.name)}</h3><div class="sub">${new Date(r.time).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</div></div>
  <span class="chev">${icon('down',17)}</span></div>
  <div class="row wrap" style="margin-top:12px"><span class="tag">${r.count} ${r.count===1?'série':'séries'}</span><span class="tag tone">${fmt(r.kg)} kg de volume</span></div></summary>
- <div class="data">${r.ex.map(e=>`<div class="between"><div class="grow">${html(e.name)}<small>${seriesSummary(e)}</small></div><b>${e.setsDone} ${e.setsDone===1?'série':'séries'}</b></div>`).join('')}</div>
- <div class="between sub"><span>${r.ex.some(e=>e.sets.length)?'Carga (kg) × repetições':'Resumo da sessão'}</span><button class="text danger" onclick="deleteHistory(state.history[${r.pos}].id)">${icon('trash',16)} Excluir</button></div></details>`).join('')
+ <div class="data">${r.ex.map(e=>`<div class="pastExercise"><div class="between"><span class="grow">${html(e.name)}</span><span class="count">${setCount(e)}</span></div>${seriesSummary(e)}</div>`).join('')}</div>
+ <div class="between sub"><span>${r.ex.some(e=>e.sets.length)?'Repetições × carga (kg)':'Resumo da sessão'}</span><button class="text danger" onclick="deleteHistory(state.history[${r.pos}].id)">${icon('trash',16)} Excluir</button></div></details>`).join('')
  return cards?cards+(matches.length>visibleCount?`<button class="btn" onclick="visibleCount+=15;by('past').innerHTML=historyCards()">Ver mais treinos</button>`:''):`<div class="card empty">${icon('history',30)}<h3>Nenhum treino encontrado</h3><button class="text" onclick="q=month='';render()">Limpar filtros</button></div>`
-}
-function seriesSummary(e){
- return e.sets.length?e.sets.map(s=>fmt(s.kg)+' × '+html(s.reps)).join(' · '):'Carga máxima de '+fmt(e.maxWeight)+' kg'
 }
 
 function seg(opts,cur,cmd){
@@ -3367,7 +3501,7 @@ function settings(){
  <div class="pair"><button class="btn" onclick="exportHistoryCSV()">Exportar CSV</button><button class="btn" onclick="isProUser()?by('csvFile').click():openPaywall('A importação de planilhas faz parte do plano PRO.')">Importar CSV</button></div>
  <input hidden type="file" id="csvFile" accept=".csv,text/csv" onchange="importHistoryCSV(event)"></section>
  <details class="card pad"><summary class="between bold">Limpar treinos da conta ${icon('down',18)}</summary><p class="sub sectionTitle">Apaga todas as fichas e o histórico desta conta.</p><button class="btn wide danger" onclick="clearAllData()">${icon('trash',17)} Zerar meus treinos</button></details>
- <p class="sub">Meu Treino · 1.5.1</p></div></div></div>`
+ <p class="sub">Meu Treino · 1.5.2</p></div></div></div>`
 }
 
     function buildBodyMapSVG(muscles) {
