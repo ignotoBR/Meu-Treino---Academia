@@ -992,7 +992,7 @@ function progress(p){
 
 const api=window.parent.ptPanel(window)
 document.documentElement.dataset.theme=api.theme
-let links=[],role='',picked='',page='plans',query='',edit=null,editing=null,dialogAction=null,toastTimeout,busy=false
+let links=[],role=api.startAsCoach?'coach':'',picked='',page='plans',query='',edit=null,editing=null,dialogAction=null,toastTimeout,busy=false
 let inviteCode='',lastLoad=0,canCoach=false
 const personal=()=>role==='coach'
 const student=()=>links.find(x=>x.id===picked&&x.owner===personal())
