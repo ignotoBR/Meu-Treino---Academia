@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meu-treino-v1.6.0';
+const CACHE_NAME = 'meu-treino-v1.6.1';
 // Armazenar apenas a biblioteca pública, sem incluir consultas ou sessões.
 const SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 const ASSETS = [
@@ -22,7 +22,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => ['meu-treino-v1.4.2','meu-treino-v1.4.3-teste','meu-treino-v1.5.0','meu-treino-v1.5.1','meu-treino-v1.5.2','meu-treino-v1.5.3','meu-treino-v1.5.4'].includes(k)).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => ['meu-treino-v1.4.2','meu-treino-v1.4.3-teste','meu-treino-v1.5.0','meu-treino-v1.5.1','meu-treino-v1.5.2','meu-treino-v1.5.3','meu-treino-v1.5.4','meu-treino-v1.6.0'].includes(k)).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();

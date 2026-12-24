@@ -463,6 +463,22 @@ em{font-style:normal;font-weight:800;font-size:10px;background:var(--sky);color:
 #aiWorkoutForm select.form-control{padding-left:9px}
 @media(max-width:380px){#aiWorkoutForm .form-row{grid-template-columns:minmax(0,1fr)}}
 
+
+#aiHeading{margin-bottom:10px;outline:none}
+.aiBalance{display:block;background:var(--spot);color:var(--accent);border-radius:12px;padding:11px 13px;font-size:.93rem;font-weight:700;margin:0 0 13px;overflow-wrap:anywhere}
+#aiProgress,#aiError{margin:12px 0 0}
+#aiPreview{gap:12px;min-width:0}
+#aiPreview .weekSummary strong{font-size:1rem}
+#aiPreview button{font-size:1rem;justify-content:center;min-height:44px}
+#aiPreview .planHint{margin:0 3px}
+.aiPlan{padding:0;overflow-wrap:anywhere}
+.aiPlan summary{padding:15px;cursor:pointer;font-weight:700}
+.aiPlan summary::marker{color:var(--accent)}
+.aiPlan small{display:block;font-weight:500;color:var(--muted);margin-top:4px;line-height:1.4;font-size:.875rem}
+.aiExercise{margin:0 14px;border-top:1px solid var(--line);padding:12px 0;align-items:flex-start;gap:11px}
+.aiExercise .equip{flex:none;width:40px;height:40px}
+.aiExercise strong{font-size:.98rem}
+#aiPreview .btn:disabled{cursor:default;opacity:.55}
 </style></head>
 <body>
 
@@ -683,7 +699,9 @@ em{font-style:normal;font-weight:800;font-size:10px;background:var(--sky);color:
   <!-- MODAL: MONTAR TREINO COM IA -->
   <div id="aiWorkoutModal" class="modal-backdrop">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="aiHeading">
-      <h2 id="aiHeading">Montar com IA</h2>
+      <h2 id="aiHeading" tabindex="-1">Montar com IA</h2>
+      <div id="aiBalance" class="aiBalance" role="status"></div>
+      <div id="aiPreview" class="stack" hidden></div>
       <form id="aiWorkoutForm" class="stack buildTraining" onsubmit="handleGenerateAIWorkout(event)">
         <fieldset>
           <legend>Dias de treino por semana</legend>
@@ -692,7 +710,7 @@ em{font-style:normal;font-weight:800;font-size:10px;background:var(--sky);color:
         </fieldset>
         <label id="aiReplaceRow" class="row" hidden>
           <input type="checkbox" id="aiReplaceWorkouts" onchange="refreshAIChoices('replace')">
-          Substituir minhas fichas atuais
+          Substituir minhas fichas ao salvar
         </label>
         <fieldset>
           <legend id="aiCountLabel">Quantas fichas diferentes quer criar?</legend>
@@ -739,13 +757,16 @@ em{font-style:normal;font-weight:800;font-size:10px;background:var(--sky);color:
           </label>
         </div>
         <label class="trialName">Foco e restrições (opcional)
-          <input type="text" id="aiNotes" class="form-control" placeholder="Ex. Foco em ombros" />
+          <input type="text" id="aiNotes" maxlength="1200" class="form-control" placeholder="Ex. Foco em ombros" />
         </label>
         <p class="planHint" id="aiTrialInfo"></p>
-        <p class="planHint danger" id="aiError" role="alert" hidden></p>
-        <button type="submit" id="aiSubmitBtn" class="btn primary" aria-live="polite">Criar fichas</button>
-        <button type="button" class="btn" onclick="closeModal('aiWorkoutModal')">Cancelar</button>
+        <button class="text" id="aiRefresh" type="button" hidden onclick="refreshAIBalance()">Atualizar saldo</button>
+        <button type="submit" id="aiSubmitBtn" class="btn primary" aria-live="polite">Gerar prévia</button>
+        <button type="button" id="aiBack" class="btn soft" hidden onclick="showAIPreview()">Voltar à prévia</button>
+        <button type="button" class="btn" onclick="closeModal('aiWorkoutModal')">Fechar</button>
       </form>
+      <p id="aiProgress" class="aiBalance" role="status" hidden>Montando sua prévia…</p>
+      <p class="planHint danger" id="aiError" role="alert" hidden></p>
     </div>
   </div>
 
@@ -789,7 +810,7 @@ em{font-style:normal;font-weight:800;font-size:10px;background:var(--sky);color:
       </p>
       <ul class="paywall-benefits">
         <li><span>✅</span><span><strong>Fichas ilimitadas</strong> — no plano Grátis o limite é de 3 fichas.</span></li>
-        <li><span>✅</span><span><strong>Treino com IA ilimitado</strong> — no Grátis você tem 1 geração de teste.</span></li>
+        <li><span>✅</span><span><strong>Treino com IA ilimitado</strong> — o FREE começa com 3 gerações e recupera 1 a cada 30 dias, até 3.</span></li>
         <li><span>✅</span><span><strong>Modo Relógio (⌚) e todos os temas</strong> — incluindo Rosa Suave e Vem Monstro.</span></li>
         <li><span>✅</span><span><strong>Histórico em planilhas (.csv)</strong> — importe e exporte seus registros.</span></li>
       </ul>
@@ -809,7 +830,7 @@ em{font-style:normal;font-weight:800;font-size:10px;background:var(--sky);color:
 <script>
 
     // =========================================================================
-    // MEU TREINO 1.6.0 • Guia rápido para editar este arquivo
+    // MEU TREINO 1.6.1 • Guia rápido para editar este arquivo
     // Use Ctrl+F para localizar cada parte.
     // - THEMES e [data-theme=...] definem as opções e cores.
     // - normalizeState lê fichas e históricos das versões anteriores.
@@ -836,7 +857,8 @@ em{font-style:normal;font-weight:800;font-size:10px;background:var(--sky);color:
       isPro: false,
       expiresAt: null,
       aiTrialUsed: 0,
-      aiTrialLimit: 1
+      aiTrialLimit: 3,
+      aiRefillAt: null
     };
 
 const THEMES=[
@@ -1573,7 +1595,10 @@ const THEMES=[
       document.querySelectorAll('form').forEach(form => form.reset());
       cachedExerciseSuggestions=[];
       data=null;
-      userSubscription={isPro:false,aiTrialUsed:0,aiTrialLimit:1};
+      aiRequest=null;
+      resetAIView();
+      lockAIGeneration(false);
+      userSubscription={isPro:false,aiTrialUsed:0,aiTrialLimit:3,aiRefillAt:null};
       clearTimeout(saveDebounceTimer);
       saveDebounceTimer = null;
       hasPendingSync = false;
@@ -1647,6 +1672,7 @@ const THEMES=[
     }
 
     function closeModal(id) {
+      if(id==='aiWorkoutModal' && aiRequest) return showToast('Aguarde a conclusão da prévia.');
       by(id).classList.remove('open');
       syncDialogs();
     }
@@ -1741,9 +1767,43 @@ const THEMES=[
     // A frequência organiza a semana. Só as fichas distintas contam para o limite FREE.
     function daysLabel(n) { return n === 1 ? '1 dia' : n + ' dias'; }
     function plansLabel(n) { return n === 1 ? '1 ficha' : n + ' fichas'; }
-    function trialUsed() {
-      return !isProUser() && userSubscription.aiTrialUsed >= userSubscription.aiTrialLimit;
+    // A contagem do servidor é confirmada ao concluir uma prévia válida.
+    // Entre consultas, projete na tela as mesmas reposições em períodos de 30 dias.
+    const creditPeriod = 30*24*60*60*1000;
+    function aiBalance(now=Date.now()) {
+      const limit=userSubscription.aiTrialLimit;
+      let used=userSubscription.aiTrialUsed;
+      let next=Date.parse(userSubscription.aiRefillAt);
+      if (used>0 && next<=now) {
+        const cycles=1+Math.floor((now-next)/creditPeriod);
+        used=Math.max(0,used-cycles);
+        next+=cycles*creditPeriod;
+      }
+      return {left:Math.max(0,limit-used),limit,next:used && Number.isFinite(next)?next:null};
     }
+    function trialUsed() { return !isProUser() && !aiBalance().left; }
+    function aiBalanceText() {
+      if(isProUser())return 'PRO · Gerações ilimitadas';
+      const {left,limit,next}=aiBalance();
+      const prefix=left===1?'1 geração disponível':left+' gerações disponíveis';
+      return prefix+(next?' · +1 em '+new Date(next).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):' · FREE');
+    }
+    function updateAICredits(result) {
+      if(!result || !Number.isInteger(result.ai_trial_used) || !Number.isInteger(result.ai_trial_limit))return;
+      const quota={ai_trial_used:result.ai_trial_used,ai_trial_limit:result.ai_trial_limit,
+        ai_trial_refill_at:result.ai_trial_refill_at||null};
+      userSubscription.aiTrialUsed=quota.ai_trial_used;
+      userSubscription.aiTrialLimit=quota.ai_trial_limit;
+      userSubscription.aiRefillAt=quota.ai_trial_refill_at;
+      if(result.is_pro===false)userSubscription.isPro=false;
+      try {
+        const key=SUB_CACHE_PREFIX+currentUser.id;
+        const cached=JSON.parse(localStorage.getItem(key)||'{}');
+        if(result.is_pro===false)cached.is_pro=false;
+        localStorage.setItem(key,JSON.stringify({...cached,...quota}));
+      } catch (_) {}
+    }
+
     function availablePlans(replace = false) {
       return isProUser() ? 7 : Math.max(0, FREE_WORKOUT_LIMIT - (replace ? 0 : state.workouts.length));
     }
@@ -1767,24 +1827,51 @@ const THEMES=[
       return codes;
     }
 
-    let aiRequest = null;
+    let aiRequest=null, aiPreview=null;
+    function resetAIView() {
+      aiPreview=null;
+      by('aiPreview').innerHTML='';
+      by('aiPreview').hidden=true;
+      by('aiWorkoutForm').hidden=false;
+      by('aiHeading').textContent='Montar com IA';
+      by('aiBack').hidden=true;
+      by('aiError').hidden=true;
+    }
     function handleOpenAIModal() {
-      if (trialUsed()) return openPaywall('Você já usou a geração gratuita de treino.');
-      if (aiRequest) return showToast('Aguarde a geração em andamento.');
+      if(aiRequest)return showToast('Aguarde a geração em andamento.');
+      if(aiPreview && isCurrent(aiPreview.account)) {
+        showAIPreview();
+        openModal('aiWorkoutModal');
+        return;
+      }
+      resetAIView();
       const form=by('aiWorkoutForm');
       form.reset();
       delete form.dataset.manualCount;
       by('aiReplaceWorkouts').checked=false;
       by('aiReplaceRow').hidden=!state.workouts.length;
       by('aiDays').innerHTML=trainingChoices('days',7,3,daysLabel);
-      by('aiError').hidden=true;
-      by('aiTrialInfo').textContent=isProUser()?'':userSubscription.aiTrialLimit===1
-        ? 'O FREE inclui uma geração grátis. Confira suas escolhas antes de criar as fichas.'
-        : `Gerações gratuitas disponíveis — ${userSubscription.aiTrialLimit-userSubscription.aiTrialUsed}`;
       refreshAIChoices('open');
       openModal('aiWorkoutModal');
     }
-
+    function paintAIStatus() {
+      const unavailable=trialUsed();
+      by('aiBalance').textContent=aiBalanceText();
+      by('aiTrialInfo').textContent=isProUser()?'Confira a prévia antes de salvar.':
+        unavailable?'Você pode criar e editar fichas manualmente enquanto aguarda a reposição.':
+        'Cada prévia válida usa 1 geração, mesmo se você não salvar. O FREE começa com 3 e recupera 1 a cada 30 dias, até 3.';
+      by('aiSubmitBtn').disabled=unavailable || !!aiRequest || !availablePlans(by('aiReplaceWorkouts').checked);
+      by('aiRefresh').hidden=!unavailable;
+    }
+    async function refreshAIBalance() {
+      const account=sync;
+      if(!account || !currentUser)return;
+      if(!navigator.onLine)return showAIError('Conecte-se à internet para atualizar o saldo.');
+      await loadUserSubscription(currentUser.id);
+      if(!isCurrent(account))return;
+      if(!by('aiPreview').hidden && aiPreview)showAIPreview();
+      else paintAIStatus();
+    }
     function refreshAIChoices(change='') {
       const form=by('aiWorkoutForm');
       const days=Number(form.elements.days.value);
@@ -1805,13 +1892,13 @@ const THEMES=[
       if(!isProUser()) hints.push(`O FREE permite até ${FREE_WORKOUT_LIMIT} fichas no total.`);
       if(!limit) hints.push('Para criar outras, escolha substituir as atuais ou libere espaço em Minhas fichas.');
       else if(retained.length) hints.push(`Você já tem ${plansLabel(retained.length)}. ${retained.length===1?'Ela continua':'Elas continuam'} na sequência.`);
-      if(replace) hints.push('As fichas atuais e as séries em andamento serão substituídas. O histórico será mantido.');
+      if(replace) hints.push('Só ao salvar a prévia você confirma a substituição das fichas. O histórico será mantido.');
       by('aiLimit').textContent=hints.join(' ');
       by('aiError').hidden=true;
       by('aiSummary').hidden=!limit;
       const button=by('aiSubmitBtn');
-      button.disabled=!limit || !!aiRequest;
-      if(!limit){button.textContent='Criar fichas';return;}
+      paintAIStatus();
+      if(!limit){button.textContent='Gerar prévia';return;}
       const codes=planCodes(count,retained);
       const prior=retained.map((w,i)=>planTitle(w.name,i).id);
       const cycle=codes.concat(prior);
@@ -1820,24 +1907,14 @@ const THEMES=[
       by('aiOrder').textContent=cycle.length===1?'':order.join(' · ');
       by('aiRotation').textContent=cycle.length===1?'Você usa a mesma ficha em todos os treinos.':
         `A semana seguinte começa com a ficha ${cycle[days%cycle.length]}.`;
-      button.textContent='Criar '+plansLabel(count);
+      button.textContent='Gerar prévia · '+plansLabel(count);
     }
 
     function buildWorkoutRequest(trainingDays,workoutCount,retainedCount) {
-      // Compatibilidade com generate-workout, que usava "days" como quantidade de fichas.
-      // O campo notes também leva a frequência a versões que ainda não leem trainingDays.
-      const context=[
-        `Frequência real: ${daysLabel(trainingDays)} de treino por semana. Crie exatamente ${plansLabel(workoutCount)}.`,
-        retainedCount?`O rodízio inclui também ${plansLabel(retainedCount)} já existentes, que não devem ser geradas.`:'',
-        'Considere a frequência real e o rodízio contínuo para distribuir grupos musculares, volume e recuperação entre sessões.',
-        by('aiNotes').value.trim()
-      ];
-      return {
-        goal:by('aiGoal').value, level:by('aiLevel').value,
-        trainingDays, workoutCount, days:workoutCount,
-        duration:Number(by('aiDuration').value), equipment:by('aiEquipment').value,
-        notes:context.filter(Boolean).join('\n')
-      };
+      return { goal:by('aiGoal').value,level:by('aiLevel').value,
+        trainingDays,workoutCount,retainedCount,days:workoutCount,
+        duration:Number(by('aiDuration').value),equipment:by('aiEquipment').value,
+        notes:by('aiNotes').value.trim() };
     }
 
     function prepareAIPlans(workouts, codes, trainingDays) {
@@ -1866,63 +1943,135 @@ const THEMES=[
       el.scrollIntoView({block:'nearest'});
     }
 
-    async function handleGenerateAIWorkout(e) {
-      e.preventDefault();
-      if (!sb || !currentUser || !isCloudLoaded || !sync || aiRequest) return;
-      const form=by('aiWorkoutForm'),btn=by('aiSubmitBtn');
-      const replace=by('aiReplaceWorkouts').checked;
-      const days=Number(form.elements.days.value), count=Number(form.elements.planCount?.value);
-      if(trialUsed()){
-        closeModal('aiWorkoutModal');
-        return openPaywall('Você já usou a geração gratuita de treino.');
+    function showAIPreview() {
+      const draft=aiPreview;
+      if(!draft || !isCurrent(draft.account))return;
+      const {plans,payload,replace}=draft;
+      by('aiHeading').textContent='Prévia do treino';
+      by('aiBalance').textContent=aiBalanceText();
+      by('aiWorkoutForm').hidden=true;
+      by('aiError').hidden=true;
+      const box=by('aiPreview');
+      const locked=trialUsed();
+      const list=plans.map((w,i)=>`<details class="card aiPlan" ${i===0?'open':''}>
+        <summary>${html(w.name)}<small>${w.exercises.length} ${w.exercises.length===1?'exercício':'exercícios'} · ${w.exercises.reduce((n,e)=>n+e.sets.length,0)} séries</small></summary>
+        <div>${w.exercises.map(e=>`<div class="row aiExercise">${drawing(e)}<div class="grow">
+          <strong>${html(e.name)}</strong><small>${e.sets.length} × ${html(e.targetReps)} reps · ${e.rest} s de descanso</small>
+          ${e.note?`<small>${html(e.note)}</small>`:''}</div></div>`).join('')}</div>
+      </details>`).join('');
+      box.innerHTML=`<div class="weekSummary">
+        <strong>${plansLabel(plans.length)} · ${daysLabel(payload.trainingDays)} por semana</strong>
+        <p>${html(payload.goal)} · ${payload.duration} min</p>
+        <p>${replace?'Ao salvar, você substituirá as fichas atuais e as séries em andamento. O histórico será mantido.':'Confira os exercícios. Você pode editá-los depois de salvar.'}</p>
+      </div>${list}
+      <button class="btn primary" type="button" onclick="acceptAITraining()">Gostei, salvar treino</button>
+      <button class="btn soft" type="button" onclick="handleGenerateAIWorkout(event,true)" id="aiRetry" ${locked?'disabled':''}>Gerar outra opção</button>
+      <p class="planHint">${locked?'Seu saldo acabou. Você ainda pode salvar esta prévia sem gastar outra geração.':isProUser()?'As fichas só entram no seu treino quando você salvar.':'Outra opção usa 1 geração e substitui esta prévia. Salvar não usa outra geração.'}</p>
+      <button type="button" class="btn" onclick="adjustAITraining()">Ajustar minhas preferências</button>
+      <button type="button" class="text" onclick="closeModal('aiWorkoutModal')">Fechar prévia</button>
+      <p class="planHint">A prévia fica disponível em Treino com IA até você sair da conta ou recarregar o app.</p>`;
+      box.hidden=false;
+      by('aiWorkoutModal').querySelector('.modal').scrollTop=0;
+      by('aiHeading').focus({preventScroll:true});
+    }
+    function adjustAITraining() {
+      if(aiRequest || !aiPreview || !isCurrent(aiPreview.account))return;
+      by('aiPreview').hidden=true;
+      by('aiHeading').textContent='Ajustar preferências';
+      by('aiWorkoutForm').hidden=false;
+      by('aiReplaceRow').hidden=!state.workouts.length;
+      if(!state.workouts.length)by('aiReplaceWorkouts').checked=false;
+      by('aiBack').hidden=false;
+      refreshAIChoices('replace');
+      by('aiWorkoutModal').querySelector('.modal').scrollTop=0;
+      by('aiHeading').focus({preventScroll:true});
+    }
+    function acceptAITraining() {
+      const draft=aiPreview;
+      if(aiRequest || !draft || !isCurrent(draft.account))return;
+      const {plans,replace,before}=draft;
+      if(sync.conflict || sync.storageError)
+        return showAIError('Confira a sincronização em Ajustes antes de salvar.');
+      if(plans.length>availablePlans(replace))
+        return showAIError('Você atingiu o limite de fichas. Libere espaço em Minhas fichas e volte à prévia.');
+      if(replace && state.workouts.length) {
+        const warning=before!==JSON.stringify(state.workouts)?'Suas fichas mudaram desde que a prévia foi solicitada. ':'';
+        if(!confirm(warning+'Substituir todas as fichas e séries em andamento pelas da prévia? Seu histórico será mantido.'))return;
       }
+      if(!storeNewPlans(plans,replace))return showAIError('Não foi possível salvar neste aparelho. A prévia continua disponível.');
+      resetAIView();
+      by('aiWorkoutForm').reset();
+      closeModal('aiWorkoutModal');
+      go('work');
+      showToast(plans.length===1?'Ficha salva!':`${plans.length} fichas salvas!`);
+    }
+    function lockAIGeneration(working) {
+      const form=by('aiWorkoutForm');
+      by('aiWorkoutModal').setAttribute('aria-busy',String(working));
+      form.querySelectorAll('input,select,button').forEach(el=>el.disabled=working);
+      by('aiPreview').querySelectorAll('button').forEach(el=>el.disabled=working);
+      by('aiProgress').hidden=!working;
+      if(working)by('aiProgress').scrollIntoView({block:'nearest'});
+      else{
+        paintAIStatus();
+        const retry=by('aiRetry');
+        if(retry)retry.disabled=trialUsed();
+      }
+    }
+    async function handleGenerateAIWorkout(e,again=false) {
+      e.preventDefault();
+      if(!sb || !currentUser || !isCloudLoaded || !sync || aiRequest)return;
+      if(again && (!aiPreview || !isCurrent(aiPreview.account)))return;
+      if(trialUsed())return showAIError('Sem gerações disponíveis. '+aiBalanceText());
+      const form=by('aiWorkoutForm');
+      const replace=again?aiPreview.replace:by('aiReplaceWorkouts').checked;
+      const retained=replace?[]:state.workouts;
+      const payload=again?{...aiPreview.payload,retainedCount:retained.length}
+        :buildWorkoutRequest(Number(form.elements.days.value),Number(form.elements.planCount?.value),retained.length);
+      const {trainingDays:days,workoutCount:count}=payload;
       if(!Number.isInteger(days)||days<1||days>7||!Number.isInteger(count)||count<1||count>availablePlans(replace))
         return showAIError('Confira os dias e a quantidade de fichas disponíveis no seu plano.');
-      if(navigator.onLine===false) return showAIError('Conecte-se à internet para montar o treino com IA.');
-      if(sync.conflict || sync.storageError) return showAIError('Resolva a pendência de sincronização em Ajustes antes de gerar as fichas.');
-      if(replace && state.workouts.length && !confirm('Substituir todas as fichas e as séries em andamento? O histórico será mantido.')) return;
+      if(navigator.onLine===false)return showAIError('Conecte-se à internet para montar o treino com IA.');
+      if(sync.conflict || sync.storageError)return showAIError('Resolva a pendência de sincronização em Ajustes antes de gerar as fichas.');
+      if(aiPreview && !isProUser() && !confirm('Usar 1 geração para substituir a prévia atual por outra opção?'))return;
       const account=sync, before=JSON.stringify(state.workouts);
-      const retained=replace?[]:state.workouts;
       const codes=planCodes(count,retained);
-      const payload=buildWorkoutRequest(days,count,retained.length);
       const job={account};
       aiRequest=job;
       by('aiError').hidden=true;
-      form.setAttribute('aria-busy','true');
-      form.querySelectorAll('input,select').forEach(el=>el.disabled=true);
-      btn.disabled=true;
-      btn.textContent='Montando treino…';
+      lockAIGeneration(true);
+      let errorMessage='';
       try {
         const {data,error}=await sb.functions.invoke('generate-workout',{body:payload});
-        if(!isCurrent(account) || aiRequest!==job || !by('aiWorkoutModal').classList.contains('open'))return;
-        if(error || data?.error)throw Error('A IA não conseguiu montar o treino com essas opções. Suas fichas foram mantidas.');
-        if(before!==JSON.stringify(state.workouts)||sync.conflict||sync.storageError)
-          throw Error('Suas fichas mudaram durante a geração. Confira os dados antes de tentar novamente.');
-        if(count>availablePlans(replace))throw Error('O limite do seu plano mudou. Suas fichas foram mantidas.');
-        const created=prepareAIPlans(data?.workouts,codes,days);
-        if(!storeNewPlans(created,replace))return showAIError('Não foi possível salvar neste aparelho. Suas fichas foram mantidas.');
-        if(!isProUser()){
-          userSubscription.aiTrialUsed++;
-          try {
-            const key=SUB_CACHE_PREFIX+account.id;
-            const row=JSON.parse(localStorage.getItem(key)||'{}');
-            localStorage.setItem(key,JSON.stringify({...row,ai_trial_used:userSubscription.aiTrialUsed}));
-          } catch (_) {}
+        let info=data;
+        if(error?.context?.json) {
+          try{info=await error.context.json()}catch(_){}
         }
-        form.reset();
-        closeModal('aiWorkoutModal');
-        go('work');
-        showToast(count===1?'Ficha criada com IA!':`${count} fichas criadas com IA!`);
-      } catch(err) {
-        if(isCurrent(account) && by('aiWorkoutModal').classList.contains('open'))
-          showAIError(err.message || 'Não foi possível montar as fichas. Confira sua conexão.');
+        if(!isCurrent(account) || aiRequest!==job)return;
+        updateAICredits(info?.subscription);
+        if(error || info?.error) {
+          const known=['AI_TRIAL_EXHAUSTED','AI_BUSY','PLAN_LIMIT','INVALID_INPUT','INVALID_PLAN','ABORT','BUSY','AUTH','UPSTREAM','AI_PLAN_CHANGED'];
+          errorMessage=known.includes(info?.code)?info.error:'Não foi possível gerar uma prévia. Confira sua conexão e atualize o saldo.';
+          if(!info?.subscription && !known.includes(info?.code) && navigator.onLine!==false)await loadUserSubscription(account.id);
+          return;
+        }
+        const plans=prepareAIPlans(info?.workouts,codes,days);
+        aiPreview={plans,account,before,replace,payload};
+        if(!info.subscription)await loadUserSubscription(account.id);
+        if(!isCurrent(account) || aiRequest!==job)return;
+        if(by('aiWorkoutModal').classList.contains('open'))showAIPreview();
+        else showToast('Sua prévia está pronta em Treino com IA.');
+        render();
+      } catch {
+        errorMessage='Não foi possível montar a prévia. Suas fichas foram mantidas. Confira o saldo em Ajustes.';
       } finally {
         if(aiRequest===job){
           aiRequest=null;
-          form.setAttribute('aria-busy','false');
-          form.querySelectorAll('input,select').forEach(el=>el.disabled=false);
-          btn.disabled=false;
-          btn.textContent='Criar '+plansLabel(count);
+          lockAIGeneration(false);
+          if(errorMessage && isCurrent(account)){
+            if(again && aiPreview)showAIPreview();
+            showAIError(errorMessage);
+          }
         }
       }
     }
@@ -2545,9 +2694,11 @@ const THEMES=[
     }
 
     function clearAllData() {
-      if (!confirm('Tem certeza que deseja apagar TODAS as fichas e todo o histórico da sua conta na nuvem?')) return;
+      if (!confirm('Apagar todas as fichas e o histórico desta conta? Isso também descarta a prévia e não repõe as gerações com IA.')) return;
+      const previous=state;
       state = normalizeState({...defaultState(),theme: state.theme,timerEnabled:state.timerEnabled});
-      saveState(true);
+      if(!saveState(true)){state=previous;return;}
+      resetAIView();
       stopTimer(); watchModeActive=false;
       render();
       showToast('Treinos da conta zerados.');
@@ -3028,7 +3179,8 @@ const THEMES=[
         isPro: Boolean(row?.is_pro),
         expiresAt: row?.expires_at || null,
         aiTrialUsed: Math.max(0, parseInt(row?.ai_trial_used, 10) || 0),
-        aiTrialLimit: Math.max(1, parseInt(row?.ai_trial_limit, 10) || 1)
+        aiTrialLimit: Math.max(1, parseInt(row?.ai_trial_limit,10) || 3),
+        aiRefillAt: row?.ai_trial_refill_at || null
       };
     
       if (isProUser() && by('paywallModal').classList.contains('open')) {
@@ -3044,7 +3196,7 @@ const THEMES=[
         if(navigator.onLine===false) throw Error('Sem conexão');
         const { data, error } = await sb
           .from('user_subscriptions')
-          .select('plan_tier, is_pro, expires_at, ai_trial_used, ai_trial_limit')
+          .select('plan_tier, is_pro, expires_at, ai_trial_used, ai_trial_limit, ai_trial_refill_at')
           .eq('user_id', userId)
           .maybeSingle();
 
@@ -3512,7 +3664,8 @@ function syncDialogs(){
  by('appShell').inert=!!top
  document.body.style.overflow=top?'hidden':''
  dialogs.forEach(d=>d.inert=d!==top)
- if(top)top.querySelector('input:not([type=hidden]),button')?.focus({preventScroll:true})
+ if(top?.id==='aiWorkoutModal')by('aiHeading').focus({preventScroll:true})
+ else if(top)top.querySelector('input:not([type=hidden]),button')?.focus({preventScroll:true})
 }
 document.addEventListener('keydown',event=>{
  if(event.key!=='Escape')return
@@ -3613,7 +3766,7 @@ function firstAccess(){
    <h2>Como quer começar?</h2>
    <button class="card startOption featured" onclick="previewSample()"><span class="entryLogo">${icon('list',26)}</span><span>Ver ficha de exemplo<small>Experimente com três exercícios. Você escolhe quais usar.</small></span></button>
    <button class="card startOption" onclick="firstManual()"><span class="entryLogo">${icon('edit',23)}</span><span>Já tenho um treino<small>Cadastre os exercícios da sua ficha e ajuste as séries.</small></span></button>
-   <button class="card startOption" onclick="handleOpenAIModal()"><span class="entryLogo">${spark}</span><span>Montar com IA<small>${isProUser()?'Escolha os dias, a quantidade de fichas e os equipamentos.':trialUsed()?'Sua geração gratuita já foi usada. Conheça o PRO.':'Treine de 1 a 7 dias por semana com até 3 fichas grátis.'}</small></span></button>
+   <button class="card startOption" onclick="handleOpenAIModal()"><span class="entryLogo">${spark}</span><span>Montar com IA<small>${isProUser()?'Escolha os dias, a quantidade de fichas e os equipamentos.':aiPreview?'Rever minha prévia e escolher se quero salvar.':trialUsed()?aiBalanceText():'De 1 a 7 dias por semana, até 3 fichas. '+aiBalanceText()}</small></span></button>
    <button class="text tryOne" onclick="demoSet()">${icon('play',17)} Como registrar uma série?</button>
   </div>
  </section>`
@@ -4086,6 +4239,7 @@ function settings(){
  <button class="btn" onclick="exportData()">Baixar cópia local</button>
  <button class="btn" onclick="reconcileHistory()">Combinar históricos</button></div>
  <button class="btn soft" onclick="forceSyncNow()">${icon('swap',18)} Sincronizar agora</button>
+ <div class="weekSummary"><strong>Treino com IA</strong><p class="weekOrder">${html(aiBalanceText())}</p>${isProUser()?'':'<p>Você começa com 3 gerações. A cada 30 dias, recupera 1 até completar o saldo de 3.</p>'}</div>
  <div class="pair"><button class="btn" id="refreshPlanBtn" onclick="refreshSubscriptionNow()">Atualizar plano</button>
  <button class="btn" onclick="logout()">Sair da conta</button></div>
  ${google?'':`<button class="text" id="changePasswordBtn" onclick="openModal('passwordModal')">Alterar senha</button>`}</section>
@@ -4097,8 +4251,8 @@ function settings(){
  <div class="divider"></div><h3>Histórico em planilha${badge}</h3><p class="sub">O CSV contém o resumo de cada exercício por treino.</p>
  <div class="pair"><button class="btn" onclick="exportHistoryCSV()">Exportar CSV</button><button class="btn" onclick="isProUser()?by('csvFile').click():openPaywall('A importação de planilhas faz parte do plano PRO.')">Importar CSV</button></div>
  <input hidden type="file" id="csvFile" accept=".csv,text/csv" onchange="importHistoryCSV(event)"></section>
- <details class="card pad"><summary class="between bold">Limpar treinos da conta ${icon('down',18)}</summary><p class="sub sectionTitle">Apaga todas as fichas e o histórico desta conta.</p><button class="btn wide danger" onclick="clearAllData()">${icon('trash',17)} Zerar meus treinos</button></details>
- <p class="sub">Meu Treino · 1.6.0</p></div></div></div>`
+ <details class="card pad"><summary class="between bold">Limpar treinos da conta ${icon('down',18)}</summary><p class="sub sectionTitle">Apaga todas as fichas e o histórico desta conta. O saldo de gerações com IA continua o mesmo.</p><button class="btn wide danger" onclick="clearAllData()">${icon('trash',17)} Zerar meus treinos</button></details>
+ <p class="sub">Meu Treino · 1.6.1</p></div></div></div>`
 }
 
     function buildBodyMapSVG(muscles) {
