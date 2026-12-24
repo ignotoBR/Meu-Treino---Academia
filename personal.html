@@ -993,7 +993,7 @@ function progress(p){
 const api=window.parent.ptPanel(window)
 document.documentElement.dataset.theme=api.theme
 let links=[],role='',picked='',page='plans',query='',edit=null,editing=null,dialogAction=null,toastTimeout,busy=false
-let inviteCode='',lastLoad=0
+let inviteCode='',lastLoad=0,canCoach=false
 const personal=()=>role==='coach'
 const student=()=>links.find(x=>x.id===picked&&x.owner===personal())
 const athlete=student
@@ -1023,10 +1023,12 @@ async function perform(job){
  try{await job()}catch(e){failure(e)}finally{setBusy(false)}
 }
 async function fetchLinks(){
- links=await api.call('list')
+ const payload=await api.call('panel')
+ canCoach=payload.canCoach===true
+ links=payload.links
  const n=links.reduce((sum,p)=>sum+(p.owner?0:incoming(p).length),0)
  api.notices(n)
- if(!role)role=n||!links.some(p=>p.owner)&&links.length?'member':'coach'
+ if(!role)role=n||!canCoach||(!links.some(p=>p.owner)&&links.length)?'member':'coach'
  const options=people()
  if(!student())picked=(options.find(p=>!p.owner&&incoming(p).length)||options[0])?.id||''
  lastLoad=Date.now()
@@ -1076,15 +1078,30 @@ function landing(){
  <p>${first?'Monte treinos e acompanhe as séries que o aluno escolher compartilhar.':'Use o código recebido do seu personal para conectar as duas contas.'}</p></div></section>
  <section class="card pad stack">
  ${first?`<h2>Como começar</h2><p>Crie um convite individual e compartilhe o código com o aluno. Assim que ele aceitar, você poderá enviar a primeira ficha.</p>${button('Novo aluno','newStudent()','invite','btn primary')}`:`<h2>Já tem um código?</h2>${codeForm()}`}
- <div class="hint">${icon('shield')}<span>Você pode continuar treinando sem vínculo. Suas fichas particulares e seu histórico ficam em <b>Meus treinos</b>.</span></div>
+ <div class="hint">${icon('shield')}<span>${first?'O aluno pode receber todas as suas fichas, mesmo com o plano FREE.':'Fichas recebidas não ocupam vagas do FREE. Mesmo sem vínculo, você mantém as fichas aceitas e o histórico.'}</span></div>
  ${first?button('Sou aluno e tenho um convite',"changeArea('member')",'link','btn soft'):button('Ir para meus treinos','api.home()','bell','btn soft')}
  </section></div>`
 }
+function coachAccess(){
+ const owned=people()
+ return `<div class="ptIntro stack">
+ <section class="hero">${wave}<div class="grow"><div class="status">${icon('people',19)} Plano PERSONAL</div>
+ <h1>${owned.length?'Acompanhamento pausado':'Treinos para seus alunos'}</h1>
+ <p>Crie fichas, envie atualizações e acompanhe o progresso que cada aluno autorizar.</p></div></section>
+ <section class="card pad stack"><h2>Para usar Meus alunos</h2>
+ <p>Você precisa do plano PERSONAL ativo. Seus alunos podem receber todas as fichas mesmo no FREE.</p>
+ ${msg('Se você já tem o plano, toque em Atualizar. Para conferir sua assinatura, abra Meus treinos e depois Ajustes.','info')}
+ ${button('Receber ficha como aluno',"changeArea('member')",'link','btn primary')}
+ ${button('Ir para meus treinos','api.home()','bell','btn soft')}</section>
+ ${owned.length?`<section class="card pad stack"><h2>Vínculos e convites</h2>${owned.map(p=>`<div class="stack"><b>${html(p.name)}</b>${button(activeLink(p)?'Encerrar vínculo':'Cancelar convite',`closePaused('${p.id}')`,'close','btn danger')}</div>`).join('')}</section>`:''}</div>`
+}
+function closePaused(id){picked=id;disconnect()}
 function render(){
  window.ptEditing=!!edit
  const p=student(),n=links.filter(x=>!x.owner).reduce((s,x)=>s+incoming(x).length,0)
  by('head').innerHTML=`<div class="roles">${button('Meus alunos',"changeArea('coach')",'people','role',`aria-pressed="${personal()}"`)}
  ${button('Meu personal'+(n?`<span class="badge">${n}</span>`:''),"changeArea('member')",'person','role',`aria-pressed="${!personal()}"`)}</div>`
+ if(personal()&&!canCoach){by('app').innerHTML=coachAccess();return}
  if(edit){by('app').innerHTML=editor();return}
  if(!p){by('app').innerHTML=landing();return}
  const content=!activeLink(p)||page==='link'?relationship(p):page==='progress'?progressPanel(p):personal()?coachPlans(p):received(p)
@@ -1212,7 +1229,7 @@ function review(id){
  const f=findPlan(id),p=student()
  sheet(f.live?'Atualização de ficha':'Ficha recebida',`<div class="row">${avatar(p,39)}<div class="grow"><small>Personal trainer</small><b>${html(p.name)}</b></div></div>
  ${details(f.sent)}
- ${msg(f.live?'Esta atualização substitui a ficha anterior, inclusive os ajustes feitos nela. O histórico será mantido.':'A ficha será adicionada aos seus treinos e continuará com você mesmo se o vínculo terminar.','shield')}
+ ${msg(f.live?'Esta atualização substitui a ficha anterior, inclusive os ajustes feitos nela. O histórico será mantido.':'Você mantém a ficha mesmo se o vínculo terminar. Ela não ocupa uma vaga de ficha própria.','shield')}
  <p class="muted small">${p.share?'O personal poderá acompanhar os treinos feitos com esta ficha.':'Seu progresso está privado.'}</p>
  <div class="foot planActions">${button('Recusar',`rejectPlan('${id}')`)}${button(f.live?'Aceitar atualização':'Aceitar ficha',`acceptPlan('${id}')`,'check','btn primary')}</div>`)
 }
@@ -1221,7 +1238,8 @@ function rejectPlan(id){
 }
 function copyPrivate(id){
  const f=findPlan(id),p=student()
- confirmAction('Criar cópia particular?','A cópia ficará em Meus treinos, separada do acompanhamento e de futuras atualizações.', 'Criar cópia',()=>perform(async()=>api.view(api.install(f,p,true))))
+ try{api.check(id,true)}catch(e){failure(e);return}
+ confirmAction('Criar cópia particular?','A cópia ficará fora do acompanhamento e das atualizações do personal.'+(api.free()?' Ela ocupará uma das três vagas de fichas próprias do FREE.':''), 'Criar cópia',()=>perform(async()=>api.view(api.install(f,p,true))))
 }
 function openReceived(id){
  const p=student(),f=findPlan(id),version=api.version(id)

@@ -632,6 +632,9 @@ button:focus-visible,select:focus-visible{outline-offset:-2px}
 .ptHead{width:100%;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:calc(7px + env(safe-area-inset-top)) max(12px,calc((100% - 1110px) / 2)) 7px;border-bottom:1px solid var(--line)}
 .ptHead .text{display:flex;align-items:center;justify-content:start;gap:6px;min-height:42px}
 .ptHead .text:last-child{justify-content:end}
+.ptCounts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.ptCounts span{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;background:var(--spot);border-radius:12px;padding:10px 12px;font-size:.85rem;color:var(--muted);font-weight:600}
+.ptCounts b{color:var(--accent);white-space:nowrap}
 .ptFrom{margin:0;overflow-wrap:anywhere}.ptFrom b{display:flex;align-items:center;gap:7px}.ptFrom p{margin-top:4px}
 @media(max-width:889px){.navin{grid-template-columns:repeat(5,minmax(0,1fr))}.navin button{min-width:0;padding-inline:0;font-size:clamp(10px,2.86vw,11.5px)}}
 @media(min-width:890px){nav{max-width:595px}.navin button{padding-inline:9px;gap:5px}#ptMark{right:-5px}}
@@ -869,7 +872,7 @@ button:focus-visible,select:focus-visible{outline-offset:-2px}
         </fieldset>
         <label id="aiReplaceRow" class="row" hidden>
           <input type="checkbox" id="aiReplaceWorkouts" onchange="refreshAIChoices('replace')">
-          Substituir minhas fichas ao salvar
+          Substituir só minhas fichas próprias ao salvar
         </label>
         <fieldset>
           <legend id="aiCountLabel">Quantas fichas diferentes quer criar?</legend>
@@ -968,7 +971,7 @@ button:focus-visible,select:focus-visible{outline-offset:-2px}
         Desbloqueie recursos avançados para o seu treino.
       </p>
       <ul class="paywall-benefits">
-        <li><span>✅</span><span><strong>Fichas ilimitadas</strong> — no plano Grátis o limite é de 3 fichas.</span></li>
+        <li><span>✅</span><span><strong>Fichas ilimitadas</strong> — o FREE permite 3 fichas próprias e todas as recebidas do personal.</span></li>
         <li><span>✅</span><span><strong>Treino com IA ilimitado</strong> — o FREE começa com 3 gerações e recupera 1 a cada 30 dias, até 3.</span></li>
         <li><span>✅</span><span><strong>Modo Relógio (⌚) e todos os temas</strong> — incluindo Rosa Suave e Vem Monstro.</span></li>
         <li><span>✅</span><span><strong>Histórico em planilhas (.csv)</strong> — importe e exporte seus registros.</span></li>
@@ -989,7 +992,7 @@ button:focus-visible,select:focus-visible{outline-offset:-2px}
 <script>
 
     // =========================================================================
-    // MEU TREINO 1.8.0 • Guia rápido para editar este arquivo
+    // MEU TREINO 1.9.0 • Guia rápido para editar este arquivo
     // Use Ctrl+F para localizar cada parte.
     // - THEMES e [data-theme=...] definem as opções e cores.
     // - normalizeState lê fichas e históricos das versões anteriores.
@@ -1051,8 +1054,19 @@ const THEMES=[
 // Integração com o painel. Os treinos continuam no fluxo de gravação local e sincronização existente.
 let ptOwner=null,ptBusy=false,ptLast=0,ptBadge=0,ptGeneration=0
 const ptUuid=id=>typeof id==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id)
+// O vínculo pode acabar. A origem das fichas aceitas continua a mesma.
+const ptReceived=w=>ptUuid(w.id)&&ptUuid(w.ptLink)
+const privateCount=(list=state.workouts)=>list.filter(w=>!ptReceived(w)).length
+const keepPlans=replace=>replace?state.workouts.filter(ptReceived):state.workouts
+function countsLabel(){
+ const own=privateCount(), received=state.workouts.length-own
+ const above=!isProUser()&&own>FREE_WORKOUT_LIMIT
+ const cap=isProUser()||above?'':' de '+FREE_WORKOUT_LIMIT
+ return `<div class="ptCounts"><span>Próprias <b>${own}${cap}</b></span><span>Recebidas <b>${received}</b></span></div>${above?'<p class="sub">Você pode continuar usando suas fichas. Para criar outra no FREE, é preciso ter menos de três próprias.</p>':''}`
+}
+function isPersonalUser(){return userSubscription?.planTier==='personal'&&isProUser()}
 function ptSource(w){
- if(!ptUuid(w.id)||!ptUuid(w.ptLink))return {}
+ if(!ptReceived(w))return {}
  return {ptLink:w.ptLink,ptVersion:Number(w.ptVersion)||1,ptAuthor:String(w.ptAuthor||'').slice(0,48),ptNote:String(w.ptNote||'').slice(0,220)}
 }
 function ptMark(n){
@@ -1097,7 +1111,7 @@ function ptRefresh(){
 function ptCheck(id,copy=false){
  if(!sync||!isCurrent(sync)||!isCloudLoaded||sync.storageError||sync.conflict)throw Error('Confira a sincronização dos seus treinos em Ajustes antes de continuar.')
  const w=copy?null:state.workouts.find(x=>x.id===id)
- if(!w&&!availablePlans())throw Error('Você já tem 3 fichas no FREE. Libere uma vaga em Minhas fichas ou use o PRO. A ficha continuará disponível aqui.')
+ if(copy&&!availablePlans())throw Error('Você já tem 3 fichas próprias no FREE. Para fazer uma cópia, libere uma vaga em Minhas fichas. A original continua disponível.')
  if(w?.exercises.some(e=>e.sets.some(s=>s.done)))throw Error('Há séries marcadas nessa ficha. Finalize o treino antes de aceitar a atualização.')
  return w
 }
@@ -1115,7 +1129,7 @@ function ptBuild(f,p,old,copy){
  return workout
 }
 function ptInstall(f,p,copy=false){
- if(!ptUuid(f.id)||!ptUuid(p.id)||p.owner||!f.live)throw Error('Ficha indisponível.')
+ if(!ptUuid(f.id)||!ptUuid(p.id)||p.owner!==false||!f.live||!(f.ver>0))throw Error('Ficha indisponível.')
  const old=ptCheck(f.id,copy)
  if(old&&old.ptLink!==p.id)throw Error('A ficha local não corresponde a este vínculo.')
  const w=ptBuild(f,p,old,copy)
@@ -1138,6 +1152,7 @@ function ptPanel(frame){
  check()
  return {
   theme:currentTheme(),name:String(currentUser.user_metadata?.full_name||currentUser.user_metadata?.name||'').slice(0,48),
+  free(){check();return !isProUser()},
   busy(b){if(!b&&gen!==ptGeneration)return;check();ptBusy=b},
   notices(n){check();ptMark(n)},
   async call(op,args={}){
@@ -1627,7 +1642,12 @@ function ptPanel(frame){
       const s = sync;
       if (!s || !isCurrent(s) || !isCloudLoaded || !sb || s.storageError || s.conflict) return Promise.resolve(false);
       clearTimeout(saveDebounceTimer);
-      if (!s.sending) s.sending = drainChanges(s).finally(() => { s.sending = null; });
+      if (!s.sending) s.sending = drainChanges(s).then(ok => {
+        s.sending = null;
+        // Uma nova edição pode ter chegado entre a confirmação e o fim do envio.
+        if(ok && isCurrent(s) && s.record.dirty)return pushCloudStateNow();
+        return ok;
+      },err=>{s.sending=null;throw err});
       return s.sending;
     }
 
@@ -2012,7 +2032,7 @@ function ptPanel(frame){
         w.name = name;
         if (!saveState(true)) { w.name = previous; return; }
       } else {
-        if (!availablePlans()) return showToast('O FREE permite até 3 fichas no total.');
+        if (!availablePlans()) return showToast('O FREE permite até 3 fichas próprias.');
         if (!storeNewPlans([{id:uid(), name, exercises:[]}])) return;
       }
       closeModal('workoutModal');
@@ -2096,7 +2116,7 @@ function ptPanel(frame){
     }
 
     function availablePlans(replace = false) {
-      return isProUser() ? 7 : Math.max(0, FREE_WORKOUT_LIMIT - (replace ? 0 : state.workouts.length));
+      return isProUser() ? 7 : Math.max(0, FREE_WORKOUT_LIMIT - (replace ? 0 : privateCount()));
     }
     function trainingChoices(name, limit, selected, label) {
       const action = name === 'days' ? 'onchange="refreshAIChoices(\'days\')"'
@@ -2140,7 +2160,7 @@ function ptPanel(frame){
       form.reset();
       delete form.dataset.manualCount;
       by('aiReplaceWorkouts').checked=false;
-      by('aiReplaceRow').hidden=!state.workouts.length;
+      by('aiReplaceRow').hidden=!privateCount();
       by('aiDays').innerHTML=trainingChoices('days',7,3,daysLabel);
       refreshAIChoices('open');
       openModal('aiWorkoutModal');
@@ -2167,7 +2187,7 @@ function ptPanel(frame){
       const form=by('aiWorkoutForm');
       const days=Number(form.elements.days.value);
       const replace=by('aiReplaceWorkouts').checked;
-      const retained=replace?[]:state.workouts;
+      const retained=keepPlans(replace);
       const limit=availablePlans(replace);
       const oldCount=Number(form.elements.planCount?.value);
       const suggested=Math.min(days,limit);
@@ -2180,10 +2200,10 @@ function ptPanel(frame){
       const count=Number(form.elements.planCount?.value);
       by('aiCountLabel').textContent=retained.length?'Quantas fichas novas quer criar?':'Quantas fichas diferentes quer criar?';
       const hints=[];
-      if(!isProUser()) hints.push(`O FREE permite até ${FREE_WORKOUT_LIMIT} fichas no total.`);
-      if(!limit) hints.push('Para criar outras, escolha substituir as atuais ou libere espaço em Minhas fichas.');
+      if(!isProUser()) hints.push(`O FREE permite até ${FREE_WORKOUT_LIMIT} fichas próprias. As recebidas não ocupam vagas.`);
+      if(!limit) hints.push('Para criar outras, substitua suas fichas próprias ou libere uma vaga em Minhas fichas.');
       else if(retained.length) hints.push(`Você já tem ${plansLabel(retained.length)}. ${retained.length===1?'Ela continua':'Elas continuam'} na sequência.`);
-      if(replace) hints.push('Só ao salvar a prévia você confirma a substituição das fichas. O histórico será mantido.');
+      if(replace) hints.push('A troca só acontece ao salvar. As fichas recebidas e o histórico serão mantidos.');
       by('aiLimit').textContent=hints.join(' ');
       by('aiError').hidden=true;
       by('aiSummary').hidden=!limit;
@@ -2253,7 +2273,7 @@ function ptPanel(frame){
       box.innerHTML=`<div class="weekSummary">
         <strong>${plansLabel(plans.length)} · ${daysLabel(payload.trainingDays)} por semana</strong>
         <p>${html(payload.goal)} · ${payload.duration} min</p>
-        <p>${replace?'Ao salvar, você substituirá as fichas atuais e as séries em andamento. O histórico será mantido.':'Confira os exercícios. Você pode editá-los depois de salvar.'}</p>
+        <p>${replace?'Ao salvar, você substituirá suas fichas próprias e as séries em andamento nelas. As recebidas e o histórico serão mantidos.':'Confira os exercícios. Você pode editá-los depois de salvar.'}</p>
       </div>${list}
       <button class="btn primary" type="button" onclick="acceptAITraining()">Gostei, salvar treino</button>
       <button class="btn soft" type="button" onclick="handleGenerateAIWorkout(event,true)" id="aiRetry" ${locked?'disabled':''}>Gerar outra opção</button>
@@ -2270,8 +2290,8 @@ function ptPanel(frame){
       by('aiPreview').hidden=true;
       by('aiHeading').textContent='Ajustar preferências';
       by('aiWorkoutForm').hidden=false;
-      by('aiReplaceRow').hidden=!state.workouts.length;
-      if(!state.workouts.length)by('aiReplaceWorkouts').checked=false;
+      by('aiReplaceRow').hidden=!privateCount();
+      if(!privateCount())by('aiReplaceWorkouts').checked=false;
       by('aiBack').hidden=false;
       refreshAIChoices('replace');
       by('aiWorkoutModal').querySelector('.modal').scrollTop=0;
@@ -2285,9 +2305,9 @@ function ptPanel(frame){
         return showAIError('Confira a sincronização em Ajustes antes de salvar.');
       if(plans.length>availablePlans(replace))
         return showAIError('Você atingiu o limite de fichas. Libere espaço em Minhas fichas e volte à prévia.');
-      if(replace && state.workouts.length) {
+      if(replace && privateCount()) {
         const warning=before!==JSON.stringify(state.workouts)?'Suas fichas mudaram desde que a prévia foi solicitada. ':'';
-        if(!confirm(warning+'Substituir todas as fichas e séries em andamento pelas da prévia? Seu histórico será mantido.'))return;
+        if(!confirm(warning+'Substituir suas fichas próprias e as séries em andamento nelas? As recebidas e o histórico serão mantidos.'))return;
       }
       if(!storeNewPlans(plans,replace))return showAIError('Não foi possível salvar neste aparelho. A prévia continua disponível.');
       resetAIView();
@@ -2316,9 +2336,12 @@ function ptPanel(frame){
       if(trialUsed())return showAIError('Sem gerações disponíveis. '+aiBalanceText());
       const form=by('aiWorkoutForm');
       const replace=again?aiPreview.replace:by('aiReplaceWorkouts').checked;
-      const retained=replace?[]:state.workouts;
-      const payload=again?{...aiPreview.payload,retainedCount:retained.length}
-        :buildWorkoutRequest(Number(form.elements.days.value),Number(form.elements.planCount?.value),retained.length);
+      const retained=keepPlans(replace);
+      // A cota usa só as próprias. O rodízio considera também as recebidas.
+      const own=privateCount(retained);
+      const payload=again?{...aiPreview.payload,retainedCount:own}
+        :buildWorkoutRequest(Number(form.elements.days.value),Number(form.elements.planCount?.value),own);
+      payload.receivedCount=retained.length-own;
       const {trainingDays:days,workoutCount:count}=payload;
       if(!Number.isInteger(days)||days<1||days>7||!Number.isInteger(count)||count<1||count>availablePlans(replace))
         return showAIError('Confira os dias e a quantidade de fichas disponíveis no seu plano.');
@@ -2957,13 +2980,28 @@ function ptPanel(frame){
       event.target.value = '';
     }
 
+    async function verifyBackupPlans(next,account) {
+      const incoming=next.workouts, own=incoming.filter(w=>!ptReceived(w));
+      if(new Set(incoming.map(w=>w.id)).size!==incoming.length)return 'O backup contém fichas repetidas. Seus treinos foram mantidos.';
+      if(!isProUser() && own.length>FREE_WORKOUT_LIMIT && own.some(w=>!state.workouts.some(x=>x.id===w.id&&!ptReceived(x))))
+        return 'Este backup tem mais de três fichas próprias. O FREE permite restaurar até três próprias e todas as recebidas da sua conta. Nada foi alterado.';
+      const toCheck=incoming.filter(w=>ptReceived(w)&&!state.workouts.some(x=>x.id===w.id&&x.ptLink===w.ptLink));
+      if(!toCheck.length)return '';
+      if(navigator.onLine===false)return 'Conecte-se à internet para conferir as fichas recebidas deste backup.';
+      try {
+        const {data,error}=await sb.rpc('mt_personal',{op:'receipts',args:{}});
+        if(!isCurrent(account)||error||!data)throw Error();
+        if(toCheck.some(w=>data[w.id]!==w.ptLink))return 'Uma ficha do personal não pertence a esta conta. Confira o backup. Nada foi alterado.';
+        return '';
+      }catch(_){return 'Não foi possível verificar as fichas recebidas. Confira a conexão e tente novamente.'}
+    }
     function importData(event) {
       const file = event.target.files[0];
       if (!file) return;
 
       const activeAccount=sync;
       const reader = new FileReader();
-      reader.onload = function(e) {
+      reader.onload = async function(e) {
         if(!activeAccount || !isCurrent(activeAccount))return;
         try {
           const parsed = JSON.parse(e.target.result);
@@ -2977,10 +3015,16 @@ function ptPanel(frame){
             throw new Error('Uma ou mais fichas estão em formato inválido');
           }
 
+          const next=normalizeState(parsed), token=activeAccount.record?.token;
+          const problem=await verifyBackupPlans(next,activeAccount);
+          if(!isCurrent(activeAccount))return;
+          if(problem)return alert(problem);
+          if(token!==activeAccount.record?.token)return alert('Os treinos mudaram durante a leitura. Tente importar novamente.');
           if(!confirm('Substituir suas fichas, histórico e ajustes por este backup?')) return;
           stopTimer();
-          state = normalizeState(parsed);
-          saveState(true);
+          const before=state;
+          state=next;
+          if(!saveState(true)){state=before;return;}
 
           render();
           showToast('Backup carregado. Confira a sincronização no topo.');
@@ -3476,7 +3520,7 @@ function ptPanel(frame){
 
     function applySubscriptionState(row) {
       userSubscription = {
-        planTier: row?.plan_tier === 'pro' ? 'pro' : 'free',
+        planTier: ['personal','pro'].includes(row?.plan_tier) ? row.plan_tier : 'free',
         isPro: Boolean(row?.is_pro),
         expiresAt: row?.expires_at || null,
         aiTrialUsed: Math.max(0, parseInt(row?.ai_trial_used, 10) || 0),
@@ -3547,8 +3591,8 @@ function ptPanel(frame){
 
     const _origOpenWorkoutModal = openWorkoutModal;
     openWorkoutModal = function(editId = null) {
-      if (!editId && !isProUser() && state.workouts.length >= FREE_WORKOUT_LIMIT) {
-        openPaywall(`O plano Grátis permite até ${FREE_WORKOUT_LIMIT} fichas. Assine o PRO para criar fichas ilimitadas.`);
+      if (!editId && !availablePlans()) {
+        openPaywall(`O FREE permite até ${FREE_WORKOUT_LIMIT} fichas próprias. As recebidas do personal não ocupam vagas.`);
         return;
       }
       return _origOpenWorkoutModal(editId);
@@ -3593,7 +3637,7 @@ function ptPanel(frame){
       try {
         if(!navigator.onLine) return showToast('Conecte-se para atualizar seu plano.');
         await loadUserSubscription(currentUser.id);
-        showToast(isProUser() ? '👑 Plano PRO ativo!' : 'Plano Grátis atualizado.');
+        showToast(isPersonalUser() ? 'Plano PERSONAL ativo!' : isProUser() ? '👑 Plano PRO ativo!' : 'Plano Grátis atualizado.');
       } finally {
         if (btn) {
           btn.disabled = false;
@@ -4147,7 +4191,7 @@ function useSample(event){
 function storeNewPlans(newPlans,replace=false){
  if(!currentUser || !sync || !isCloudLoaded || !newPlans.length || newPlans.length>availablePlans(replace))return false
  const before=state
- state={...state,workouts:replace?newPlans:[...state.workouts,...newPlans],activeWorkoutId:newPlans[0].id,nextWorkoutId:null}
+ state={...state,workouts:[...keepPlans(replace),...newPlans],activeWorkoutId:newPlans[0].id,nextWorkoutId:null}
  if(!saveState(true)){state=before;return false}
  stopTimer();watchModeActive=false
  return true
@@ -4171,7 +4215,7 @@ function emptyWorkout(p){
 }
 function choosePlan(){
  const i=data.active
- sheet('Minhas fichas',`<div class="options">${data.plans.map((p,j)=>`<button onclick="pickWorkout(${j})"><span class="tag">${p.id}</span><span class="grow">${html(p.name)}<small>${p.focus?html(p.focus)+' · ':''}${j!==i&&j===(i+1)%data.plans.length?'Próxima · ':''}${total(p.ex,done)}/${total(p.ex,e=>e.sets.length)} séries</small></span>${j===i?icon('check'):icon('right')}</button>`).join('')}</div>
+ sheet('Minhas fichas',`${countsLabel()}<div class="options">${data.plans.map((p,j)=>`<button onclick="pickWorkout(${j})"><span class="tag">${p.id}</span><span class="grow">${html(p.name)}<small>${p.ptAuthor?'De '+html(p.ptAuthor)+' · ':''}${p.focus?html(p.focus)+' · ':''}${j!==i&&j===(i+1)%data.plans.length?'Próxima · ':''}${total(p.ex,done)}/${total(p.ex,e=>e.sets.length)} séries</small></span>${j===i?icon('check'):icon('right')}</button>`).join('')}</div>
  <div class="pair"><button class="btn primary" onclick="hide();openWorkoutModal()">${icon('add',17)} Nova ficha</button><button class="btn" onclick="hide();handleOpenAIModal()">Treino com IA</button></div>
  <p class="sub sectionTitle">Opções da ficha atual</p><div class="options">
  ${option('edit','Renomear ficha','openWorkoutModal(plan().uid)')}
@@ -4802,7 +4846,7 @@ function settings(){
  <button class="pref" onclick="resetGoal()">Zerar contador do ciclo ${icon('reset',18)}</button>
  </section></div>
  <div class="stack"><section class="card pad stack" id="account">
- <div class="between"><div class="grow"><h2>${html(name)}</h2><small>${html(user.email)}</small></div><span class="tag">${pro?'PRO':'FREE'}</span></div>
+ <div class="between"><div class="grow"><h2>${html(name)}</h2><small>${html(user.email)}</small></div><span class="tag">${isPersonalUser()?'PERSONAL':pro?'PRO':'FREE'}</span></div>
  <div class="between sub"><span>${google?'Conta Google':'E-mail e senha'}</span><b id="statusLabel">${html(statusLabel)}</b></div>
  <p class="note" id="syncErrorBox" ${!lastSyncError?'hidden':''}>${html(lastSyncError)}</p>
  <div id="syncConflict" class="stack ${sync?.conflict?'':'hidden'}"><h3>As duas cópias têm alterações</h3>
@@ -4814,7 +4858,7 @@ function settings(){
  <div class="pair"><button class="btn" id="refreshPlanBtn" onclick="refreshSubscriptionNow()">Atualizar plano</button>
  <button class="btn" onclick="logout()">Sair da conta</button></div>
  ${google?'':`<button class="text" id="changePasswordBtn" onclick="openModal('passwordModal')">Alterar senha</button>`}</section>
- <section class="card pad stack"><h3>Personal</h3><p class="sub">Use um código de convite, veja fichas recebidas ou monte treinos para seus alunos.</p><button class="btn soft" onclick="ptOpen()">${icon('people')} Abrir área Personal</button></section>
+ <section class="card pad stack"><h3>Personal</h3><p class="sub">${isPersonalUser()?'Crie fichas para os alunos ou receba treinos do seu personal.':'Receba fichas com um código de convite. Para gerenciar alunos, use o plano PERSONAL.'}</p><button class="btn soft" onclick="ptOpen()">${icon('people')} Abrir área Personal</button></section>
  <section class="card pad stack"><h3>Seus dados</h3>
  <p class="sub">O backup em JSON inclui as fichas, o histórico, as séries em andamento e os ajustes.</p>
  <div class="pair"><button class="btn" onclick="exportData()">Baixar backup</button><button class="btn" onclick="by('jsonFile').click()">Restaurar</button></div>
@@ -4824,7 +4868,7 @@ function settings(){
  <div class="pair"><button class="btn" onclick="exportHistoryCSV()">Exportar CSV</button><button class="btn" onclick="isProUser()?by('csvFile').click():openPaywall('A importação de planilhas faz parte do plano PRO.')">Importar CSV</button></div>
  <input hidden type="file" id="csvFile" accept=".csv,text/csv" onchange="importHistoryCSV(event)"></section>
  <details class="card pad"><summary class="between bold">Limpar treinos da conta ${icon('down',18)}</summary><p class="sub sectionTitle">Apaga todas as fichas e o histórico desta conta. O saldo de gerações com IA continua o mesmo.</p><button class="btn wide danger" onclick="clearAllData()">${icon('trash',17)} Zerar meus treinos</button></details>
- <p class="sub">Meu Treino · 1.8.0</p></div></div></div>`
+ <p class="sub">Meu Treino · 1.9.0</p></div></div></div>`
 }
 
     function buildBodyMapSVG(muscles) {
