@@ -404,8 +404,13 @@ dialog[open]{animation:appear .17s ease-out}
  .plansHeading .btn{padding-inline:8px}
 }
 
-#head{display:flex;justify-content:center;padding:14px 12px 0}
-#head .roles{width:min(100%,420px)}
+#head{display:flex;align-items:center;gap:9px;width:min(100%,579px);margin:auto;padding:4px 12px 0}
+#head .roles{flex:1;min-width:0}
+#head .refreshPanel{width:46px;min-height:48px;flex:none;background:var(--white);border:1px solid var(--line);border-radius:14px;color:var(--accent)}
+#head .refreshPanel:hover{background:var(--sky)}
+@media(max-width:460px){#head .role svg{display:none}}
+@media(max-width:355px){#head{padding-inline:9px;gap:6px}#head .roles{gap:0;padding:3px}#head .role{font-size:.83rem;line-height:1.12;gap:2px}#head .refreshPanel{width:44px}}
+
 #head .role{min-width:0;gap:6px}
 #inviteText{font:500 .88rem/1.5 monospace;text-align:center;letter-spacing:-.015em;padding:9px 3px}
 #busy{position:fixed;top:0;left:0;right:0;height:3px;background:var(--action);z-index:100}
@@ -1090,7 +1095,7 @@ function coachAccess(){
  <p>Crie fichas, envie atualizações e acompanhe o progresso que cada aluno autorizar.</p></div></section>
  <section class="card pad stack"><h2>Para usar Meus alunos</h2>
  <p>Você precisa do plano PERSONAL ativo. Seus alunos podem receber todas as fichas mesmo no FREE.</p>
- ${msg('Se você já tem o plano, toque em Atualizar. Para conferir sua assinatura, abra Meus treinos e depois Ajustes.','info')}
+ ${msg('Se você já tem o plano, toque no ícone de atualização ao lado de Meu personal. Confira sua assinatura em Ajustes.','info')}
  ${button('Receber ficha como aluno',"changeArea('member')",'link','btn primary')}
  ${button('Ir para meus treinos','api.home()','bell','btn soft')}</section>
  ${owned.length?`<section class="card pad stack"><h2>Vínculos e convites</h2>${owned.map(p=>`<div class="stack"><b>${html(p.name)}</b>${button(activeLink(p)?'Encerrar vínculo':'Cancelar convite',`closePaused('${p.id}')`,'close','btn danger')}</div>`).join('')}</section>`:''}</div>`
@@ -1100,7 +1105,8 @@ function render(){
  window.ptEditing=!!edit
  const p=student(),n=links.filter(x=>!x.owner).reduce((s,x)=>s+incoming(x).length,0)
  by('head').innerHTML=`<div class="roles">${button('Meus alunos',"changeArea('coach')",'people','role',`aria-pressed="${personal()}"`)}
- ${button('Meu personal'+(n?`<span class="badge">${n}</span>`:''),"changeArea('member')",'person','role',`aria-pressed="${!personal()}"`)}</div>`
+ ${button('Meu personal'+(n?`<span class="badge">${n}</span>`:''),"changeArea('member')",'person','role',`aria-pressed="${!personal()}"`)}</div>
+ ${edit?'':button('','refreshPanel()','reset','refreshPanel','aria-label="Atualizar painel" title="Atualizar painel"')}`
  if(personal()&&!canCoach){by('app').innerHTML=coachAccess();return}
  if(edit){by('app').innerHTML=editor();return}
  if(!p){by('app').innerHTML=landing();return}
@@ -1223,7 +1229,7 @@ function received(p){
    ${f.live.note?msg(html(f.live.note)):''}${listEx(f.live)}
    <div class="foot planActions">${button('Fazer cópia',`copyPrivate('${f.id}')`,'copy')}
    ${button(current?'Abrir treino':'Adicionar aos treinos',`openReceived('${f.id}')`,'play','btn primary')}</div></article>`
- }).join('')+(!live.length&&!pending.length?empty('inbox','Aguardando sua primeira ficha','Quando o personal enviar uma ficha, toque em Atualizar para conferir.',''):'')
+ }).join('')+(!live.length&&!pending.length?empty('inbox','Aguardando sua primeira ficha','Quando o personal enviar uma ficha, use o ícone de atualização ao lado de Meu personal para conferir.',''):'')
 }
 function review(id){
  const f=findPlan(id),p=student()
@@ -1265,12 +1271,27 @@ function progressPanel(p){
  if(!p.history)return msg('Consultando os treinos compartilhados…','watch')
  return progress(p)+`<small class="muted">Até 100 treinos recentes deste vínculo.</small>`
 }
+async function readProgress(p){
+ const rows=await api.call('progress',{link:p.id})
+ p.history=rows.map(h=>({time:Date.parse(h.date),sets:Number(h.sets)||0,volume:Number(h.volume)||0,title:h.title,
+   lines:h.lines.map(l=>({name:l.name,sets:l.sets.map(s=>({n:Number(s.n),kg:Number(s.kg),reps:html(s.reps)}))}))})).filter(h=>Number.isFinite(h.time))
+}
 function loadProgress(p){
+ perform(async()=>{await readProgress(p);render()})
+}
+function refreshPanel(){
+ if(edit||busy||by('sheet').open)return
  perform(async()=>{
-  const rows=await api.call('progress',{link:p.id})
-  p.history=rows.map(h=>({time:Date.parse(h.date),sets:Number(h.sets)||0,volume:Number(h.volume)||0,title:h.title,
-    lines:h.lines.map(l=>({name:l.name,sets:l.sets.map(s=>({n:Number(s.n),kg:Number(s.kg),reps:html(s.reps)}))}))})).filter(h=>Number.isFinite(h.time))
+  const previous=picked
+  await fetchLinks()
+  const p=student()
+  if(previous!==picked||!p||!activeLink(p))page='plans'
   render()
+  if(page==='progress'&&personal()&&canCoach&&p?.share){
+   await readProgress(p)
+   render()
+  }
+  toast('Painel atualizado.')
  })
 }
 function startPanel(){

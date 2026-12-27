@@ -626,12 +626,12 @@ button:focus-visible,select:focus-visible{outline-offset:-2px}
 </style><style>
 .navin button span{position:relative}
 .ptDot{display:block;position:absolute;width:10px;height:10px;border:2px solid var(--white);border-radius:50%;top:0;right:4px;background:var(--accent)}
-#ptHost{position:fixed;inset:0;border:none;padding:0;margin:0;width:100%;max-width:100%;height:100vh;height:100dvh;max-height:100dvh;background:var(--bg);color:var(--ink);overflow:hidden}
-#ptHost[open]{display:flex;flex-direction:column}
-#ptFrame{flex:1;min-height:0;width:100%;border:0;background:var(--bg)}
-.ptHead{width:100%;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:calc(7px + env(safe-area-inset-top)) max(12px,calc((100% - 1110px) / 2)) 7px;border-bottom:1px solid var(--line)}
-.ptHead .text{display:flex;align-items:center;justify-content:start;gap:6px;min-height:42px}
-.ptHead .text:last-child{justify-content:end}
+/* A área Personal usa o cabeçalho, o cronômetro e as abas do app. */
+#app.panelOpen{display:flex;flex-direction:column;height:100vh;height:100dvh;padding-bottom:calc(var(--nav) + 1px + env(safe-area-inset-bottom))}
+body.timing #app.panelOpen{padding-bottom:calc(var(--nav) + 86px + env(safe-area-inset-bottom))}
+#app.panelOpen header{flex:none}
+#ptHost{display:flex;flex:1;min-height:0;margin-inline:calc(-1 * var(--gap))}
+#ptFrame{flex:1;min-width:0;min-height:0;width:100%;height:100%;border:0;background:var(--bg)}
 .ptCounts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .ptCounts span{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;background:var(--spot);border-radius:12px;padding:10px 12px;font-size:.85rem;color:var(--muted);font-weight:600}
 .ptCounts b{color:var(--accent);white-space:nowrap}
@@ -639,7 +639,6 @@ button:focus-visible,select:focus-visible{outline-offset:-2px}
 @media(max-width:889px){.navin{grid-template-columns:repeat(5,minmax(0,1fr))}.navin button{min-width:0;padding-inline:0;font-size:clamp(10px,2.86vw,11.5px)}}
 @media(min-width:890px){nav{max-width:595px}.navin button{padding-inline:9px;gap:5px}.ptDot{right:-5px}}
 @media(min-width:890px) and (max-width:1050px){.navin button{font-size:12px;padding-inline:5px;gap:4px}.navin button span svg{width:17px}}
-@media(max-width:390px){.ptHead .text{font-size:.8rem}.ptHead .text svg{display:none}.ptHead{font-size:.93rem}}
 </style><style>
 /* Primeiro acesso e apresentação do plano PERSONAL */
 @media(max-width:889px){
@@ -691,16 +690,22 @@ button:focus-visible,select:focus-visible{outline-offset:-2px}
 
 </style>
 <style>
-/* O conteúdo do Personal rola no iframe, sem cobrir a navegação. */
-.ptHead{flex:none}
-#ptHost[open]~#app nav{visibility:hidden}
-@media(max-width:889px){
- #ptHost{padding-bottom:calc(var(--nav) + 1px + env(safe-area-inset-bottom))}
-}
-@media(min-width:890px){
- .ptHead>b{display:none}
- .ptHead{grid-template-columns:1fr auto 1fr;padding-block:18px}
-}
+.currentPlan{border-radius:16px;background:var(--spot);padding:15px 16px 4px;min-width:0}
+.currentPlan h3,.offer h3{font-size:1.06rem}
+.currentPlan p,.offer p{font-size:.9375rem;line-height:1.42;margin-top:7px}
+.currentPlan .tag,.offer .tag{font-size:.875rem;padding:4px 9px}
+.currentPlan small{margin-top:6px;font-size:.875rem}
+.currentPlan .text{width:100%;min-height:46px;margin-top:11px;border-top:1px solid var(--line);font-size:.9375rem}
+.planComparison,#planRows{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.planComparison>.sub,.offer small{font-size:.875rem;line-height:1.4}
+.planComparison .seg button{font-size:.9375rem;min-height:42px}
+.offer{min-width:0;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.offer.current{border-color:var(--accent);background:var(--spot)}
+.planPrice{font-size:1.24rem;line-height:1.25;font-weight:700;letter-spacing:-.02em;margin-top:6px}
+.planPrice span{font-size:.9rem;color:var(--muted);font-weight:500;margin-left:3px}
+.offer p{color:var(--muted)}
+.offer small{font-weight:700;margin-top:6px}
+@media(max-width:355px){.currentPlan,.offer{padding-inline:11px}.currentPlan .text{font-size:.875rem}.offer .tag{padding-inline:6px;font-size:.8125rem}}
 
 /* Histórico e calendário de frequência */
 .historyLayout{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);align-items:start}
@@ -833,8 +838,8 @@ button.visitDate[aria-pressed=true] span{background:var(--ink);color:var(--white
   </div>
 
 <div id="appShell" class="hidden">
-<dialog id="ptHost" aria-label="Personal"></dialog>
-<div id="app"><header id="top"></header><main id="screen"></main></div>
+<div id="app"><header id="top"></header><main id="screen"></main>
+<main id="ptHost" aria-label="Personal" hidden></main></div>
 <div id="timebar" role="region" aria-label="Intervalo entre séries"></div>
 </div>
 <div id="toast" role="status"></div>
@@ -1095,7 +1100,7 @@ button.visitDate[aria-pressed=true] span{background:var(--ink);color:var(--white
 <script>
 
     // =========================================================================
-    // MEU TREINO 1.9.2 • Guia rápido para editar este arquivo
+    // MEU TREINO 1.9.3 • Guia rápido para editar este arquivo
     // Use Ctrl+F para localizar cada parte.
     // - THEMES e [data-theme=...] definem as opções e cores.
     // - normalizeState lê fichas e históricos das versões anteriores.
@@ -1192,24 +1197,20 @@ function ptClose(force=false){
  if(!force && (ptBusy || (by('ptFrame')?.contentWindow?.ptEditing && !confirm('Sair e descartar as alterações ainda não salvas?'))))return
  ptOwner=null;ptBusy=false;ptGeneration++
  const host=by('ptHost')
- host.close();host.innerHTML='';document.body.style.overflow=''
+ host.hidden=true;host.innerHTML=''
+ by('screen').hidden=false;by('app').classList.remove('panelOpen')
+ renderHeader()
 }
 function ptOpen(area=''){
  if(!sync||!isCurrent(sync)||!isCloudLoaded||ptOwner)return
  hide()
  ptOwner=sync
  const host=by('ptHost')
- host.innerHTML=`<div class="ptHead"><button class="text" onclick="go('work')">${icon('bell',19)} Meus treinos</button><b>Personal</b>${mainNavigation("personal")}<button class="text" onclick="ptRefresh()" aria-label="Atualizar painel">${icon('reset',19)} Atualizar</button></div><iframe title="Área do personal e do aluno" id="ptFrame" src="./personal.html"></iframe>`
+ by('screen').hidden=true;by('app').classList.add('panelOpen')
+ host.hidden=false
+ host.innerHTML='<iframe title="Área do personal e do aluno" id="ptFrame" src="./personal.html"></iframe>'
  by('ptFrame').dataset.start=area==='coach'?'coach':''
- host.oncancel=e=>{e.preventDefault();ptClose()}
- document.body.style.overflow='hidden';host.showModal()
-}
-function ptRefresh(){
- if(ptBusy)return
- const f=by('ptFrame')
- if(!f)return
- if(f.contentWindow?.ptEditing&&!confirm('Atualizar o painel e descartar as alterações ainda não salvas?'))return
- ptGeneration++;f.src='./personal.html'
+ renderHeader();window.scrollTo(0,0)
 }
 function ptCheck(id,copy=false){
  if(!sync||!isCurrent(sync)||!isCloudLoaded||sync.storageError||sync.conflict)throw Error('Confira a sincronização dos seus treinos em Ajustes antes de continuar.')
@@ -2198,7 +2199,7 @@ function ptPanel(frame){
     }
     function trialUsed() { return !isProUser() && !aiBalance().left; }
     function aiBalanceText() {
-      if(isProUser())return 'PRO · Gerações ilimitadas';
+      if(isProUser())return activeTier()+' · Gerações ilimitadas';
       const {left,limit,next}=aiBalance();
       const prefix=left===1?'1 geração disponível':left+' gerações disponíveis';
       return prefix+(next?' · +1 em '+new Date(next).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):' · FREE');
@@ -3744,7 +3745,7 @@ function ptPanel(frame){
       } finally {
         if (btn) {
           btn.disabled = false;
-          btn.textContent = '👑 Atualizar plano';
+          btn.textContent = 'Atualizar plano';
         }
       }
     }
@@ -4057,13 +4058,16 @@ const navs=[['work','Treino','bell'],['history','Histórico','history'],['result
 function mainNavigation(selected){
  return `<nav aria-label="Navegação principal"><div class="navin">${navs.map(([id,label,i])=>`<button onclick="go('${id}')" class="${id===selected?'on':''}" ${id===selected?'aria-current="page"':''}><span>${icon(i,21)}${id==='personal'?`<i class="ptDot" ${ptBadge?'':'hidden'}></i>`:''}</span>${label}</button>`).join('')}</div></nav>`
 }
+function renderHeader(){
+ by('top').innerHTML=`<div class="row brand">${logo}Meu Treino</div>
+ ${mainNavigation(ptOwner?"personal":tab)}
+ <div class="row"><button id="syncPill" class="saved" onclick="showSyncDetails()" aria-live="polite"></button>${ico('timer','timerMenu()','Cronômetro de descanso','out')}</div>`
+ paintStatus()
+}
 function render(){
  data=screenData()
  applyTheme()
- by('top').innerHTML=`<div class="row brand">${logo}Meu Treino</div>
- ${mainNavigation(tab)}
- <div class="row"><button id="syncPill" class="saved" onclick="showSyncDetails()" aria-live="polite"></button>${ico('timer','timerMenu()','Cronômetro de descanso','out')}</div>`
- paintStatus()
+ renderHeader()
  by('screen').innerHTML=tab==='work'?work():tab==='history'?historyPage():tab==='results'?results():settings()
  const selected=document.querySelector('.setTypes [aria-pressed="true"]')
  if(selected?.parentElement){
@@ -4121,7 +4125,7 @@ function paintStatus(){
 function showSyncDetails(){
  if(lastSyncError||hasPendingSync){
   go('settings')
-  by('account').scrollIntoView({block:'start'})
+  if(!ptOwner)by('account')?.scrollIntoView({block:'start'})
  }else if(legacyCopy()){
   sheet('Sincronização',`<div class="stack"><div class="row">${icon('done')} ${html(statusLabel)}</div>
    <p class="sub">Há uma cópia da versão 1.4.2 neste aparelho. Ela pode conter alterações que não chegaram à nuvem. O download mantém seus treinos atuais.</p>
@@ -5055,6 +5059,63 @@ function resetGoal(){
   state.cycleCompleted=0;saveState(true);render()
  })
 }
+// Os valores são ilustrativos. Não há compra nem alteração de assinatura nesta tela.
+const planCatalog=[
+ {id:'FREE',monthly:0,annual:0,summary:'Até 3 fichas próprias e todas as que seu personal enviar.',
+  details:'Até 3 fichas próprias, todas as do personal e histórico. A IA começa com 3 gerações e repõe 1 a cada 30 dias, até 3.'},
+ {id:'PRO',monthly:990,annual:8990,summary:'Fichas e treinos com IA ilimitados, descanso automático e todos os temas.',
+  details:'Fichas e gerações de IA ilimitadas, descanso automático, todos os temas, modo relógio e histórico em planilha.'},
+ {id:'PERSONAL',monthly:2990,annual:26990,summary:'Inclui o PRO para você. Crie fichas para seus alunos e acompanhe o progresso que eles compartilharem.',
+  details:'Inclui o PRO. Convide alunos, envie fichas e acompanhe as séries, repetições e cargas compartilhadas.'}
+]
+function activeTier(){
+ return isPersonalUser()?'PERSONAL':isProUser()?'PRO':'FREE'
+}
+function currentPlanCard(){
+ const current=planCatalog.find(p=>p.id===activeTier())
+ const exp=current.id!=='FREE'&&userSubscription?.expiresAt
+ const validity=exp&&Number.isFinite(Date.parse(exp))?new Date(exp).toLocaleDateString('pt-BR'):''
+ return `<section class="currentPlan" aria-label="Plano atual">
+  <div class="between"><h3>Plano atual</h3><span class="tag">${current.id}</span></div>
+  <p>${current.summary}</p>
+  ${validity?`<small>Acesso válido até ${validity}</small>`:''}
+  <button class="text" onclick="showPlanComparison()" aria-haspopup="dialog">${icon('list',18)} Comparar planos e valores</button>
+ </section>`
+}
+const planCurrency=cents=>(cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
+function planRows(annual){
+ const active=activeTier()
+ return planCatalog.map(p=>{
+  const current=active===p.id
+  const price=annual?p.annual:p.monthly
+  return `<section class="offer ${current?'current':''}">
+   <div class="between"><h3>${p.id}</h3>${current?`<span class="tag">${icon('done',15)} Plano atual</span>`:''}</div>
+   <div class="planPrice">${price?`${planCurrency(price)}<span>/${annual?'ano':'mês'}</span>`:'Grátis'}</div>
+   <p>${p.details}</p>
+   ${price&&annual?`<small class="blue">Economia de ${planCurrency(p.monthly*12-price)} por ano</small>`:''}
+   </section>`
+ }).join('')
+}
+function showPlanComparison(){
+ sheet('Planos e valores',`<div class="planComparison">
+  <p class="sub">Preços de exemplo. Ainda não há cobrança pelo app.</p>
+  <div class="seg" role="group" aria-label="Período dos preços" id="billingPeriod">
+   <button class="on" aria-pressed="true" onclick="changeBillingPeriod(false)">Mensal</button>
+   <button aria-pressed="false" onclick="changeBillingPeriod(true)">Anual</button>
+  </div>
+  <div id="planRows" aria-live="polite">${planRows(false)}</div>
+  <button class="btn soft" onclick="hide()">Entendi</button>
+ </div>`)
+}
+function changeBillingPeriod(annual){
+ by('billingPeriod').querySelectorAll('button').forEach((button,i)=>{
+  const selected=i===Number(annual)
+  button.setAttribute('aria-pressed',String(selected))
+  button.classList.toggle('on',selected)
+ })
+ by('planRows').innerHTML=planRows(annual)
+}
+
 function settings(){
  const pro=isProUser(),user=currentUser, google=user.app_metadata?.provider==='google'
  const name=user.user_metadata?.full_name||user.user_metadata?.name||user.email?.split('@')[0]||'Minha conta'
@@ -5067,7 +5128,7 @@ function settings(){
  <button class="pref" onclick="resetGoal()">Zerar contador do ciclo ${icon('reset',18)}</button>
  </section></div>
  <div class="stack"><section class="card pad stack" id="account">
- <div class="between"><div class="grow"><h2>${html(name)}</h2><small>${html(user.email)}</small></div><span class="tag">${isPersonalUser()?'PERSONAL':pro?'PRO':'FREE'}</span></div>
+ <div class="between"><div class="grow"><h2>${html(name)}</h2><small>${html(user.email)}</small></div></div>
  <div class="between sub"><span>${google?'Conta Google':'E-mail e senha'}</span><b id="statusLabel">${html(statusLabel)}</b></div>
  <p class="note" id="syncErrorBox" ${!lastSyncError?'hidden':''}>${html(lastSyncError)}</p>
  <button class="btn" id="rescueCopy" onclick="exportData()" ${sync?.storageError&&!sync.conflict?'':'hidden'}>Baixar cópia local</button>
@@ -5076,7 +5137,7 @@ function settings(){
  <button class="btn" onclick="exportData()">Baixar cópia local</button>
  <button class="btn" onclick="reconcileHistory()">Combinar históricos</button></div>
  <button class="btn soft" onclick="forceSyncNow()">${icon('swap',18)} Sincronizar agora</button>
- <div class="weekSummary"><strong>Treino com IA</strong><p class="weekOrder">${html(aiBalanceText())}</p>${isProUser()?'':'<p>Você começa com 3 gerações. A cada 30 dias, recupera 1 até completar o saldo de 3.</p>'}</div>
+ ${currentPlanCard()}
  <div class="pair"><button class="btn" id="refreshPlanBtn" onclick="refreshSubscriptionNow()">Atualizar plano</button>
  <button class="btn" onclick="logout()">Sair da conta</button></div>
  ${google?'':`<button class="text" id="changePasswordBtn" onclick="openModal('passwordModal')">Alterar senha</button>`}</section>
@@ -5086,7 +5147,7 @@ function settings(){
  <input hidden type="file" id="csvFile" accept=".csv,text/csv" onchange="importHistoryCSV(event)"></section>
  <details class="card pad"><summary class="between bold">Limpar treinos da conta ${icon('down',18)}</summary><p class="sub sectionTitle">Apaga todas as fichas e o histórico desta conta. O saldo de gerações com IA continua o mesmo.</p><button class="btn wide danger" onclick="clearAllData()">${icon('trash',17)} Zerar meus treinos</button></details>
  </div></div>
- <footer class="sub appVersion">Meu Treino · 1.9.2</footer></div>`
+ <footer class="sub appVersion">Meu Treino · 1.9.3</footer></div>`
 }
 
     function buildBodyMapSVG(muscles) {
