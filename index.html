@@ -352,7 +352,19 @@ a{color:var(--accent)}.danger{color:var(--danger)!important}#toast{z-index:80;po
 .form-control:focus{outline:2px solid var(--accent);outline-offset:0}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--action)}
 .btn-primary{background:var(--action);color:var(--on-action);border-color:transparent}.btn-block{width:100%}
-.paywall-benefits{padding:0;list-style:none;font-size:14px}.paywall-benefits li{display:flex;gap:8px;margin:10px 0}
+.upgrade{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;gap:12px}
+.upgrade h2,.upgrade p{margin:0}
+.upgrade .seg button,.upgradeClose{min-height:44px}
+.upgradeClose{width:44px;border-radius:50%;font-size:25px;background:var(--field);color:var(--ink)}
+.upgradePrice{border-radius:18px;padding:16px;background:linear-gradient(115deg,var(--hero-a),var(--hero-b));color:white}
+.upgradePrice h3{font-size:16px;color:inherit;line-height:1.3}
+.upgradePrice strong{font-size:27px;letter-spacing:-.04em}
+.upgradePrice p{margin-top:6px;font-size:14px;line-height:1.4}
+.upgrade ul{list-style:none;display:grid;padding:0;gap:10px;margin:16px 0 0;font-size:14px;line-height:1.4}
+.upgrade li{display:flex;gap:10px;align-items:flex-start}
+.upgrade li svg{color:var(--accent);flex:none}
+.upgradeLink{color:var(--accent);font-weight:700;min-height:44px;line-height:1.35;margin-top:8px;text-align:left;width:100%}
+
 .ex-autocomplete-wrap{position:relative}
 .ex-suggestions-box{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:2;max-height:200px;overflow:auto;background:var(--white);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px #09163520}
 .ex-suggestion-item{display:flex;justify-content:space-between;text-align:left;font-size:14px;width:100%;min-height:46px;padding:12px;overflow-wrap:anywhere}
@@ -1156,36 +1168,26 @@ details[open].expandGain>summary svg,details[open].coachSets summary svg{transfo
     </div>
   </div>
 
-  <!-- MODAL: PAYWALL PRO -->
   <div id="paywallModal" class="modal-backdrop">
-    <div class="modal" role="dialog" aria-modal="true">
-      <h2>👑 Treinelo PRO</h2>
-      <p id="paywallReason" style="font-size:0.86rem;color:var(--muted);margin-bottom:10px;">
-        Desbloqueie recursos avançados para o seu treino.
-      </p>
-      <ul class="paywall-benefits">
-        <li><span>✅</span><span><strong>Fichas ilimitadas</strong> — o FREE permite 3 fichas próprias e todas as recebidas do personal.</span></li>
-        <li><span>✅</span><span><strong>Treino com IA ilimitado</strong> — o FREE começa com 3 gerações e recupera 1 a cada 30 dias, até 3.</span></li>
-        <li><span>✅</span><span><strong>Modo Relógio (⌚) e todos os temas</strong> — incluindo Rosa Suave e Vem Monstro.</span></li>
-        <li><span>✅</span><span><strong>Histórico em planilhas</strong> — exporte em Excel ou CSV e importe em CSV.</span></li>
-      </ul>
-      <div class="card" style="background:var(--bg);margin-bottom:12px;padding:12px;">
-        <p style="margin:0;font-size:0.8rem;color:var(--text-secondary);">
-          As assinaturas ainda não estão disponíveis para compra neste aplicativo.
-        </p>
+    <div class="modal upgrade" role="dialog" aria-modal="true" aria-labelledby="upgradeTitle" aria-describedby="paywallReason">
+      <div class="between"><h2 id="upgradeTitle">Treinelo PRO</h2>
+        <button type="button" class="upgradeClose" aria-label="Fechar" onclick="closeModal('paywallModal')">×</button>
       </div>
-      <div class="modal-actions">
-        <button type="button" class="btn btn-outline" onclick="closeModal('paywallModal')">Continuar Grátis</button>
-        <button type="button" class="btn btn-primary" onclick="handlePaywallSubscribeClick()">Sobre o PRO</button>
+      <p class="sub" id="paywallReason"></p>
+      <div class="seg" role="group" aria-label="Conheça os planos">
+        <button id="upgradePro" type="button" onclick="selectUpgrade('PRO')">PRO</button>
+        <button id="upgradePersonal" type="button" onclick="selectUpgrade('PERSONAL')">PERSONAL</button>
       </div>
+      <div id="upgradeBody" aria-live="polite"></div>
+      <p class="sub">Valores de exemplo. As assinaturas ainda não estão à venda.</p>
+      <button type="button" class="btn soft" onclick="closeModal('paywallModal')">Continuar no FREE</button>
     </div>
   </div>
-  
 
 <script>
 
     // =========================================================================
-    // TREINELO 1.9.8 • Guia rápido para editar este arquivo
+    // TREINELO 1.9.9 • Guia rápido para editar este arquivo
     // Use Ctrl+F para localizar cada parte.
     // - THEMES e [data-theme=...] definem as opções e cores.
     // - normalizeState lê fichas e históricos das versões anteriores.
@@ -2334,7 +2336,7 @@ function ptPanel(frame){
     }
     function trialUsed() { return !isProUser() && !aiBalance().left; }
     function aiBalanceText() {
-      if(isProUser())return activeTier()+' · Gerações ilimitadas';
+      if(isProUser())return activeTier()+' · Montar com IA';
       const {left,limit,next}=aiBalance();
       const prefix=left===1?'1 geração disponível':left+' gerações disponíveis';
       return prefix+(next?' · +1 em '+new Date(next).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):' · FREE');
@@ -3878,22 +3880,40 @@ function ptPanel(frame){
       }
     }
 
-    function openPaywall(reasonText) {
-      const reasonEl = document.getElementById('paywallReason');
-      if (reasonEl && reasonText) reasonEl.textContent = reasonText;
-      openModal('paywallModal');
+    function selectUpgrade(id, focusTab=false) {
+      const personal=id==='PERSONAL';
+      const plan=planCatalog.find(p=>p.id===id);
+      by('upgradeTitle').textContent='Treinelo '+id;
+      for (const [key,selected] of [['upgradePro',!personal],['upgradePersonal',personal]]) {
+        by(key).classList.toggle('on',selected);
+        by(key).setAttribute('aria-pressed',String(selected));
+        if (focusTab && selected) by(key).focus();
+      }
+      const benefits=personal ? [
+        'Use todos os recursos PRO nos seus treinos.',
+        'Monte e envie fichas para cada aluno, mesmo que ele use o FREE.',
+        'Acompanhe séries, cargas e observações que o aluno compartilhar.'
+      ] : [
+        'Crie quantas fichas quiser e use a IA para montar sua rotina.',
+        'Treine com descanso automático e Modo Relógio.',
+        'Escolha entre os 6 temas do Treinelo.',
+        'Analise seu histórico no Excel ou no Google Planilhas.'
+      ];
+      by('upgradeBody').innerHTML=`
+        <section class="upgradePrice">
+          <h3>${personal?'Seus alunos e seus treinos no mesmo app':'Mais fichas, menos toques entre séries'}</h3>
+          <p><strong>${planCurrency(plan.monthly)}</strong>/mês</p>
+          <p>ou ${planCurrency(plan.annual)}/ano · Economize ${planCurrency(plan.monthly*12-plan.annual)}</p>
+        </section>
+        <ul>${benefits.map(b=>`<li>${icon('done',20)}<span>${b}</span></li>`).join('')}</ul>
+        <button type="button" class="upgradeLink" onclick="selectUpgrade('${personal?'PRO':'PERSONAL'}',true)">${personal?'Treina por conta própria? Veja o PRO':'É personal trainer? Conheça o PERSONAL'} →</button>`;
     }
 
-    const _origOpenPaywall = openPaywall;
-    openPaywall = function(reason = '') {
-      if (typeof isProUser === 'function' && isProUser()) {
-        return;
-      }
-      return _origOpenPaywall(reason);
-    };
-
-    function handlePaywallSubscribeClick() {
-      showToast('Assinaturas via Google Play serão ativadas no lançamento na loja.');
+    function openPaywall(reasonText) {
+      if(isProUser())return;
+      by('paywallReason').textContent=reasonText || 'Conheça os recursos de cada plano.';
+      selectUpgrade('PRO');
+      openModal('paywallModal');
     }
 
     const _origOpenWorkoutModal = openWorkoutModal;
@@ -5556,8 +5576,8 @@ function resetGoal(){
 const planCatalog=[
  {id:'FREE',monthly:0,annual:0,summary:'Até 3 fichas próprias e todas as que seu personal enviar.',
   details:'Até 3 fichas próprias, todas as do personal e histórico. A IA começa com 3 gerações e repõe 1 a cada 30 dias, até 3.'},
- {id:'PRO',monthly:990,annual:8990,summary:'Fichas e treinos com IA ilimitados, descanso automático e todos os temas.',
-  details:'Fichas e gerações de IA ilimitadas, descanso automático, todos os temas, modo relógio e histórico em planilha.'},
+ {id:'PRO',monthly:990,annual:8990,summary:'Fichas ilimitadas, treinos com IA, descanso automático e todos os temas.',
+  details:'Fichas ilimitadas, treinos com IA, descanso automático, todos os temas, modo relógio e histórico em planilha.'},
  {id:'PERSONAL',monthly:2990,annual:26990,summary:'Inclui o PRO para você. Crie fichas para seus alunos e acompanhe o progresso que eles compartilharem.',
   details:'Inclui o PRO. Convide alunos, envie fichas e acompanhe as séries, repetições e cargas compartilhadas.'}
 ]
@@ -5642,7 +5662,7 @@ function settings(){
  <section class="card list"><button class="pref" onclick="contact()"><span class="row">${icon('message',21)}<span>Fale com o desenvolvedor<small>Envie sugestões ou relate um problema.</small></span></span>${icon('right',18)}</button></section>
  <details class="card pad"><summary class="between bold">Limpar treinos da conta ${icon('down',18)}</summary><p class="sub sectionTitle">Apaga as fichas ativas, as arquivadas e o histórico desta conta. O saldo de gerações com IA continua o mesmo.</p><button class="btn wide danger" onclick="clearAllData()">${icon('trash',17)} Zerar meus treinos</button></details>
  </div></div>
- <footer class="sub appVersion">Treinelo · 1.9.8</footer></div>`
+ <footer class="sub appVersion">Treinelo · 1.9.9</footer></div>`
 }
 
     function buildBodyMapSVG(muscles) {
