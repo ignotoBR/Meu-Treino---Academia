@@ -1,10 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#2563eb" />
-  <g fill="#ffffff">
-    <rect x="96" y="176" width="44" height="160" rx="14" />
-    <rect x="152" y="140" width="48" height="232" rx="16" />
-    <rect x="200" y="232" width="112" height="48" rx="10" />
-    <rect x="312" y="140" width="48" height="232" rx="16" />
-    <rect x="372" y="176" width="44" height="160" rx="14" />
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Treinelo</title>
+  <rect width="512" height="512" rx="112" fill="#104be7"/>
+  <g fill="#fff"><path d="M115 120h19a12 12 0 0 1 12 12v35h220v-35a12 12 0 0 1 12-12h19a12 12 0 0 1 12 12v119a12 12 0 0 1-12 12h-19a12 12 0 0 1-12-12v-37h-70l-46 171-71 23 51-194h-84v37a12 12 0 0 1-12 12h-19a12 12 0 0 1-12-12V132a12 12 0 0 1 12-12Z"/><rect x="64" y="145" width="30" height="96" rx="9"/><rect x="418" y="145" width="30" height="96" rx="9"/></g>
 </svg>

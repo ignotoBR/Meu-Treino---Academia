@@ -1,6 +1,6 @@
 {
-  "name": "Meu Treino — Academia",
-  "short_name": "Meu Treino",
+  "name": "Treinelo",
+  "short_name": "Treinelo",
   "description": "Suas fichas, cargas e histórico de treinos em qualquer academia.",
   "start_url": "./",
   "scope": "./",
@@ -10,10 +10,22 @@
   "theme_color": "#0b0f14",
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "192x192 512x512 any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "./treinelo-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./treinelo-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./treinelo-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

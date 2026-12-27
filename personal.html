@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080d1a">
-<title>Meu Treino · Personal</title>
+<title>Treinelo · Personal</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 
 
@@ -573,7 +573,7 @@ swap:'M4 7h15m-5-4 5 4-5 4M20 17H5m5 4-5-4 5-4',calendar:'M4 5h16v16H4zM8 3v4m8-
 }
 function icon(id,size=20){return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${id==='more'?3.7:id==='check'?2.6:1.85}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${glyph[id]}"/></svg>`}
 function ico(key,action,label,cls='',size=21){return `<button type="button" class="icon ${cls}" aria-label="${label}" title="${label}" onclick="${action}">${icon(key,size)}</button>`}
-const logo=`<div class="brandmark"><svg viewBox="0 0 36 36" width="31" height="31" aria-hidden="true"><g transform="rotate(-32,18,18)" fill="currentColor"><rect x="3" y="13" width="3" height="10" rx="1.4"/><rect x="7.5" y="9" width="4.8" height="18" rx="2"/><path d="M11 16h14v4H11z"/><rect x="23.7" y="9" width="4.8" height="18" rx="2"/><rect x="30" y="13" width="3" height="10" rx="1.4"/></g></svg></div>`
+const logo=`<div class="brandmark" aria-hidden="true"><svg viewBox="16 16 480 480" width="100%" height="100%" fill="currentColor"><path d="M115 120h19a12 12 0 0 1 12 12v35h220v-35a12 12 0 0 1 12-12h19a12 12 0 0 1 12 12v119a12 12 0 0 1-12 12h-19a12 12 0 0 1-12-12v-37h-70l-46 171-71 23 51-194h-84v37a12 12 0 0 1-12 12h-19a12 12 0 0 1-12-12V132a12 12 0 0 1 12-12Z"/><rect x="64" y="145" width="30" height="96" rx="9"/><rect x="418" y="145" width="30" height="96" rx="9"/></svg></div>`
 // Pictogramas de exercício. Coordenadas de 0 a 64, sem imagens externas.
 // A silhueta usa a cor do texto. Aparelhos, apoios e pesos seguem o tema.
 const exerciseArt=(()=>{
@@ -1514,7 +1514,7 @@ async function openThread(p,h){
  const coach=personal(),f=h.feedback
  const write=p.share&&(coach?f&&!f.reply:!f)
  const history=lines.map(l=>`<div class="histLine"><b>${html(l.name)}</b><small>${l.sets.length?l.sets.map(s=>`${Number(s.n)}ª · ${html(s.reps)} × ${fmt(s.kg)} kg`).join(' &nbsp; | &nbsp; '):'Sem séries detalhadas'}</small></div>`).join('')
- sheet(coach?'Treino do aluno':'Meu treino',`<div><h3>${html(h.title)}</h3><small>${fmtDate(h.date)} · ${count(h.sets,'série')} · ${fmt(h.volume)} kg</small></div>
+ sheet(coach?'Treino do aluno':'Detalhes do treino',`<div><h3>${html(h.title)}</h3><small>${fmtDate(h.date)} · ${count(h.sets,'série')} · ${fmt(h.volume)} kg</small></div>
  ${f?bubble(coach?p.name:'Você',[f.rating,f.text].filter(Boolean).join(' · '),f.at):''}
  ${f?.reply?bubble(coach?'Você':p.name,f.reply,f.replied,true):''}
  <details class="coachSets" ${write?'':'open'}><summary>Exercícios e séries ${icon('down',18)}</summary>${history}</details>

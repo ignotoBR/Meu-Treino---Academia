@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meu-treino-v1.9.4';
+const CACHE_NAME = 'treinelo-v1.9.5';
 // Armazenar apenas a biblioteca pública, sem incluir consultas ou sessões.
 const SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 const ASSETS = [
@@ -6,7 +6,11 @@ const ASSETS = [
   './index.html',
   './manifest.json',
   './personal.html',
-  './icon.svg'
+  './icon.svg',
+  './treinelo-192.png',
+  './treinelo-512.png',
+  './treinelo-maskable-512.png',
+  './treinelo-180.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -23,7 +27,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => ['meu-treino-v1.4.2','meu-treino-v1.4.3-teste','meu-treino-v1.5.0','meu-treino-v1.5.1','meu-treino-v1.5.2','meu-treino-v1.5.3','meu-treino-v1.5.4','meu-treino-v1.6.0','meu-treino-v1.6.1','meu-treino-v1.7.0','meu-treino-v1.8.0','meu-treino-v1.9.0','meu-treino-v1.9.1','meu-treino-v1.9.2','meu-treino-v1.9.3'].includes(k)).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => ['meu-treino-v1.4.2','meu-treino-v1.4.3-teste','meu-treino-v1.5.0','meu-treino-v1.5.1','meu-treino-v1.5.2','meu-treino-v1.5.3','meu-treino-v1.5.4','meu-treino-v1.6.0','meu-treino-v1.6.1','meu-treino-v1.7.0','meu-treino-v1.8.0','meu-treino-v1.9.0','meu-treino-v1.9.1','meu-treino-v1.9.2','meu-treino-v1.9.3','meu-treino-v1.9.4'].includes(k)).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();

@@ -4,11 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" id="metaThemeColor" content="#0b0f14" />
-  <title>Meu Treino — Academia</title>
+  <title>Treinelo</title>
   <link rel="manifest" href="./manifest.json" />
 
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./treinelo-180.png" />
+  <meta name="apple-mobile-web-app-title" content="Treinelo" />
+  <meta name="application-name" content="Treinelo" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -307,7 +309,7 @@ a{color:var(--accent)}.danger{color:var(--danger)!important}#toast{z-index:80;po
 .auth-screen{background:radial-gradient(ellipse at 50% 0%,var(--sky),transparent 67%),var(--bg)}
 .auth-card{background:var(--white);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);width:min(100%,420px);padding:clamp(18px,5vw,28px)}
 .auth-brand{text-align:center;display:grid;justify-items:center;gap:8px;margin-bottom:20px}
-#authLogo .brandmark{width:54px;height:54px;border-radius:17px}#authLogo svg{width:37px;height:37px}
+#authLogo .brandmark{width:54px;height:54px;border-radius:17px}#authLogo svg{width:100%;height:100%}
 .auth-brand p,.auth-footer,.auth-divider,.google-loading-hint{color:var(--muted);font-size:13px;text-align:center}
 .google-btn-wrap{display:grid;justify-items:center;overflow:hidden;min-height:40px;align-items:center}
 .auth-footer{margin-top:18px;font-size:12px}.auth-divider{display:flex;align-items:center;gap:10px;margin:16px 0}
@@ -829,7 +831,7 @@ details[open].expandGain>summary svg,details[open].coachSets summary svg{transfo
     <div class="auth-card">
       <div class="auth-brand">
         <div id="authLogo"></div>
-        <h1>Meu Treino</h1>
+        <h1>Treinelo</h1>
         <p>Suas fichas e seu histórico em qualquer academia.</p>
       </div>
 
@@ -1138,7 +1140,7 @@ details[open].expandGain>summary svg,details[open].coachSets summary svg{transfo
   <!-- MODAL: PAYWALL PRO -->
   <div id="paywallModal" class="modal-backdrop">
     <div class="modal" role="dialog" aria-modal="true">
-      <h2>👑 Meu Treino PRO</h2>
+      <h2>👑 Treinelo PRO</h2>
       <p id="paywallReason" style="font-size:0.86rem;color:var(--muted);margin-bottom:10px;">
         Desbloqueie recursos avançados para o seu treino.
       </p>
@@ -1164,7 +1166,7 @@ details[open].expandGain>summary svg,details[open].coachSets summary svg{transfo
 <script>
 
     // =========================================================================
-    // MEU TREINO 1.9.4 • Guia rápido para editar este arquivo
+    // TREINELO 1.9.5 • Guia rápido para editar este arquivo
     // Use Ctrl+F para localizar cada parte.
     // - THEMES e [data-theme=...] definem as opções e cores.
     // - normalizeState lê fichas e históricos das versões anteriores.
@@ -3296,6 +3298,7 @@ function ptPanel(frame){
         watchModeActive = false;
         await reg.showNotification('🎉 Treino concluído!', {
           body: `Todas as séries de "${workout.name}" foram feitas.`,
+          icon: './treinelo-192.png',
           tag: 'meu-treino-ativo',
           renotify: true
         });
@@ -3311,6 +3314,7 @@ function ptPanel(frame){
 
       await reg.showNotification(title, {
         body,
+        icon: './treinelo-192.png',
         tag: 'meu-treino-ativo',
         renotify: true,
         requireInteraction: true,
@@ -3849,7 +3853,7 @@ swap:'M4 7h15m-5-4 5 4-5 4M20 17H5m5 4-5-4 5-4',calendar:'M4 5h16v16H4zM8 3v4m8-
 }
 function icon(id,size=20){return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${id==='more'?3.7:id==='check'?2.6:1.85}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${glyph[id]}"/></svg>`}
 function ico(key,action,label,cls='',size=21){return `<button type="button" class="icon ${cls}" aria-label="${label}" title="${label}" onclick="${action}">${icon(key,size)}</button>`}
-const logo=`<div class="brandmark"><svg viewBox="0 0 36 36" width="31" height="31" aria-hidden="true"><g transform="rotate(-32,18,18)" fill="currentColor"><rect x="3" y="13" width="3" height="10" rx="1.4"/><rect x="7.5" y="9" width="4.8" height="18" rx="2"/><path d="M11 16h14v4H11z"/><rect x="23.7" y="9" width="4.8" height="18" rx="2"/><rect x="30" y="13" width="3" height="10" rx="1.4"/></g></svg></div>`
+const logo=`<div class="brandmark" aria-hidden="true"><svg viewBox="16 16 480 480" width="100%" height="100%" fill="currentColor"><path d="M115 120h19a12 12 0 0 1 12 12v35h220v-35a12 12 0 0 1 12-12h19a12 12 0 0 1 12 12v119a12 12 0 0 1-12 12h-19a12 12 0 0 1-12-12v-37h-70l-46 171-71 23 51-194h-84v37a12 12 0 0 1-12 12h-19a12 12 0 0 1-12-12V132a12 12 0 0 1 12-12Z"/><rect x="64" y="145" width="30" height="96" rx="9"/><rect x="418" y="145" width="30" height="96" rx="9"/></svg></div>`
 // Pictogramas de exercício. Coordenadas de 0 a 64, sem imagens externas.
 // A silhueta usa a cor do texto. Aparelhos, apoios e pesos seguem o tema.
 const exerciseArt=(()=>{
@@ -4134,7 +4138,7 @@ function mainNavigation(selected){
  return `<nav aria-label="Navegação principal"><div class="navin">${navs.map(([id,label,i])=>`<button onclick="go('${id}')" class="${id===selected?'on':''}" ${id===selected?'aria-current="page"':''}><span>${icon(i,21)}${id==='personal'?`<i class="ptDot" ${ptBadge?'':'hidden'}></i>`:''}</span>${label}</button>`).join('')}</div></nav>`
 }
 function renderHeader(){
- by('top').innerHTML=`<div class="row brand">${logo}Meu Treino</div>
+ by('top').innerHTML=`<div class="row brand">${logo}Treinelo</div>
  ${mainNavigation(ptOwner?"personal":tab)}
  <div class="row"><button id="syncPill" class="saved" onclick="showSyncDetails()" aria-live="polite"></button>${ico('timer','timerMenu()','Cronômetro de descanso','out')}</div>`
  paintStatus()
@@ -4885,7 +4889,7 @@ function contact(){
    if(error||!data?.ok)throw error||Error()
    if(!isCurrent(account))return
    if(by('contactForm')!==form)return toast('Mensagem enviada.')
-   sheet('Mensagem enviada',`<div class="stack"><p>Obrigado por ajudar a melhorar o Meu Treino!</p><button class="btn primary" onclick="hide()">Concluir</button></div>`)
+   sheet('Mensagem enviada',`<div class="stack"><p>Obrigado por ajudar a melhorar o Treinelo!</p><button class="btn primary" onclick="hide()">Concluir</button></div>`)
   }catch(e){err.textContent=e.code==='P0001'?e.message:'Não foi possível confirmar o envio. Confira a conexão.'}
   finally{button.disabled=false;text.readOnly=false;form.elements.kind.disabled=false}
  }
@@ -5511,7 +5515,7 @@ function settings(){
  <section class="card list"><button class="pref" onclick="contact()"><span class="row">${icon('message',21)}<span>Fale com o desenvolvedor<small>Envie sugestões ou relate um problema.</small></span></span>${icon('right',18)}</button></section>
  <details class="card pad"><summary class="between bold">Limpar treinos da conta ${icon('down',18)}</summary><p class="sub sectionTitle">Apaga todas as fichas e o histórico desta conta. O saldo de gerações com IA continua o mesmo.</p><button class="btn wide danger" onclick="clearAllData()">${icon('trash',17)} Zerar meus treinos</button></details>
  </div></div>
- <footer class="sub appVersion">Meu Treino · 1.9.4</footer></div>`
+ <footer class="sub appVersion">Treinelo · 1.9.5</footer></div>`
 }
 
     function buildBodyMapSVG(muscles) {
