@@ -961,13 +961,14 @@ function listEx(plan){
 }
 function details(f){return `<h3>${html(f.title)}</h3><p class="muted">${caption(f)}</p>${f.note?msg(html(f.note)):''}${listEx(f)}`}
 function planStatus(f){
+ if(f.archivePending)return tag('Aguardando aluno','yellow','watch')
  if(f.sent)return tag(f.live?'Atualização enviada':'Enviada','blue','send')
  if(f.draft)return tag(f.declined?'Recusada':f.live?'Revisão':'Rascunho',f.declined?'red':'yellow','edit')
  return tag('Aceita','green','done')
 }
 function coachPlans(p){
  if(!activeLink(p))return relationship(p)
- const shown=p.plans.filter(f=>f.draft||f.sent||f.live)
+ const shown=p.plans.filter(f=>!f.archived&&(f.draft||f.sent||f.live))
  const first=shown.find(f=>f.draft)||shown.find(f=>f.sent)||shown[0]
  return `<div class="between"><h2>Fichas de treino</h2>${button('Nova ficha','newPlan()','add','btn primary')}</div>
  ${first? [first,...shown.filter(f=>f!==first)].map((f,i)=>{
@@ -978,13 +979,15 @@ function coachPlans(p){
  ${current.note?msg(html(current.note)):''}
  ${listEx(current)}
  ${actions(f)}</article>`
- }).join(''):empty('clip','Primeira ficha','Comece com um modelo ou monte uma ficha do zero.',button('Criar ficha','newPlan()','add','btn primary'))}`
+ }).join(''):p.plans.some(f=>f.archived)?'':empty('clip','Primeira ficha','Comece com um modelo ou monte uma ficha do zero.',button('Criar ficha','newPlan()','add','btn primary'))}`
 }
 function empty(ic,title,txt,action=''){return `<div class="card empty"><span class="tile">${icon(ic,26)}</span><h3>${title}</h3><p>${txt}</p>${action}</div>`}
 function actions(f){
+ if(f.archivePending)return button('Retirar pedido de arquivamento',`askArchive('${f.id}',true)`,'reset','btn soft')
  if(f.sent)return `<div class="foot planActions">${button('Cancelar envio',`cancelSend('${f.id}')`)}</div>`
  return `<div class="foot planActions">${button(f.draft?'Editar ficha':'Criar atualização',`openEditor('${f.id}')`,'edit')}
- ${f.draft?button(f.live?'Enviar atualização':'Enviar ficha',`confirmSend('${f.id}')`,'send','btn primary'):button('Duplicar',`copyPlan('${f.id}')`,'copy','btn soft')}</div>`
+ ${f.draft?button(f.live?'Enviar atualização':'Enviar ficha',`confirmSend('${f.id}')`,'send','btn primary'):button('Duplicar',`copyPlan('${f.id}')`,'copy','btn soft')}</div>
+ ${f.live&&!f.draft?button('Solicitar arquivamento',`askArchive('${f.id}')`,'inbox','text'):''}`
 }
 function viewPlan(id){
  const f=findPlan(id)
@@ -1096,7 +1099,7 @@ const athlete=student
 const findPlan=id=>student()?.plans.find(f=>f.id===id)
 const activeLink=p=>p.link==='active'
 const people=()=>links.filter(p=>p.owner===personal())
-const incoming=p=>p.plans.filter(f=>f.sent)
+const incoming=p=>p.plans.filter(f=>f.sent||f.archivePending&&!api.stored?.(f.id))
 const canSee=p=>!!p.share&&Array.isArray(p.history)
 const visibleHistory=p=>p.history||[]
 function setBusy(b){
@@ -1202,7 +1205,7 @@ function render(){
  if(personal()&&!canCoach){by('app').innerHTML=coachAccess();return}
  if(edit){by('app').innerHTML=editor();return}
  if(!p){by('app').innerHTML=landing();return}
- const content=!activeLink(p)||page==='link'?relationship(p):page==='progress'?progressPanel(p):personal()?coachPlans(p):received(p)
+ const content=!activeLink(p)||page==='link'?relationship(p):page==='progress'?progressPanel(p):(personal()?coachPlans(p):received(p))+archivedPlans(p)
  by('app').innerHTML=`<div class="grid">
  <aside class="card">${roster()}</aside><div class="main">
  <div class="mobile between">${button(personal()?'Trocar de aluno':'Trocar de personal','openRoster()','people','text')}${addLink()}</div>
@@ -1311,9 +1314,42 @@ function savePlan(send){
  if(send)return confirmSend(edit.id,v)
  mutation('save',{...command(edit.id),plan:v},'Rascunho salvo.')
 }
+function askArchive(id,cancel=false){
+ const args=command(id)
+ confirmAction(cancel?'Retirar pedido?':'Solicitar arquivamento?',cancel?'A ficha continuará ativa para o aluno.':'O aluno decide se deseja arquivar esta ficha. Até lá, ela permanece ativa e o histórico fica preservado.',cancel?'Retirar pedido':'Enviar pedido',()=>mutation(cancel?'archive_cancel':'archive_request',args,cancel?'Pedido retirado.':'Pedido enviado.'))
+}
+function answerArchive(id,accept){
+ const p=student(),f=findPlan(id),args=command(id)
+ if(!accept)return mutation('archive_keep',args,'Ficha mantida nos treinos.')
+ perform(async()=>{
+  api.check(id)
+  const check=await api.call('archive_check',args)
+  if(check?.id!==id||!check.pending)throw Error('Atualize o painel e confira o pedido.')
+  api.archive(f,p)
+  f.archivePending=false;f.archived=true
+  api.notices(links.reduce((n,x)=>n+(x.owner?0:incoming(x).length),0))
+  render();toast('Ficha arquivada. Seu histórico foi mantido.')
+ })
+}
+function archiveNotice(f){
+ return `<article class="card pad stack"><div><strong>Pedido de arquivamento</strong><h3>${html(f.live.title)}</h3></div>
+ <p>Seu personal sugeriu retirar esta ficha dos treinos ativos. O histórico será mantido e você poderá restaurá-la quando quiser.</p>
+ ${button('Arquivar ficha',`answerArchive('${f.id}',true)`,'inbox','btn primary')}
+ ${button('Manter ficha ativa',`answerArchive('${f.id}',false)`,'check')}</article>`
+}
+function restorePlan(id){
+ try{api.restore(id);findPlan(id).archived=false;render();toast('Ficha restaurada.')}catch(e){failure(e)}
+}
+function archivedPlans(p){
+ const stored=p.plans.filter(f=>f.live&&(personal()?f.archived:api.stored?.(f.id)))
+ if(!stored.length)return ''
+ return `<details class="card pad"><summary>Fichas arquivadas (${stored.length})</summary>
+ ${stored.map(f=>`<div class="stack histLine"><b>${html(f.live.title)}</b>${personal()?button('Duplicar como nova ficha',`copyPlan('${f.id}')`,'copy','btn soft'):button('Restaurar ficha',`restorePlan('${f.id}')`,'reset','btn soft')}</div>`).join('')}</details>`
+}
+
 function received(p){
- const pending=incoming(p),live=p.plans.filter(f=>f.live)
- return pending.map(f=>`<div class="card pad delivery stack"><div class="row"><span class="tile">${icon('inbox',24)}</span><div class="grow"><b>${f.live?'Atualização de ficha':'Nova ficha do personal'}</b><small>Enviada por ${html(p.name)}</small></div></div><div><h3>${html(f.sent.title)}</h3><small>${caption(f.sent)}</small></div>${button('Conferir ficha',`review('${f.id}')`,'clip','btn primary')}</div>`).join('')+
+ const pending=incoming(p),live=p.plans.filter(f=>f.live&&!api.stored?.(f.id))
+ return pending.map(f=>f.archivePending?archiveNotice(f):`<div class="card pad delivery stack"><div class="row"><span class="tile">${icon('inbox',24)}</span><div class="grow"><b>${f.live?'Atualização de ficha':'Nova ficha do personal'}</b><small>Enviada por ${html(p.name)}</small></div></div><div><h3>${html(f.sent.title)}</h3><small>${caption(f.sent)}</small></div>${button('Conferir ficha',`review('${f.id}')`,'clip','btn primary')}</div>`).join('')+
  live.map(f=>{
   const current=api.version(f.id)===f.ver
   return `<article class="card featured">
@@ -1321,7 +1357,7 @@ function received(p){
    ${f.live.note?msg(html(f.live.note)):''}${listEx(f.live)}
    <div class="foot planActions">${button('Fazer cópia',`copyPrivate('${f.id}')`,'copy')}
    ${button(current?'Abrir treino':'Adicionar aos treinos',`openReceived('${f.id}')`,'play','btn primary')}</div></article>`
- }).join('')+(!live.length&&!pending.length?empty('inbox','Aguardando sua primeira ficha','Quando o personal enviar uma ficha, use o ícone de atualização ao lado de Meu personal para conferir.',''):'')
+ }).join('')+(!live.length&&!pending.length&&!p.plans.some(f=>f.live)?empty('inbox','Aguardando sua primeira ficha','Quando o personal enviar uma ficha, use o ícone de atualização ao lado de Meu personal para conferir.',''):'')
 }
 function review(id){
  const f=findPlan(id),p=student()

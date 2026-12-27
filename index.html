@@ -1166,7 +1166,7 @@ details[open].expandGain>summary svg,details[open].coachSets summary svg{transfo
 <script>
 
     // =========================================================================
-    // TREINELO 1.9.5 • Guia rápido para editar este arquivo
+    // TREINELO 1.9.6 • Guia rápido para editar este arquivo
     // Use Ctrl+F para localizar cada parte.
     // - THEMES e [data-theme=...] definem as opções e cores.
     // - normalizeState lê fichas e históricos das versões anteriores.
@@ -1279,8 +1279,43 @@ function ptOpen(area='',session=null){
  if(session)by('ptFrame').dataset.focusSession=JSON.stringify({link:session.ptLink,pid:session.workoutId,id:session.id,date:session.date})
  renderHeader();window.scrollTo(0,0)
 }
+// As fichas guardadas continuam na conta e ficam fora da rotação do treino.
+function archiveSlot(id){return (state.archived||[]).findIndex(w=>w.id===id)}
+function archiveReceived(f,p){
+ const current=ptCheck(f.id)
+ if(p.owner!==false||!f.live||!f.archivePending||!ptUuid(f.id)||!ptUuid(p.id)||archiveSlot(f.id)>=0||current&&current.ptLink!==p.id)throw Error('Atualize o painel para conferir a ficha.')
+ if(current?.exercises.some(e=>e.original))throw Error('Desfaça a troca temporária ou finalize o treino primeiro.')
+ const source=current||ptBuild(f,p,null,false)
+ const workouts=state.workouts.filter(w=>w!==current)
+ const next=workouts[state.workouts.indexOf(current)]||workouts[0]
+ const selected=state.activeWorkoutId===f.id
+ if(!setState({workouts,archived:[source,...(state.archived||[])],
+  activeWorkoutId:selected?next?.id||null:state.activeWorkoutId,
+  nextWorkoutId:state.nextWorkoutId===f.id?next?.id||null:state.nextWorkoutId
+ }))throw Error('Confira o armazenamento. A ficha continua ativa.')
+ if(selected){position=null;stopTimer();watchModeActive=false}
+}
+function restoreReceived(id){
+ const w=state.archived?.find(x=>x.id===id)
+ if(!w||!ptReceived(w)||state.workouts.some(x=>x.id===id))throw Error('Confira suas fichas e a sincronização.')
+ if(sync?.conflict||!setState({workouts:[...state.workouts,w],archived:state.archived.filter(x=>x!==w),
+  activeWorkoutId:state.activeWorkoutId||w.id}))throw Error('Confira a sincronização e tente novamente.')
+}
+function archivedButton(){
+ return state.archived?.length?`<button class="btn soft" onclick="archivedSheet()">${icon('inbox',19)} Fichas arquivadas (${state.archived.length})</button>`:''
+}
+function archivedSheet(){
+ sheet('Fichas arquivadas',`<div class="stack"><p class="sub">Restaure uma ficha para voltar a treinar com ela. O histórico continua disponível.</p>
+ ${state.archived.map(w=>`<section class="card pad stack"><div><h3>${html(w.name)}</h3><small>${html(w.ptAuthor)} · ${w.exercises.length} exercícios</small></div>
+ <button class="btn soft" onclick="restoreFromList('${w.id}')">${icon('reset',18)} Restaurar ficha</button></section>`).join('')}</div>`)
+}
+function restoreFromList(id){
+ try{restoreReceived(id);hide();toast('Ficha restaurada em Minhas fichas.')}catch(e){toast(e.message)}
+}
+
 function ptCheck(id,copy=false){
  if(!sync||!isCurrent(sync)||!isCloudLoaded||sync.storageError||sync.conflict)throw Error('Confira a sincronização dos seus treinos em Ajustes antes de continuar.')
+ if(!copy&&archiveSlot(id)>=0)throw Error('Restaure a ficha arquivada antes de continuar.')
  const w=copy?null:state.workouts.find(x=>x.id===id)
  if(copy&&!availablePlans())throw Error('Você já tem 3 fichas próprias no FREE. Para fazer uma cópia, libere uma vaga em Minhas fichas. A original continua disponível.')
  if(w?.exercises.some(e=>e.sets.some(s=>s.done)))throw Error('Há séries marcadas nessa ficha. Finalize o treino antes de aceitar a atualização.')
@@ -1350,6 +1385,9 @@ function ptPanel(frame){
     return data
    }finally{clearTimeout(timer)}
   },
+  stored(id){check();return archiveSlot(id)>=0},
+  restore(id){check();restoreReceived(id)},
+  archive(f,p){check();archiveReceived(f,p)},
   version(id){check();return state.workouts.find(w=>w.id===id)?.ptVersion||0},
   check(id,copy){check();ptCheck(id,copy)},
   install(f,p,copy){check();return ptInstall(f,p,copy)},
@@ -1478,6 +1516,11 @@ function ptPanel(frame){
             }))
         : [];
 
+      const usedIds=new Set(workouts.map(w=>w.id));
+      const archived=Array.isArray(raw.archived)&&raw.archived.length
+        ? normalizeState({workouts:raw.archived.filter(w=>w&&ptReceived(w))}).workouts
+            .filter(w=>!usedIds.has(w.id)&&usedIds.add(w.id))
+        : [];
       const activeWorkoutId = workouts.some(w => w.id === raw.activeWorkoutId)
         ? raw.activeWorkoutId
         : (workouts[0]?.id || null);
@@ -1502,6 +1545,7 @@ function ptPanel(frame){
 
       return {
         workouts,
+        ...(archived.length?{archived}:{}),
         activeWorkoutId,
         history: history.sort((a,b) => Date.parse(b.date) - Date.parse(a.date)),
         theme,
@@ -3162,7 +3206,7 @@ function ptPanel(frame){
     }
 
     async function verifyBackupPlans(next,account) {
-      const incoming=next.workouts, own=incoming.filter(w=>!ptReceived(w));
+      const incoming=[...next.workouts,...(next.archived||[])], own=incoming.filter(w=>!ptReceived(w));
       if(new Set(incoming.map(w=>w.id)).size!==incoming.length)return 'O backup contém fichas repetidas. Seus treinos foram mantidos.';
       if(!isProUser() && own.length>FREE_WORKOUT_LIMIT && own.some(w=>!state.workouts.some(x=>x.id===w.id&&!ptReceived(x))))
         return 'Este backup tem mais de três fichas próprias. O FREE permite restaurar até três próprias e todas as recebidas da sua conta. Nada foi alterado.';
@@ -4421,17 +4465,18 @@ function storeNewPlans(newPlans,replace=false){
  return true
 }
 function emptyWorkout(p){
- if(!p && !state.history.length) return firstAccess()
+ if(!p && !state.history.length&&!state.archived?.length) return firstAccess()
  return `<div class="stack first">
  <div class="hero">${wave}<div class="grow">${p?`<button class="pick" onclick="choosePlan()">Ficha ${p.id} ${icon('down',15)}</button>`:icon('bell',30)}
- <h1>${p?html(p.name):'Seu primeiro treino'}</h1>
- <p>${p?'Adicione o primeiro exercício a esta ficha.':'Crie uma ficha para começar a registrar suas séries.'}</p></div></div>
+ <h1>${p?html(p.name):state.archived?.length?'Nenhuma ficha ativa':'Seu primeiro treino'}</h1>
+ <p>${p?'Adicione o primeiro exercício a esta ficha.':state.archived?.length?'Restaure uma ficha ou crie uma nova para treinar.':'Crie uma ficha para começar a registrar suas séries.'}</p></div></div>
+ ${!p?archivedButton():''}
  ${p?`<button class="btn primary" onclick="editExercise(false)">${icon('add')} Adicionar exercício</button>${planActions()}`:`<button class="btn primary" onclick="openWorkoutModal()">${icon('add')} Criar ficha</button>`}
  ${p?'':`<button class="btn" onclick="handleOpenAIModal()">${icon('target')} Montar treino com IA</button>`}</div>`
 }
 function choosePlan(){
  const i=data.active
- sheet('Minhas fichas',`${countsLabel()}<div class="options">${data.plans.map((p,j)=>`<button onclick="pickWorkout(${j})"><span class="tag">${p.id}</span><span class="grow">${html(p.name)}<small>${p.ptAuthor?'De '+html(p.ptAuthor)+' · ':''}${p.focus?html(p.focus)+' · ':''}${j!==i&&j===(i+1)%data.plans.length?'Próxima · ':''}${total(p.ex,done)}/${total(p.ex,e=>e.sets.length)} séries</small></span>${j===i?icon('check'):icon('right')}</button>`).join('')}</div>
+ sheet('Minhas fichas',`${countsLabel()}${archivedButton()}<div class="options">${data.plans.map((p,j)=>`<button onclick="pickWorkout(${j})"><span class="tag">${p.id}</span><span class="grow">${html(p.name)}<small>${p.ptAuthor?'De '+html(p.ptAuthor)+' · ':''}${p.focus?html(p.focus)+' · ':''}${j!==i&&j===(i+1)%data.plans.length?'Próxima · ':''}${total(p.ex,done)}/${total(p.ex,e=>e.sets.length)} séries</small></span>${j===i?icon('check'):icon('right')}</button>`).join('')}</div>
  <div class="pair"><button class="btn primary" onclick="hide();openWorkoutModal()">${icon('add',17)} Nova ficha</button><button class="btn" onclick="hide();handleOpenAIModal()">Treino com IA</button></div>
  <p class="sub sectionTitle">Opções da ficha atual</p><div class="options">
  ${option('edit','Renomear ficha','openWorkoutModal(plan().uid)')}
@@ -5513,9 +5558,9 @@ function settings(){
  <div class="pair"><button class="btn" onclick="exportHistoryCSV()">Exportar CSV</button><button class="btn" onclick="isProUser()?by('csvFile').click():openPaywall('A importação de planilhas faz parte do plano PRO.')">Importar CSV</button></div>
  <input hidden type="file" id="csvFile" accept=".csv,text/csv" onchange="importHistoryCSV(event)"></section>
  <section class="card list"><button class="pref" onclick="contact()"><span class="row">${icon('message',21)}<span>Fale com o desenvolvedor<small>Envie sugestões ou relate um problema.</small></span></span>${icon('right',18)}</button></section>
- <details class="card pad"><summary class="between bold">Limpar treinos da conta ${icon('down',18)}</summary><p class="sub sectionTitle">Apaga todas as fichas e o histórico desta conta. O saldo de gerações com IA continua o mesmo.</p><button class="btn wide danger" onclick="clearAllData()">${icon('trash',17)} Zerar meus treinos</button></details>
+ <details class="card pad"><summary class="between bold">Limpar treinos da conta ${icon('down',18)}</summary><p class="sub sectionTitle">Apaga as fichas ativas, as arquivadas e o histórico desta conta. O saldo de gerações com IA continua o mesmo.</p><button class="btn wide danger" onclick="clearAllData()">${icon('trash',17)} Zerar meus treinos</button></details>
  </div></div>
- <footer class="sub appVersion">Treinelo · 1.9.5</footer></div>`
+ <footer class="sub appVersion">Treinelo · 1.9.6</footer></div>`
 }
 
     function buildBodyMapSVG(muscles) {
