@@ -4,6 +4,25 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" id="metaThemeColor" content="#0b0f14" />
+  <script>
+    const LAST_THEME_KEY = 'meu_treino_last_theme_cloud';
+const THEMES=[
+ {id:'light',name:'Claro Limpo'},
+ {id:'dark-green',name:'Escuro Verde'},
+ {id:'dark-orange',name:'Grafite Laranja'},
+ {id:'dark-blue',name:'Azul Noturno'},
+ {id:'rose-light',name:'Rosa Suave'},
+ {id:'monster-dark',name:'Vem Monstro'}
+]
+    function loginTheme() {
+      try {
+        const saved = localStorage.getItem(LAST_THEME_KEY);
+        if (THEMES.some(t => t.id === saved)) return saved;
+      } catch (_) {}
+      return 'dark-green';
+    }
+    document.documentElement.dataset.theme = loginTheme();
+  </script>
   <title>Treinelo</title>
   <link rel="manifest" href="./manifest.json" />
 
@@ -1166,7 +1185,7 @@ details[open].expandGain>summary svg,details[open].coachSets summary svg{transfo
 <script>
 
     // =========================================================================
-    // TREINELO 1.9.6 • Guia rápido para editar este arquivo
+    // TREINELO 1.9.7 • Guia rápido para editar este arquivo
     // Use Ctrl+F para localizar cada parte.
     // - THEMES e [data-theme=...] definem as opções e cores.
     // - normalizeState lê fichas e históricos das versões anteriores.
@@ -1184,7 +1203,6 @@ details[open].expandGain>summary svg,details[open].coachSets summary svg{transfo
     const GOOGLE_CLIENT_ID = '21892672744-im94jce339fk4bhuvi2pmgh9s7kulb8e.apps.googleusercontent.com';
     // =========================================================================
 
-    const LAST_THEME_KEY = 'meu_treino_last_theme_cloud';
     const FREE_WORKOUT_LIMIT = 3;
     const SUB_CACHE_PREFIX = 'meu_treino_sub_cache_';
 
@@ -1197,14 +1215,6 @@ details[open].expandGain>summary svg,details[open].coachSets summary svg{transfo
       aiRefillAt: null
     };
 
-const THEMES=[
- {id:'light',name:'Claro Limpo'},
- {id:'dark-green',name:'Escuro Verde'},
- {id:'dark-orange',name:'Grafite Laranja'},
- {id:'dark-blue',name:'Azul Noturno'},
- {id:'rose-light',name:'Rosa Suave'},
- {id:'monster-dark',name:'Vem Monstro'}
-]
     const isSupabaseConfigured =
       SUPABASE_URL.startsWith('http') &&
       !SUPABASE_URL.includes('COLE_SUA_') &&
@@ -1397,9 +1407,8 @@ function ptPanel(frame){
 }
 
     function defaultState() {
-      let lastTheme;
-      try { lastTheme = localStorage.getItem(LAST_THEME_KEY); } catch (_) {}
-      const validTheme = ['light','dark-green'].includes(lastTheme) ? lastTheme : 'dark-green';
+      // Uma conta nova começa com um tema gratuito.
+      const validTheme = loginTheme() === 'light' ? 'light' : 'dark-green';
       return { workouts: [], weeklyGoal:3, activeWorkoutId: null, history: [], theme: validTheme, muscleOverrides: {} };
     }
 
@@ -2098,6 +2107,8 @@ function ptPanel(frame){
         position=null;
         layout=readSeriesPref('layout')==='one'?'one':'table';
         render();
+        // Lembra também o tema recebido da nuvem neste aparelho.
+        if(canUseTheme(state.theme))try{localStorage.setItem(LAST_THEME_KEY,currentTheme())}catch(_){}
         restoreRest();
         ptMark(0);ptLast=0;ptNotices();
         by('loadingScreen').classList.add('hidden');
@@ -2158,6 +2169,7 @@ function ptPanel(frame){
       currentUser = null;
       enteringUserId = null;
       state = defaultState();
+      applyTheme();
       setSyncStatus('ok', '☁️ Sincronizado');
 
       document.getElementById('appShell').classList.add('hidden');
@@ -5426,7 +5438,7 @@ function muscleDetails(a,stats){
 function applyTheme(){
  const id=currentTheme()
  const root=document.documentElement
- if(root.dataset.theme!==id){
+ if(root.dataset.theme!==id || !currentUser){
   root.dataset.theme=id
   document.querySelector('meta[name="theme-color"]').content=getComputedStyle(root).getPropertyValue('--bg').trim()
  }
@@ -5446,8 +5458,9 @@ function appearance(){
 
 function canUseTheme(id){return ['light','dark-green'].includes(id)||isProUser()}
 function currentTheme(){
+ if(!currentUser)return loginTheme()
  if(!THEMES.some(t=>t.id===state.theme))return 'light'
- return !currentUser||canUseTheme(state.theme)?state.theme:'dark-green'
+ return canUseTheme(state.theme)?state.theme:'dark-green'
 }
 function themeChange(id){
  if(!THEMES.some(t=>t.id===id))return
@@ -5560,7 +5573,7 @@ function settings(){
  <section class="card list"><button class="pref" onclick="contact()"><span class="row">${icon('message',21)}<span>Fale com o desenvolvedor<small>Envie sugestões ou relate um problema.</small></span></span>${icon('right',18)}</button></section>
  <details class="card pad"><summary class="between bold">Limpar treinos da conta ${icon('down',18)}</summary><p class="sub sectionTitle">Apaga as fichas ativas, as arquivadas e o histórico desta conta. O saldo de gerações com IA continua o mesmo.</p><button class="btn wide danger" onclick="clearAllData()">${icon('trash',17)} Zerar meus treinos</button></details>
  </div></div>
- <footer class="sub appVersion">Treinelo · 1.9.6</footer></div>`
+ <footer class="sub appVersion">Treinelo · 1.9.7</footer></div>`
 }
 
     function buildBodyMapSVG(muscles) {
