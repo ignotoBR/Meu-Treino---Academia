@@ -433,7 +433,102 @@ dialog[open]{animation:appear .17s ease-out}
  #inviteText{font-size:.77rem}
  .ptIntro .hero{padding:18px}
 }
-</style></head>
+</style><style>
+.compact{gap:10px}
+.ratings{gap:9px}
+.ratings label{position:relative;cursor:pointer}
+.ratings span{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;background:var(--field);border:1px solid var(--line);font-weight:700;font-size:15px}
+.ratings input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:.001;cursor:pointer}
+.ratings input:checked+span{background:var(--sky);color:var(--accent);border-color:var(--accent)}
+.ratings input:focus-visible+span{outline:2px solid var(--accent)}
+.field textarea{width:100%;max-height:30vh;resize:vertical;min-height:84px;font:400 16px/1.4 DM,sans-serif;color:var(--ink);background:var(--field);border-radius:12px;border:1px solid var(--line);padding:11px 12px}
+.field textarea::placeholder{color:var(--muted)}
+.messageHelp{font-size:14px;color:var(--muted);margin-top:-8px}
+.messageHelp span:last-child{flex:none}
+.bubble{border-radius:14px;background:var(--field);padding:14px}
+.bubble p{white-space:pre-wrap;margin-top:6px;overflow-wrap:anywhere}
+.bubble.isReply{background:var(--sky)}
+.trainingFeed{display:grid;gap:10px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.trainingFeed h2{font-size:1.22rem}
+.trainingFeed>.between{min-height:38px}
+.findButton{width:44px;height:42px;border-radius:12px;color:var(--accent)}
+.findButton[aria-expanded="true"]{background:var(--sky)}
+.trainingFilters{display:grid;grid-template-columns:1fr 1fr;gap:10px;scroll-margin:10px}
+.trainingFilters .picker,.chatFilter{min-width:0;min-height:44px;font-weight:700;font-size:.9rem;border-radius:12px}
+.trainingFilters .picker{cursor:pointer;padding-block:9px;background-color:var(--white)}
+.chatFilter{gap:7px;border:1px solid var(--line);background:var(--white);color:var(--ink);padding:5px}
+.chatFilter svg{color:var(--accent)}
+.chatFilter span{border-radius:8px;background:var(--sky);color:var(--accent);padding:2px 6px;font-size:.85rem;min-width:22px}
+.chatFilter[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:var(--spot)}
+.chatFilter[aria-pressed=true] span{background:var(--action);color:var(--on-action)}
+.workload{padding:0 16px;overflow:hidden}
+.workoutRow{display:flex;gap:14px;justify-content:flex-start;text-align:left;align-items:center;padding:11px 0;width:100%;min-height:72px}
+.workoutRow+.workoutRow,.personalPaging{border-top:1px solid var(--line)}
+.workoutRow:focus-visible,.personalPaging .text:focus-visible{outline-offset:-1px}
+.dateBlock{background:var(--field);display:grid;flex-shrink:0;width:46px;min-height:49px;align-content:center;justify-items:center;color:var(--muted);font-size:.75rem;letter-spacing:.03em;text-transform:uppercase;line-height:1.2;border-radius:12px}
+.dateBlock b{font-size:1.175rem;letter-spacing:-.02em;color:var(--ink)}
+.workoutRow .grow{font-size:1rem;letter-spacing:-.015em}
+.workoutRow .grow b,.workoutRow .grow small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35}
+.workoutRow .grow b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.dateBlock span{font-size:.71rem;letter-spacing:0}
+.workoutRow .grow small{font-size:.87rem;font-weight:400;color:var(--muted)}
+.rowStatus{font-size:.875rem;color:var(--muted);flex:none;letter-spacing:-.015em}
+.rowStatus.priority{color:var(--accent);background:var(--sky);padding:5px 8px;border-radius:8px}
+.workoutRow>svg{color:var(--muted)}
+.personalPaging{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:52px;color:var(--muted);font-size:.875rem;gap:5px}
+.personalPaging.singlePage{display:flex;justify-content:center;min-height:42px}
+.personalPaging .text{min-height:46px;font-size:.9rem}
+.personalPaging .text:first-child{justify-content:start}
+.personalPaging .text:last-child{justify-content:end}
+.personalPaging .text:disabled{color:var(--muted);opacity:.62}
+.emptyFeed{text-align:center;padding:24px 16px 12px}
+@media(hover:hover){.workoutRow:hover .grow b{color:var(--accent)}.findButton:hover{background:var(--sky)}}
+@media(min-width:890px){
+ .workload{padding-inline:20px}
+ .trainingFilters{grid-template-columns:1fr 1fr}
+ .workoutRow{min-height:74px}
+}
+@media(max-width:405px){
+ .trainingFilters{gap:7px}
+ .trainingFilters .picker,.chatFilter{font-size:.86rem}
+ .trainingFilters .picker{padding-left:10px;padding-right:26px}
+ .chatFilter{gap:4px}
+ .workload{padding-inline:12px}
+ .workoutRow{gap:10px;min-height:68px}
+ .workoutRow .grow{font-size:.95rem}
+ .workoutRow .grow small{font-size:.83rem}
+ .dateBlock{width:41px;min-height:45px}
+ .rowStatus{font-size:.82rem}
+ .rowStatus.priority{padding:5px 6px}
+}
+@media(max-width:355px){
+ .trainingFilters .picker,.chatFilter{font-size:.825rem}
+ .trainingFilters .picker{padding-inline:8px 21px;letter-spacing:-.015em;background-position:calc(100% - 13px) center,calc(100% - 8px) center}
+ .trainingFilters{grid-template-columns:1.05fr .95fr}
+ .chatFilter svg{display:none}
+ .workload{padding-inline:9px}
+ .workoutRow{gap:8px}
+ .workoutRow .grow{font-size:.925rem}
+ .dateBlock{width:38px}
+ .rowStatus{font-size:.8rem}
+ .personalPaging,.personalPaging .text{font-size:.84rem}
+}
+
+.trainingFeed{grid-template-columns:minmax(0,1fr)}
+.ratings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
+.ratings input{min-height:0;margin:0;padding:0}
+#writeNote textarea{font:inherit;color:var(--ink);display:block;width:100%;resize:vertical;line-height:1.4;min-height:100px;background:var(--field);border:1px solid var(--line);border-radius:12px;margin-top:7px;padding:11px}
+.messageHelp .danger{color:var(--danger)}
+.coachSets summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;color:var(--accent);padding-block:10px}
+.coachSets[open] summary svg{transform:rotate(180deg)}
+.bubble{overflow-wrap:anywhere}
+.workoutRow,.workload,.trainingFilters{min-width:0}
+.trainingFilters select.picker{padding-right:27px}
+.chatFilter,.findButton{display:flex;align-items:center;justify-content:center}
+@media(max-width:405px){nav .tab svg{display:none}.rowStatus{max-width:82px;white-space:normal;overflow-wrap:anywhere}}
+
+</style>
+</head>
 <body><div id="busy" hidden></div><div id="head"></div><main id="app"><p class="muted center">Abrindo a área Personal…</p></main>
 <dialog id="sheet" aria-labelledby="title"></dialog><div id="notice" role="status" aria-live="polite"></div>
 <script>
@@ -834,7 +929,7 @@ function toast(s){
  clearTimeout(toastTimeout);by('notice').textContent=s
  toastTimeout=setTimeout(()=>by('notice').textContent='',3100)
 }
-function closeSheet(){by('sheet').close();document.body.classList.remove('modal');dialogAction=null}
+function closeSheet(){window.ptEditing=!!edit;by('sheet').close();document.body.classList.remove('modal');dialogAction=null}
 function sheet(title,body,wide=false){
  const el=by('sheet')
  el.className=wide?'wideSheet':''
@@ -988,12 +1083,8 @@ function progress(p){
  <div class="stats">${[[h.length,'Treinos'],[total(h,a=>a.sets),'Séries'],[fmt(total(h,a=>a.volume)),'Volume (kg)']].map(([n,t])=>`<div><b>${n}</b><small>${t}</small></div>`).join('')}</div>
  <div class="weekGrid">${days.map(d=>`<div><div class="bar"><span style="height:${d.n/max*100}%"></span></div><b>${d.n}</b><small>${['dom','seg','ter','qua','qui','sex','sáb'][new Date(d.time).getDay()]}</small></div>`).join('')}</div>
  <small class="center">Séries concluídas por dia</small></div>
- <h2>Treinos realizados</h2>
- ${records.length?records.map(r=>`<details class="card hist"><summary><div class="grow"><h3>${html(r.title)}</h3><small>${dateKey(r.time)} · ${count(r.sets,'série')} · ${fmt(r.volume)} kg${!personal()&&!p.plans.some(f=>f.id===r.pid&&f.live)?' · Particular':''}</small></div>${icon('down',18)}</summary>
- ${r.lines.map(l=>`<div class="histLine"><b>${html(l.name)}</b><small>${l.sets.map(s=>`${s.n}ª · ${s.reps} × ${fmt(s.kg)} kg`).join(' &nbsp; | &nbsp; ')}</small></div>`).join('')}</details>`).join(''):empty('history','Nenhum treino ainda','As sessões finalizadas aparecerão aqui.')}`
+ `
 }
-
-
 
 const api=window.parent.ptPanel(window)
 document.documentElement.dataset.theme=api.theme
@@ -1011,8 +1102,9 @@ const visibleHistory=p=>p.history||[]
 function setBusy(b){
  busy=b;api.busy(b)
  by('app').inert=b;by('head').inert=b
- if(by('sheet').open)by('sheet').inert=b
+ by('sheet').inert=b
  by('busy').hidden=!b
+ if(!b&&page==='progress'&&!student()?.history&&!window.ptEditing&&!by('sheet').open)render()
 }
 function failure(e){
  const message=e.message||'Confira a conexão e tente de novo.'
@@ -1039,7 +1131,7 @@ async function fetchLinks(){
  lastLoad=Date.now()
 }
 function resetView(){
- edit=null;window.ptEditing=false;query='';page='plans';closeSheet()
+ edit=null;window.ptEditing=false;query='';page='plans';listFilter=freshList();closeSheet()
 }
 async function refresh(message=''){
  await fetchLinks()
@@ -1048,7 +1140,7 @@ async function refresh(message=''){
 }
 function navigate(t='plans'){
  resetView();page=t;render();window.scrollTo(0,0)
- if(t==='progress'&&student()?.share)loadProgress(student())
+ if(t==='progress'&&student()&&(!personal()||student().share))loadProgress(student())
 }
 function leave(cb){
  if(edit)confirmAction('Sair da edição?','As alterações não salvas serão descartadas.','Sair da edição',cb,true)
@@ -1072,7 +1164,7 @@ function roster(){
 }
 function openRoster(){query='';sheet(personal()?'Trocar de aluno':'Trocar de personal',roster())}
 function tabs(p){
- const items=personal()?[['plans','clip','Fichas'],['progress','chart','Progresso'],['link','link','Vínculo']]:[['plans','inbox','Fichas recebidas'],['link','link','Vínculo']]
+ const items=personal()?[['plans','clip','Fichas'],['progress','chart','Progresso'],['link','link','Vínculo']]:[['plans','inbox','Fichas'],['progress','history','Histórico'],['link','link','Vínculo']]
  return `<nav aria-label="Seções">${items.map(([id,ic,title])=>button(title,`navigate('${id}')`,ic,'tab',page===id?'aria-current="page"':'')).join('')}</nav>`
 }
 function landing(){
@@ -1123,7 +1215,7 @@ function mutation(op,args,message,tab='plans'){
   if(op==='leave'||op==='decline')picked=''
   resetView()
   await refresh(message)
-  if(tab!=='plans'&&student())navigate(tab)
+  if(tab!=='plans'&&student()){page=tab;render();if(tab==='progress'){await readProgress(student());render()}}
  })
 }
 function newStudent(){
@@ -1153,7 +1245,7 @@ function lookup(evt){
   const r=await api.call('lookup',{code});inviteCode=code
   sheet('Convite recebido',`<h3>${html(r.coach)}</h3><p class="muted">${html(summary(r))}</p>
   <p>Aceite apenas se reconhecer o personal. Esse é o nome que ele informou no convite.</p>
-  <label class="consent"><input type="checkbox" id="consent">Permitir que o personal veja as séries, cargas e datas dos treinos realizados com as fichas deste vínculo.</label>
+  <label class="consent"><input type="checkbox" id="consent">Permitir que o personal veja as séries, cargas, datas e mensagens dos treinos realizados com as fichas deste vínculo.</label>
   ${msg('Opcional. Você pode mudar a permissão em Vínculo. Fichas particulares ficam de fora.','shield')}
   <div class="foot planActions">${button('Recusar','answerInvite(false)')}${button('Aceitar convite','answerInvite(true)','check','btn primary')}</div>`)
  })
@@ -1177,14 +1269,14 @@ function relationship(p){
  ${button('Gerar novo código','renewInvite()','reset')}${button('Cancelar convite','disconnect()','close','text danger')}</div>`
  return `<div class="card pad stack">
  <div class="row">${avatar(p,52)}<div class="grow"><small>${personal()?'Aluno':'Personal trainer'}</small><h3>${html(p.name)}</h3></div></div>
- <div class="row space"><div class="grow"><h3>Compartilhar progresso</h3><small>${p.share?'Acesso às datas, exercícios, séries e cargas deste vínculo, inclusive anteriores.':'O personal pode enviar fichas. O histórico permanece privado.'}</small></div>
+ <div class="row space"><div class="grow"><h3>Compartilhar progresso</h3><small>${p.share?'Acesso às datas, exercícios, séries, cargas e mensagens deste vínculo, inclusive anteriores.':'O personal pode enviar fichas. O histórico permanece privado.'}</small></div>
  ${personal()?tag(p.share?'Permitido':'Privado',p.share?'green':'','shield'):`<button role="switch" aria-label="Compartilhar progresso" aria-checked="${p.share}" class="switch" onclick="toggleShare()"></button>`}</div>
  ${msg('As fichas particulares não entram no acompanhamento. Ao encerrar o vínculo, as fichas adicionadas e o histórico ficam com o aluno.','shield')}
  ${button('Encerrar vínculo','disconnect()','link','text danger')}</div>`
 }
 function toggleShare(){
- const p=student(),change=()=>mutation('share',{link:p.id,share:!p.share},p.share?'Acompanhamento desativado.':'Acompanhamento ativado.','link')
- if(!p.share)confirmAction('Compartilhar progresso?','O personal verá datas, exercícios, repetições e cargas dos treinos já realizados e futuros com as fichas deste vínculo.','Permitir',change)
+ const p=student(),change=()=>mutation('share',{link:p.id,share:!p.share},p.share?'Acompanhamento desativado.':'Acompanhamento ativado.',page)
+ if(!p.share)confirmAction('Compartilhar progresso?','O personal verá datas, exercícios, repetições, cargas e mensagens de treinos anteriores e futuros das fichas deste vínculo.','Permitir',change)
  else change()
 }
 function renewInvite(){
@@ -1266,28 +1358,234 @@ function acceptPlan(id){
    ${button('Abrir treino',`api.view('${id}')`,'play','btn primary')}${button('Continuar aqui','closeSheet()')}`)
  })
 }
+const shortName=s=>s?.replace(/^Treino /,'Ficha ').replace(/\s*\([^)]+\)$/,'')||'';
+const fmtDate=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+Object.assign(glyph,{
+ search:'M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0ZM15.5 15.5 21 21',
+ message:'M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9l-6 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z M7 9h10M7 13h6',
+ send:'m3 3 19 9-19 9 3-9-3-9Zm3 9h16',
+})
+const historyMonth=d=>d.getFullYear()*12+d.getMonth()
+const calendarDate=(m,day=1)=>new Date(Math.floor(m/12),m%12,day,12)
+const monthLabel=m=>calendarDate(m).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})
+function shortMonthLabel(m){
+ const label=monthLabel(m)
+ return label[0].toUpperCase()+label.slice(1,3)+'/'+calendarDate(m).getFullYear()
+}
+const sessionCount=n=>n+(n===1?' treino':' treinos')
+
+function formText(title,placeholder,max,content=''){
+ return `<label class="field">${title}<textarea id="messageText" rows="4" maxlength="${max}" placeholder="${html(placeholder)}">${html(content)}</textarea></label><div class="between messageHelp"><span class="danger" id="messageError" role="alert"></span><span id="chars">${content.length}/${max}</span></div>`
+}
+const personalPageSize=5;
+const freshList=()=>({month:'',messages:false,search:false,query:'',page:0});
+let listFilter=freshList();
+function personalMatch(row,query){
+ const {h,date}=row,f=h.feedback;
+ return norm([shortName(h.workoutName),h.workoutName,date.toLocaleDateString('pt-BR'),f?.rating,f?.text,f?.reply,
+  h.names].filter(Boolean).join(' ')).includes(query)
+}
+function personalSlice(rows,filter){
+ const q=norm(filter.query);
+ const inMonth=filter.month?rows.filter(r=>r.month===filter.month):rows;
+ const found=q?inMonth.filter(r=>personalMatch(r,q)):inMonth;
+ const chats=found.filter(r=>r.conversation);
+ const matches=filter.messages?chats:found;
+ if(filter.messages){
+  const recent=r=>Date.parse(r.h.feedback.replied||r.h.feedback.at)||+r.date;
+  matches.sort((a,b)=>recent(b)-recent(a))
+ }
+ const total=matches.length,pages=Math.max(1,Math.ceil(total/personalPageSize));
+ const page=Math.min(pages-1,Math.max(0,filter.page)),start=page*personalPageSize;
+ return {total,pages,page,start,count:chats.length,items:matches.slice(start,start+personalPageSize)}
+}
+function personalRow({h,index,date}){
+ const f=h.feedback,status=f?(f.reply?(personal()?'Respondida':'Ver resposta'):(personal()?'Responder':'Enviada')):(personal()||!student()?.share?'':'Avaliar');
+ const day=date.toLocaleDateString('pt-BR',{day:'2-digit'}),month=date.toLocaleDateString('pt-BR',{month:'short'}).replace('.','');
+ const time=date.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+ const older=date.getFullYear()!==new Date().getFullYear();
+ const detail=f?[f.rating,f.text].filter(Boolean).join(' · '):[time,h.completedSets+(h.completedSets===1?' série':' séries'),fmt(h.totalVolume)+' kg'].join(' · ');
+ return `<button class="workoutRow" onclick="sessionThread(${index})">
+  <time class="dateBlock" datetime="${date.toISOString()}" aria-label="${date.toLocaleDateString('pt-BR')}, ${time}"><b>${day}</b>${html(month)}${older?`<span>${date.getFullYear()}</span>`:''}</time>
+  <span class="grow"><b>${html(shortName(h.workoutName))}</b><small>${html(detail)}</small></span>
+  ${status?`<span class="rowStatus ${f&&(personal()?!f.reply:f.reply)?'priority':''}">${status}</span>`:icon('right',16)}
+ </button>`
+}
+function personalPage(page){
+ listFilter.page=page.page;
+ const {items,start,total,pages}=page;
+ if(!total){
+  const empty=norm(listFilter.query)?'Nenhum treino encontrado.':personal()?'Nenhuma avaliação aguardando resposta.':'Nenhuma mensagem neste período.';
+  return `<div class="card emptyFeed"><p role="status">${empty}</p><button class="text" onclick="clearPersonalFilters()">Ver todos os treinos</button></div>`
+ }
+ const range=total>personalPageSize?`${start+1}–${start+items.length} de ${total}`:sessionCount(total);
+ return `<div class="card workload">
+  ${items.map(personalRow).join('')}
+  <div class="personalPaging ${pages===1?'singlePage':''}">
+   ${pages>1?`<button class="text" id="prevSessions" onclick="turnPage(-1)" ${page.page===0?'disabled':''}>Anterior</button>`:''}
+   <span role="status" aria-live="polite">${range}</span>
+   ${pages>1?`<button class="text" id="nextSessions" onclick="turnPage(1)" ${page.page===pages-1?'disabled':''}>Próxima</button>`:''}
+  </div>
+ </div>`
+}
+function chatLabel(count){
+ return `${icon('message',17)} ${personal()?'A responder':'Mensagens'} <span>${count}</span>`
+}
+function updatePersonalList(){
+ const root=by('personalList');
+ if(!root)return;
+ const page=personalSlice(personalRows(),listFilter);
+ const messageBtn=by('filterChats');
+ if(messageBtn){
+  messageBtn.setAttribute('aria-pressed',String(listFilter.messages));
+  messageBtn.innerHTML=chatLabel(page.count)
+ }
+ root.innerHTML=personalPage(page);
+}
+function turnPage(delta){
+ listFilter.page+=delta;
+ updatePersonalList();
+ const top=by('trainingFilters');
+ if(top?.getBoundingClientRect().top<0)top.scrollIntoView({block:'start'});
+ const id=delta>0?'nextSessions':'prevSessions',alt=delta>0?'prevSessions':'nextSessions';
+ const target=by(id);
+ (target?.disabled?by(alt):target)?.focus({preventScroll:true})
+}
+function filterPersonal(key,value){
+ listFilter[key]=value;listFilter.page=0;
+ updatePersonalList()
+}
+function clearPersonalFilters(){
+ listFilter=freshList();render();by('monthSessions')?.focus({preventScroll:true})
+}
+function toggleSearch(){
+ listFilter.search=!listFilter.search;
+ const input=by('querySessions'),button=by('openFind');
+ by('findSessions').hidden=!listFilter.search;
+ button.setAttribute('aria-expanded',String(listFilter.search));
+ button.setAttribute('aria-label',listFilter.search?'Fechar busca':'Buscar treinos');
+ button.innerHTML=icon(listFilter.search?'close':'search',20);
+ if(listFilter.search)input.focus();
+ else{input.value='';filterPersonal('query','');button.focus()}
+}
+function personalFeed(rows){
+ const title=personal()?'Treinos do aluno':'Meus treinos';
+ if(!rows.length)return `<p class="hint">${personal()?'O aluno ainda não finalizou uma ficha sua.':'Finalize uma ficha deste personal para avaliar o treino.'}</p>`;
+ const months=[...new Set(rows.map(r=>r.month))];
+ if(listFilter.month&&!months.includes(listFilter.month))listFilter=freshList();
+ const showFilters=rows.length>personalPageSize||months.length>1||rows.some(r=>r.h.feedback)||listFilter.search;
+ const page=personalSlice(rows,listFilter);
+ return `<section class="trainingFeed" aria-label="${title}">
+  <div class="between"><h2>${title}</h2>
+   ${showFilters?`<button class="findButton" id="openFind" aria-label="${listFilter.search?'Fechar busca':'Buscar treinos'}" aria-controls="findSessions" aria-expanded="${listFilter.search}" onclick="toggleSearch()">${icon(listFilter.search?'close':'search',20)}</button>`:''}
+  </div>
+  ${showFilters?`<div id="trainingFilters" class="trainingFilters">
+   <select id="monthSessions" class="picker" aria-label="Mês dos treinos" onchange="filterPersonal('month',this.value)">
+    <option value="">Todos os meses</option>
+    ${months.map(m=>`<option value="${m}" ${listFilter.month===m?'selected':''}>${shortMonthLabel(+m)}</option>`).join('')}
+   </select>
+   <button class="chatFilter" aria-pressed="${listFilter.messages}" id="filterChats" onclick="filterPersonal('messages',!listFilter.messages)">${chatLabel(page.count)}</button>
+  </div>
+  <div id="findSessions" ${listFilter.search?'':'hidden'}><input id="querySessions" type="search" aria-label="Buscar por ficha, exercício ou mensagem" placeholder="Ficha, exercício ou mensagem" maxlength="100" value="${html(listFilter.query)}" oninput="filterPersonal('query',this.value)"></div>`:''}
+  <div id="personalList">${personalPage(page)}</div></section>`
+}
+
+const norm=normalizeSearchText
+function personalRows(){
+ return (student()?.history||[]).map((h,index)=>{
+  const date=new Date(h.time)
+  return {h,index,date,month:String(historyMonth(date)),conversation:!!h.feedback&&(!personal()||!h.feedback.reply)}
+ })
+}
+const sessionArgs=(p,h)=>({id:h.id,link:p.id,pid:h.pid,date:h.date})
+const ratings=['Fácil','Na medida','Difícil','Muito difícil']
+function sessionThread(index){
+ const p=student(),h=p?.history?.[index]
+ if(!h)return
+ perform(async()=>openThread(p,h))
+}
+function bubble(author,text,at,reply=false){
+ return `<div class="bubble ${reply?'isReply':''}"><div class="between"><b>${html(author)}</b><small>${fmtDate(at)}</small></div><p>${html(text)}</p></div>`
+}
+async function openThread(p,h){
+ const args=sessionArgs(p,h)
+ const lines=await api.call('session',args)
+ if(p!==student()||page!=='progress'||document.hidden)return
+ const coach=personal(),f=h.feedback
+ const write=p.share&&(coach?f&&!f.reply:!f)
+ const history=lines.map(l=>`<div class="histLine"><b>${html(l.name)}</b><small>${l.sets.length?l.sets.map(s=>`${Number(s.n)}ª · ${html(s.reps)} × ${fmt(s.kg)} kg`).join(' &nbsp; | &nbsp; '):'Sem séries detalhadas'}</small></div>`).join('')
+ sheet(coach?'Treino do aluno':'Meu treino',`<div><h3>${html(h.title)}</h3><small>${fmtDate(h.date)} · ${count(h.sets,'série')} · ${fmt(h.volume)} kg</small></div>
+ ${f?bubble(coach?p.name:'Você',[f.rating,f.text].filter(Boolean).join(' · '),f.at):''}
+ ${f?.reply?bubble(coach?'Você':p.name,f.reply,f.replied,true):''}
+ <details class="coachSets" ${write?'':'open'}><summary>Exercícios e séries ${icon('down',18)}</summary>${history}</details>
+ ${!p.share?msg('Para enviar uma avaliação, ative Compartilhar progresso na aba Vínculo.','lock'):''}
+ ${write?`<form id="writeNote" class="stack">
+ ${coach?'':`<div><b>Como foi o treino?</b><div class="ratings">${ratings.map(r=>`<label><input type="radio" name="difficulty" value="${r}"><span>${r}</span></label>`).join('')}</div></div>`}
+ ${formText(coach?'Responder ao aluno':'Observação ou mensagem',coach?'Escreva sua resposta':'Ex. A polia estava ocupada. Fiz a remada na máquina.',500)}
+ <small>${coach?'A resposta ficará neste treino.':'Envie a avaliação, uma mensagem ou ambas.'} Somente você e ${html(p.name)} terão acesso.</small>
+ <button class="btn primary">${icon('send',18)} ${coach?'Enviar resposta':'Enviar ao personal'}</button></form>`:button('Fechar','closeSheet()','','btn soft')}`)
+ if(!write)return
+ const form=by('writeNote'),text=by('messageText'),err=by('messageError')
+ form.onchange=()=>{window.ptEditing=!!(text.value||form.elements.difficulty?.value)}
+ text.oninput=()=>{by('chars').textContent=text.value.length+'/500';err.textContent='';window.ptEditing=!!(text.value||form.elements.difficulty?.value)}
+ form.onsubmit=ev=>{
+  ev.preventDefault()
+  const rating=coach?'':form.elements.difficulty.value,body=text.value.trim()
+  if(!rating&&!body){err.textContent=coach?'Escreva sua resposta.':'Escreva uma mensagem ou escolha uma avaliação.';return}
+  if(body.length>500){err.textContent='Use até 500 caracteres.';return}
+  perform(async()=>{
+   const result=await api.call(coach?'reply':'feedback',{...args,rating,text:body})
+   if(!result?.ok)throw Error('Atualize o painel para conferir o envio.')
+   closeSheet()
+   toast(coach?'Resposta enviada.':'Avaliação enviada.')
+   delete p.history
+   render()
+   await readProgress(p)
+   render()
+  })
+ }
+}
 function progressPanel(p){
- if(!p.share)return empty('lock','Progresso privado','O aluno pode autorizar o acompanhamento na aba Vínculo.')
- if(!p.history)return msg('Consultando os treinos compartilhados…','watch')
- return progress(p)+`<small class="muted">Até 100 treinos recentes deste vínculo.</small>`
+ if(personal()&&!p.share)return empty('lock','Progresso privado','O aluno pode autorizar o acompanhamento na aba Vínculo.')
+ if(!p.history)return msg(busy?'Consultando os treinos deste vínculo…':'Atualize o painel para consultar os treinos.','watch')
+ const sharing=!personal()?`<div class="card pad row"><div class="grow"><h3>Compartilhar progresso</h3><small>${p.share?'Apenas treinos e mensagens deste vínculo.':'O personal não consegue ver seu histórico nem as mensagens.'}</small></div><button role="switch" class="switch" aria-label="Compartilhar progresso" aria-checked="${p.share}" onclick="toggleShare()"></button></div>`:''
+ return sharing+(personal()?progress(p):'')+personalFeed(personalRows())
 }
 async function readProgress(p){
- const rows=await api.call('progress',{link:p.id})
- p.history=rows.map(h=>({time:Date.parse(h.date),sets:Number(h.sets)||0,volume:Number(h.volume)||0,title:h.title,
-   lines:h.lines.map(l=>({name:l.name,sets:l.sets.map(s=>({n:Number(s.n),kg:Number(s.kg),reps:html(s.reps)}))}))})).filter(h=>Number.isFinite(h.time))
+ const rows=await api.call('sessions',{link:p.id})
+ if(document.hidden||p!==student())return
+ p.history=rows.map(h=>({...h,time:Date.parse(h.date),sets:Number(h.sets)||0,volume:Number(h.volume)||0,
+  workoutName:h.title,completedSets:Number(h.sets)||0,totalVolume:Number(h.volume)||0}))
+  .filter(h=>Number.isFinite(h.time)).sort((a,b)=>b.time-a.time)
 }
 function loadProgress(p){
  perform(async()=>{await readProgress(p);render()})
 }
+let focusSession=api.focusSession
+async function focusWorkout(){
+ const target=focusSession
+ focusSession=null
+ role='member'
+ const p=links.find(item=>item.id===target.link&&!item.owner&&activeLink(item))
+ if(!p){picked=people()[0]?.id||'';render();toast('O vínculo desta ficha não está mais ativo.');return}
+ picked=p.id;page='progress';listFilter=freshList()
+ render()
+ await readProgress(p)
+ render()
+ const h=p.history?.find(h=>h.id===target.id&&h.pid===target.pid&&h.date===target.date)
+ if(h)await openThread(p,h)
+ else toast('Sincronize o treino e atualize o painel para avaliar.')
+}
+
 function refreshPanel(){
  if(edit||busy||by('sheet').open)return
  perform(async()=>{
   const previous=picked
   await fetchLinks()
   const p=student()
-  if(previous!==picked||!p||!activeLink(p))page='plans'
+  if(previous!==picked||!p||!activeLink(p)){page='plans';listFilter=freshList()}
   render()
-  if(page==='progress'&&personal()&&canCoach&&p?.share){
+  if(page==='progress'&&p&&(!personal()||canCoach&&p.share)){
    await readProgress(p)
    render()
   }
@@ -1296,7 +1594,8 @@ function refreshPanel(){
 }
 function startPanel(){
  perform(async()=>{
-  try{await refresh()}catch(e){
+  try{await refresh();if(focusSession)await focusWorkout()}catch(e){
+   if(page==='progress'){failure(e);return}
    by('app').innerHTML=empty('link','Painel indisponível',html(e.message),button('Tentar novamente','startPanel()','reset','btn soft'))
   }
  })
@@ -1304,8 +1603,16 @@ function startPanel(){
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){
   for(const p of links)delete p.history
-  if(!edit&&page==='progress')render()
- }else if(!edit&&!busy&&!by('sheet').open&&(page==='progress'||Date.now()-lastLoad>60000))startPanel()
+  if(!edit&&page==='progress'){
+   if(by('sheet').open&&!window.ptEditing)closeSheet()
+   const editing=window.ptEditing
+   render()
+   window.ptEditing=editing
+  }
+ }else if(!edit&&!busy&&!by('sheet').open){
+  if(page==='progress')refreshPanel()
+  else if(Date.now()-lastLoad>60000)startPanel()
+ }
 })
 startPanel()
 
