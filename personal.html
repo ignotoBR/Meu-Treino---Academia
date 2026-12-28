@@ -1343,7 +1343,7 @@ function restorePlan(id){
 function archivedPlans(p){
  const stored=p.plans.filter(f=>f.live&&(personal()?f.archived:api.stored?.(f.id)))
  if(!stored.length)return ''
- return `<details class="card pad"><summary>Fichas arquivadas (${stored.length})</summary>
+ return `<details class="card pad"><summary>Fichas arquivadas</summary>
  ${stored.map(f=>`<div class="stack histLine"><b>${html(f.live.title)}</b>${personal()?button('Duplicar como nova ficha',`copyPlan('${f.id}')`,'copy','btn soft'):button('Restaurar ficha',`restorePlan('${f.id}')`,'reset','btn soft')}</div>`).join('')}</details>`
 }
 
@@ -1373,7 +1373,7 @@ function rejectPlan(id){
 function copyPrivate(id){
  const f=findPlan(id),p=student()
  try{api.check(id,true)}catch(e){failure(e);return}
- confirmAction('Criar cópia particular?','A cópia ficará fora do acompanhamento e das atualizações do personal.'+(api.free()?' Ela ocupará uma das três vagas de fichas próprias do FREE.':''), 'Criar cópia',()=>perform(async()=>api.view(api.install(f,p,true))))
+ confirmAction('Criar cópia particular?','A cópia ficará fora do acompanhamento e das atualizações do personal.'+(api.free()?' Ela contará como ficha própria no FREE.':''), 'Criar cópia',()=>perform(async()=>api.view(api.install(f,p,true))))
 }
 function openReceived(id){
  const p=student(),f=findPlan(id),version=api.version(id)
