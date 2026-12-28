@@ -823,6 +823,10 @@ details[open].expandGain>summary svg,details[open].coachSets summary svg{transfo
 .medallion:after{inset:4px;background:linear-gradient(140deg,#fff5b4,#f8bb44);z-index:-1}
 .medallion.locked{filter:grayscale(1);opacity:.5}
 .award{padding:12px 0;gap:14px}
+.award .grow{min-width:0;overflow-wrap:anywhere}
+.awardProgress{margin-top:8px;color:var(--accent);font-size:12px;font-weight:700}
+.awardProgress .miniTrack{height:5px;margin-bottom:4px}
+.awardTabs button{min-height:44px;line-height:1.2;padding:6px 3px}
 .award+.award{border-top:1px solid var(--line)}
 .weekPanel{gap:12px;padding-top:12px!important;padding-bottom:0!important}
 .weekPanel .text{gap:5px}
@@ -1191,7 +1195,7 @@ details[open].expandGain>summary svg,details[open].coachSets summary svg{transfo
 <script>
 
     // =========================================================================
-    // TREINELO 1.10.2 • Guia rápido para editar este arquivo
+    // TREINELO 1.10.3 • Guia rápido para editar este arquivo
     // Use Ctrl+F para localizar cada parte.
     // - THEMES e [data-theme=...] definem as opções e cores.
     // - normalizeState lê fichas e históricos das versões anteriores.
@@ -5027,7 +5031,7 @@ function metrics(logs){
     }
     if(improvement){
      const {now,reps}=improvement;
-     highlights.push({name:e.name,title:'Mais repetições',text:`De ${reps} para ${now.reps} reps${+now.weight?' com '+fmt(now.weight)+' kg':''}`})
+     highlights.push({name:e.name,title:'Mais repetições',repGain:true,text:`De ${reps} para ${now.reps} reps${+now.weight?' com '+fmt(now.weight)+' kg':''}`})
     }
    }
    maxima.set(key,Math.max(prior??0,kg));recent.set(key,performed)
@@ -5038,23 +5042,64 @@ function metrics(logs){
 }
 function achievements(logs,m=metrics(logs)){
  const num=logs.length,goal=m.wonWeeks.size>0||weekStats(logs).qty>=state.weeklyGoal;
+ const days=new Set(),months=new Set();
+ let series=0,returned=false,previous=null;
+ // O histórico vem do treino mais recente para o mais antigo.
+ for(const h of logs){
+  const day=dayCode(h.date);
+  if(!(h.completedSets>0)||!Number.isFinite(day))continue;
+  series+=Number(h.completedSets);
+  days.add(day);
+  months.add(new Date(day*86400000).toISOString().slice(0,7));
+  if(previous!==null && previous-day>14)returned=true;
+  previous=day;
+ }
+ const improved=[...m.items.values()].some(list=>list.some(move=>move.repGain));
  return [
-  ['flag','Primeiro passo','Concluir um treino',num>=1],
-  ['cup','Nova marca','Superar um recorde de carga',m.records>0],
-  ['target','Meta batida','Cumprir a meta semanal',goal],
-  ['flame','Constância','Treinar em 4 semanas seguidas',m.bestSequence>=4],
-  ['bell','Dez treinos','Concluir 10 treinos',num>=10],
-  ['medal','Meia centena','Concluir 50 treinos',num>=50],
-  ['star','Centena','Concluir 100 treinos',num>=100]
- ].map(([symbol,label,detail,earned])=>({symbol,label,detail,earned}))
+  ['flag','Primeiro passo','Concluir um treino',num,1],
+  ['calendar','Pegando o ritmo','Treinar em 3 dias diferentes',days.size,3],
+  ['cup','Nova marca','Superar um recorde de carga',Number(m.records>0)],
+  ['target','Meta batida','Cumprir a meta semanal',Number(goal)],
+  ['trend','Mais uma!','Fazer mais repetições com a mesma carga que na sessão anterior',Number(improved)],
+  ['flame','Constância','Treinar em 4 semanas seguidas',m.bestSequence,4],
+  ['bell','Dez treinos','Concluir 10 treinos',num,10],
+  ['list','Série por série','Completar 100 séries ao longo dos treinos',series,100],
+  ['medal','Clube dos 25','Concluir 25 treinos',num,25],
+  ['flame','Ritmo firme','Treinar em 8 semanas seguidas',m.bestSequence,8],
+  ['calendar','Mês a mês','Treinar em 3 meses diferentes',months.size,3],
+  ['medal','Meia centena','Concluir 50 treinos',num,50],
+  ['cup','Mil séries','Completar 1.000 séries ao longo dos treinos',series,1000],
+  ['star','Centena','Concluir 100 treinos',num,100],
+  ['calendar','Um ano de treino','Treinar em 12 meses diferentes',months.size,12],
+  ['star','Dupla centena','Concluir 200 treinos',num,200],
+  ['reset','De volta','Retomar os treinos após uma pausa de pelo menos 14 dias',Number(returned)]
+ ].map(([symbol,label,detail,value,target=1])=>({symbol,label,detail,value,target,earned:value>=target}))
 }
 function medal(b){
  return `<span class="medallion ${b.earned?'':'locked'}" aria-hidden="true">${icon(b.earned?b.symbol:'lock',22)}</span>`
 }
-function openAwards(backIndex=null){
- const all=achievements(state.history);
- sheet('Conquistas',`<div class="stack"><p class="sub">${all.filter(x=>x.earned).length} de ${all.length} conquistadas</p>
- <div class="badgeList">${all.map(b=>`<div class="row award">${medal(b)}<div class="grow"><b>${b.label}</b><small>${b.detail}</small></div>${b.earned?`<span class="green" aria-label="Conquistada">${icon('done')}</span>`:'<span class="srOnly">Pendente</span>'}</div>`).join('')}</div>${backIndex!==null?`<button class="btn" onclick="showSummary(${backIndex})">Voltar ao resumo</button>`:''}</div>`)
+function awardRow(b){
+ const progress=!b.earned && b.target>1;
+ return `<div class="row award">${medal(b)}<div class="grow"><b>${b.label}</b><small>${b.detail}</small>
+ ${progress?`<div class="awardProgress"><div class="miniTrack" aria-hidden="true"><div style="width:${100*b.value/b.target}%"></div></div>
+ <span>${b.symbol==='flame'?'Melhor sequência · ':''}${fmt(b.value)} de ${fmt(b.target)}</span></div>`:''}</div>
+ ${b.earned?`<span class="green" aria-label="Conquistada">${icon('done')}</span>`:'<span class="srOnly">Pendente</span>'}</div>`
+}
+function openAwards(backIndex=null,earned=backIndex!==null,featured=[]){
+ const all=achievements(state.history),won=all.filter(b=>b.earned);
+ const pending=all.filter(b=>!b.earned).sort((a,b)=>b.value/b.target-a.value/a.target);
+ if(!pending.length)earned=true;
+ if(!won.length)earned=false;
+ const list=earned?won:pending;
+ if(earned && featured.length)list.sort((a,b)=>Number(featured.includes(all.indexOf(b)))-Number(featured.includes(all.indexOf(a))));
+ const back=backIndex!==null?`<button class="text" onclick="showSummary(${backIndex})">${icon('history',17)} Voltar ao resumo</button>`:'';
+ sheet('Conquistas',`<div class="stack">${back}
+ <div class="weekSummary"><strong>${won.length} de ${all.length} conquistadas</strong>
+ <div class="miniTrack"><div style="width:${100*won.length/all.length}%"></div></div></div>
+ ${pending.length&&won.length?`<div class="seg awardTabs" role="group" aria-label="Filtrar conquistas">
+ ${['Em andamento','Conquistadas'].map((label,i)=>`<button type="button" class="${earned===!!i?'on':''}" aria-pressed="${earned===!!i}" onclick="openAwards(${backIndex},${!!i},[${featured.join(',')}])">${label}</button>`).join('')}</div>`:''}
+ ${!pending.length?'<p class="sub">Você conquistou todas as medalhas!</p>':''}
+ <div class="badgeList">${list.map(awardRow).join('')}</div></div>`)
 }
 function highlightLine(h){
  return `<div class="row hiLine"><div class="picto ${h.record?'gold':''}">${icon(h.record?'cup':'trend',22)}</div><div class="grow"><b>${html(h.name)}</b><small>${html(h.text)}</small></div></div>`
@@ -5063,7 +5108,9 @@ function showSummary(index=0,live=false){
  const logs=state.history.slice(index),h=logs[0];if(!h)return;
  const week=weekStats(logs,h.date,h.goal||state.weeklyGoal);
  const stats=metrics(logs),moves=stats.items.get(h.id)||[],pr=moves.filter(m=>m.record).length;
- const before=achievements(logs.slice(1)),added=achievements(logs,stats).filter((a,i)=>a.earned&&!before[i].earned);
+ const before=achievements(logs.slice(1)),after=achievements(logs,stats);
+ const added=after.filter((a,i)=>a.earned&&!before[i].earned);
+ const featured=added.map(a=>after.indexOf(a));
  const reps=total(h.exercises,e=>total(e.performed||[],s=>repNumber(s.reps)||0));
  const bar=`<div class="miniTrack"><div style="width:${Math.min(100,week.qty/week.goal*100)}%"></div></div>`;
  const partial=h.completedSets<h.planned;
@@ -5077,7 +5124,7 @@ function showSummary(index=0,live=false){
  ${moves.length>1?`<details class="expandGain"><summary>Ver mais ${moves.length-1} ${moves.length===2?'avanço':'avanços'} ${icon('down',17)}</summary>${moves.slice(1).map(highlightLine).join('')}</details>`:''}</div>`:
  `<div class="row"><span class="picto">${icon('chart',22)}</span><span class="grow"><b>${logs.length===1?'Primeiro treino registrado':'Treino registrado'}</b><small>${logs.length===1?'Suas séries já servem de referência.':'As séries desta sessão estão no histórico.'}</small></span></div>`}
  <div><div class="between weekLine"><b>Meta semanal</b><span>${week.qty} de ${countDays(week.goal)} ${week.qty>=week.goal?'✓':''}</span></div>${bar}</div>
- ${added.length?`<button class="awardToast" onclick="openAwards(${index})">${medal(added[0])}<span class="grow"><small>${added.length===1?'Nova conquista':added.length+' novas conquistas'}</small><b>${added[0].label}${added.length>1?' +'+(added.length-1):''}</b></span>${icon('right',18)}</button>`:''}</div>
+ ${added.length?`<button class="awardToast" onclick="openAwards(${index},true,[${featured.join(',')}])">${medal(added[0])}<span class="grow"><small>${added.length===1?'Nova conquista':added.length+' novas conquistas'}</small><b>${added[0].label}${added.length>1?' +'+(added.length-1):''}</b></span>${icon('right',18)}</button>`:''}</div>
  ${index===0&&h.nextName?`<div class="row nextMini">${icon('calendar',21)}<div class="grow"><small>Próximo treino</small><b>${html(shortName(h.nextName))}</b></div></div>`:''}
  ${ptUuid(h.ptLink)?`<button id="toCoach" class="btn soft" onclick="feedback(${index})">${icon('message',19)} Avaliar e falar com o personal</button>`:''}
  <button class="btn primary" onclick="hide()">${live?'Concluir':'Fechar resumo'}</button></div>`)
@@ -5760,7 +5807,7 @@ function settings(){
  <section class="card list"><button class="pref" onclick="contact()"><span class="row">${icon('message',21)}<span>Fale com o desenvolvedor<small>Envie sugestões ou relate um problema.</small></span></span>${icon('right',18)}</button></section>
  <details class="card pad"><summary class="between bold">Limpar treinos da conta ${icon('down',18)}</summary><p class="sub sectionTitle">Apaga as fichas ativas, as arquivadas e o histórico desta conta. O saldo de gerações com IA continua o mesmo.</p><button class="btn wide danger" onclick="clearAllData()">${icon('trash',17)} Zerar meus treinos</button></details>
  </div></div>
- <footer class="sub appVersion">Treinelo · 1.10.2</footer></div>`
+ <footer class="sub appVersion">Treinelo · 1.10.3</footer></div>`
 }
 
     function buildBodyMapSVG(muscles) {

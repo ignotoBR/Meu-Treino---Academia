@@ -1,4 +1,4 @@
-const CACHE_NAME = 'treinelo-v1.10.2';
+const CACHE_NAME = 'treinelo-v1.10.3';
 // Armazenar apenas a biblioteca pública, sem incluir consultas ou sessões.
 const SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 const ASSETS = [
