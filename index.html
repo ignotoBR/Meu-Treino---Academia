@@ -7,8 +7,8 @@
   <script>
     const LAST_THEME_KEY = 'meu_treino_last_theme_cloud';
 const THEMES=[
- {id:'light',name:'Claro Limpo'},
- {id:'dark-green',name:'Escuro Verde'},
+ {id:'light',name:'Claro Limpo',free:true},
+ {id:'dark-green',name:'Escuro Verde',free:true},
  {id:'dark-orange',name:'Grafite Laranja'},
  {id:'dark-blue',name:'Azul Noturno'},
  {id:'rose-light',name:'Rosa Suave'},
@@ -176,6 +176,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @container (min-width:436px){.theme-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .theme-choice{display:grid;grid-template-columns:minmax(0,1fr);gap:0;position:relative;text-align:left;border-radius:14px;background:var(--white);border:1px solid var(--line);padding:4px;transition:border-color .15s}
 .theme-choice[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--spot)}
+.themePlan{display:block;margin-top:5px;font-size:11px;font-weight:700;color:var(--muted)}
+.theme-choice[aria-pressed=true] .themePlan{color:var(--accent)}
 .theme-choice:focus-visible{outline-offset:4px}
 .theme-choice .caption{font-size:13px;line-height:1.12;padding:9px 2px 6px;letter-spacing:-.018em;text-align:center}
 .mini-app{position:relative;display:grid;grid-template-rows:38px 21px;gap:5px;width:100%;background:var(--bg);padding:7px;border-radius:10px;border:1px solid var(--line);overflow:hidden}
@@ -270,6 +272,9 @@ body.timing #toast{bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 84px)}
 .field input,.field select,input.search,.picker{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:11px 12px;min-height:46px;font-size:16px;width:100%;font-weight:400}
 input::placeholder{color:var(--muted)}
 .options button{display:flex;justify-content:flex-start;text-align:left;padding:13px 0;width:100%;min-height:54px;gap:13px}
+.trainingOptions button{align-items:center;gap:10px}
+.trainingOptions button>svg:first-child{color:var(--accent);width:22px}
+.trainingOptions small{display:block;color:var(--muted);font-weight:400;line-height:1.4;margin-top:4px}
 .options button+button{border-top:1px solid var(--line)}
 .seg{display:flex;padding:4px;gap:4px;border-radius:13px;background:var(--line)}
 .seg button{flex:1;font-size:13px;min-height:36px;border-radius:10px;color:var(--muted)}
@@ -1186,7 +1191,7 @@ details[open].expandGain>summary svg,details[open].coachSets summary svg{transfo
 <script>
 
     // =========================================================================
-    // TREINELO 1.10.1 • Guia rápido para editar este arquivo
+    // TREINELO 1.10.2 • Guia rápido para editar este arquivo
     // Use Ctrl+F para localizar cada parte.
     // - THEMES e [data-theme=...] definem as opções e cores.
     // - normalizeState lê fichas e históricos das versões anteriores.
@@ -4487,8 +4492,43 @@ function tableSeries(e,a,ref,next){
  </div>`
 }
 
+function trainingOptions(){
+ if(!plan())return handleOpenAIModal()
+ if(layout==='one'&&pendingAdjustment())return
+ const p=plan()
+ const row=(action,mark,title,hint)=>`<button type="button" onclick="${action}">${mark}<span class="grow">${title}<small>${hint}</small></span>${icon('right',16)}</button>`
+ sheet('Como quer melhorar seu treino?',`<p class="sub">Ficha ${html(p.id)} · ${html(p.name)}</p>
+ <div class="options trainingOptions">
+ ${row('trainingExercises(false)',icon('edit'),'Ajustar meu treino atual','Edite ou adicione exercícios à ficha.')}
+ ${p.ex.length?row('trainingExercises(true)',icon('swap'),'Substituir um exercício','Troque só hoje. O original volta no próximo treino.') : ''}
+ ${row('hide();handleOpenAIModal()',spark,aiPreview?'Rever treino com IA':'Montar novo treino com IA',aiPreview?'Retome a prévia que você já criou.':'Escolha seu objetivo, seus dias e o rodízio.')}
+ </div>`)
+}
+function trainingExercises(swap){
+ const p=plan(),w=getActiveWorkout()
+ if(!p||!w||p.uid!==w.id)return hide()
+ const rows=p.ex.map((ex,i)=>{
+   const source=w.exercises[i]
+   if(!source || source.id!==ex.id || source.partial)return ''
+   const finished=ex.sets.every(s=>s.ok)
+   const detail=source.original?'Troca temporária':swap&&finished?'Concluído':ex.eq||muscleName(ex)
+   return `<button type="button" onclick="trainingExercise(${i},${swap})">${drawing(ex)}<span class="grow">${html(ex.name)}<small>${html(detail)}</small></span>${icon('right',16)}</button>`
+ }).join('')
+ sheet(swap?'Substituir um exercício':'Ajustar meu treino atual',`<p class="sub">${swap?'Escolha o exercício que quer trocar só hoje.':'Selecione um exercício para editar séries, repetições, carga e descanso.'}</p>
+ <div class="options trainingOptions">${rows}
+ ${swap?'':option('add','Adicionar exercício','editExercise(false)','blue')+option('edit','Renomear ficha','openWorkoutModal(plan().uid)')}
+ </div><button type="button" class="btn soft wide" onclick="trainingOptions()">Voltar</button>`)
+}
+function trainingExercise(i,swap){
+ const w=getActiveWorkout(),ex=w?.exercises[i]
+ if(!ex||w.id!==plan()?.uid||plan().ex[i]?.id!==ex.id||ex.partial)return hide()
+ hide()
+ if(plan().index!==i)selectEx(i)
+ if(swap)return ex.original?exerciseMenu():chooseSwap()
+ editExercise(true)
+}
 function planActions(){
- return `<div class="between manage"><button class="text" onclick="choosePlan()">Minhas fichas</button><button class="text" onclick="handleOpenAIModal()">Treino com IA</button><button class="text" onclick="openWorkoutModal()">${icon('add',17)} Nova ficha</button></div>`
+ return `<div class="between manage"><button class="text" onclick="choosePlan()">Minhas fichas</button><button class="text" onclick="trainingOptions()">Treino e IA</button><button class="text" onclick="openWorkoutModal()">${icon('add',17)} Nova ficha</button></div>`
 }
 // Primeiro acesso. A ficha só é criada quando a pessoa confirma.
 const welcomeArt=`<svg class="welcomeArt" viewBox="0 0 280 232" fill="none" aria-hidden="true">
@@ -4628,7 +4668,7 @@ function emptyWorkout(p){
 function choosePlan(){
  const i=data.active
  sheet('Minhas fichas',`${archivedButton()}<div class="options">${data.plans.map((p,j)=>`<button onclick="pickWorkout(${j})"><span class="tag">${p.id}</span><span class="grow">${html(p.name)}<small>${p.ptAuthor?'De '+html(p.ptAuthor)+' · ':''}${p.focus?html(p.focus)+' · ':''}${j!==i&&j===(i+1)%data.plans.length?'Próxima · ':''}${total(p.ex,done)}/${total(p.ex,e=>e.sets.length)} séries</small></span>${j===i?icon('check'):icon('right')}</button>`).join('')}</div>
- <div class="pair"><button class="btn primary" onclick="hide();openWorkoutModal()">${icon('add',17)} Nova ficha</button><button class="btn" onclick="hide();handleOpenAIModal()">Treino com IA</button></div>
+ <div class="pair"><button class="btn primary" onclick="hide();openWorkoutModal()">${icon('add',17)} Nova ficha</button><button class="btn" onclick="trainingOptions()">Treino e IA</button></div>
  <p class="sub sectionTitle">Opções da ficha atual</p><div class="options">
  ${option('edit','Renomear ficha','openWorkoutModal(plan().uid)')}
  ${i?option('up','Mover para cima','shiftPlan(-1)'):''}
@@ -5590,29 +5630,36 @@ function appearance(){
  <span class="mini-app" aria-hidden="true" data-theme="${t.id}">
  <span class="mini-banner">${wave}<span class="mini-lines"></span><span class="mini-ring"></span></span>
  <span class="mini-detail"><i></i><i></i></span></span>
- <span class="caption">${t.name}${!canUseTheme(t.id)?` <em>PRO</em>`:""}</span><span class="picked" aria-hidden="true">${icon('check',15)}</span></button>`).join('')}
+ <span class="caption">${t.name}${isProUser()?'':`<span class="themePlan">${t.free?'FREE':'PRO'}</span>`}</span><span class="picked" aria-hidden="true">${icon('check',15)}</span></button>`).join('')}
  </div><p id="themeHelp" class="sub">${themeHelp()}</p></section>`
 }
 
 
-function canUseTheme(id){return ['light','dark-green'].includes(id)||isProUser()}
+function canUseTheme(id){
+ const theme=THEMES.find(t=>t.id===id)
+ return !!theme && (theme.free===true||isProUser())
+}
 function currentTheme(){
  if(!currentUser)return loginTheme()
  if(!THEMES.some(t=>t.id===state.theme))return 'light'
  return canUseTheme(state.theme)?state.theme:'dark-green'
 }
 function themeChange(id){
- if(!THEMES.some(t=>t.id===id))return
- if(!canUseTheme(id))return openPaywall('Este tema faz parte do plano PRO. Claro Limpo e Escuro Verde estão disponíveis no plano grátis.')
+ const chosen=THEMES.find(t=>t.id===id)
+ if(!chosen)return
+ if(!canUseTheme(id)){
+   const current=THEMES.find(t=>t.id===currentTheme())
+   return openPaywall(`O tema ${chosen.name} está disponível nos planos PRO e PERSONAL. Você continua usando ${current.name} no FREE.`)
+ }
  state.theme=id
  data.theme=id
  applyTheme()
  try{localStorage.setItem(LAST_THEME_KEY,id)}catch(_){}
  saveState(true)
  document.querySelectorAll('[data-choice]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.choice===id)))
- by('themeCurrent').textContent=THEMES.find(t=>t.id===id).name
+ by('themeCurrent').textContent=chosen.name
 }
-function themeHelp(){return 'Toque em um tema para aplicá-lo. A escolha acompanha a sua conta após a sincronização.'}
+function themeHelp(){return isProUser()?'Toque em um tema para aplicá-lo.':'Claro Limpo e Escuro Verde são gratuitos. Toque em um deles para aplicar.'}
 function autoRest(){
  if(!isProUser())return openPaywall('O descanso automático faz parte do plano PRO. O cronômetro manual está disponível no topo da tela.')
  state.timerEnabled=state.timerEnabled===false
@@ -5713,7 +5760,7 @@ function settings(){
  <section class="card list"><button class="pref" onclick="contact()"><span class="row">${icon('message',21)}<span>Fale com o desenvolvedor<small>Envie sugestões ou relate um problema.</small></span></span>${icon('right',18)}</button></section>
  <details class="card pad"><summary class="between bold">Limpar treinos da conta ${icon('down',18)}</summary><p class="sub sectionTitle">Apaga as fichas ativas, as arquivadas e o histórico desta conta. O saldo de gerações com IA continua o mesmo.</p><button class="btn wide danger" onclick="clearAllData()">${icon('trash',17)} Zerar meus treinos</button></details>
  </div></div>
- <footer class="sub appVersion">Treinelo · 1.10.1</footer></div>`
+ <footer class="sub appVersion">Treinelo · 1.10.2</footer></div>`
 }
 
     function buildBodyMapSVG(muscles) {
