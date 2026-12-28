@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#09152b">
+<title>Treinelo · Administração</title>
+<link rel="icon" href="./icon.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5fa;color:#11203a;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{width:min(1080px,92%);margin:auto}header{background:#09152b;color:white}
+.flex,nav,button,.brand,.legend{display:flex;gap:10px;align-items:center}.flex{justify-content:space-between;flex-wrap:wrap}
+header .flex{min-height:74px}.brand{font-size:21px;letter-spacing:-.6px}header a{color:#c5deff;font-size:14px;text-decoration:none}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(23px,4vw,32px);letter-spacing:-1px}h2{font-size:17px;letter-spacing:-.4px}h3{font-size:15px}
+p,small,.muted,label{color:#52647e;font-size:14px}button,select,input{font:inherit;border-radius:12px;background:white;color:inherit;border:1px solid #d4ddec;min-height:44px;padding:9px 13px;max-width:100%}
+button,select,summary{cursor:pointer}button{justify-content:center;font-weight:650}button:hover{border-color:#1763ee}button:disabled{opacity:.55}
+:focus-visible{outline:3px solid #5bafff;outline-offset:2px}
+nav{gap:22px;overflow:auto}nav button{border:0;border-radius:0;padding:10px 0 13px;background:none;white-space:nowrap;color:#adbed8;border-bottom:3px solid transparent}
+nav [aria-current=true]{color:white;border-color:#53c9ff}
+main{padding:25px 0 64px}.stack{display:grid;gap:16px;min-width:0}.card{min-width:0;background:white;border:1px solid #dfe6f1;border-radius:20px;padding:21px;box-shadow:0 3px 12px #10206005;overflow-wrap:anywhere}
+.grid,.kpis{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpis strong{display:block;font-size:clamp(27px,4vw,36px);letter-spacing:-1px;line-height:1.4}.kpis .card:first-child{background:linear-gradient(125deg,#103bc3,#1168ee);color:white;border:0}.kpis .card:first-child small{color:#e2eeff}
+.tag{background:#e8f0ff;color:#1446bd;border-radius:9px;padding:4px 9px;font-size:13px;font-weight:650}
+.line{display:flex;justify-content:space-between;gap:15px;padding:12px 0;border-bottom:1px solid #e7ecf3;align-items:center}.line:last-child{border:none}
+.line b{text-align:right}.primary{background:#1455e3;border:0;color:white;text-decoration:none;display:inline-flex;border-radius:12px;padding:12px 16px;justify-content:center;font-weight:650}
+.head{margin-bottom:18px}.legend{flex-wrap:wrap;font-size:13px;color:#52647e}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;background:#2362ea;margin-right:5px}.mint{background:#009880}
+.plot{display:flex;height:170px;align-items:end;gap:4px;border-bottom:1px solid #ccd7e6;background:repeating-linear-gradient(to top,transparent 0,transparent 41px,#e7ecf3 42px);margin:16px 0 6px}
+.plot div{flex:1;display:flex;align-items:end;justify-content:center;gap:1px;height:100%;min-width:0}
+.plot i{background:#2362ea;flex:1;max-width:24px;border-radius:4px 4px 0 0}.plot i+i{background:#009880}
+summary{font-size:14px;font-weight:650;color:#154dbb;padding:10px 0}details{margin-top:9px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:right;padding:9px 3px;border-bottom:1px solid #e6ebf3}th:first-child,td:first-child{text-align:left}
+label{display:grid;gap:5px;font-weight:600}input,select{font-size:16px;color:#132441;width:100%;min-width:0}
+#gate{max-width:470px;margin:9vh auto}.notice{background:#e4efff;padding:13px;border-radius:12px;color:#1443a1}
+.message{white-space:pre-wrap;color:#11203a;font-size:16px;margin-top:12px}.subtle{font-size:13px;color:#596b85}
+[hidden]{display:none!important}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card{padding:15px;border-radius:16px}nav{justify-content:space-between;gap:6px}nav button{font-size:13px}main{padding-top:16px}.plot{gap:1px}.stack{gap:12px}.head .tools{width:100%}.tools select{flex:1}.kpis small{font-size:13px}}
+</style></head>
+<body>
+<header><div class="wrap"><div class="flex"><b class="brand"><img src="./icon.svg" alt="" width="34" height="34">Treinelo</b><a href="./">Voltar ao app ↗</a></div>
+<nav hidden aria-label="Administração" id="tabs"><button data-tab="0">Visão geral</button><button data-tab="1">IA</button><button data-tab="2">Mensagens</button><button data-tab="3">Planos</button></nav></div></header>
+<main class="wrap">
+<section id="gate" class="card stack"><h1>Painel administrativo</h1><p id="status" role="status">Verificando acesso…</p><a class="primary" href="./">Abrir Treinelo</a><button id="retry">Verificar acesso</button></section>
+<div id="dashboard" hidden>
+<div class="flex head"><div><h1 id="title"></h1><small id="stamp"></small></div><div class="flex tools">
+<select id="period" aria-label="Período" style="width:auto"><option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option><option value="90">Últimos 90 dias</option></select>
+<button id="refresh">↻ Atualizar</button></div></div>
+<div id="content" class="stack"></div></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous"></script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const api=window.supabase?.createClient('https://jlsrahxkcefraxjppcch.supabase.co','sb_publishable_nSvjMemWuu0xfCGKodbxqA_UnUjeeE5',{auth:{detectSessionInUrl:false}})
+const fmt=n=>Number(n).toLocaleString('pt-BR')
+const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
+const date=d=>d.slice(8,10)+'/'+d.slice(5,7)
+const stamp=t=>new Date(t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'})
+const sum=(a,key)=>a.reduce((v,r)=>v+Number(r[key]),0)
+const kpis=items=>'<div class="kpis">'+items.map(([label,value])=>`<div class="card"><small>${label}</small><strong>${fmt(value)}</strong></div>`).join('')+'</div>'
+const line=(name,value)=>`<div class="line"><span>${esc(name)}</span><b>${esc(value)}</b></div>`
+const card=(title,html)=>`<section class="card"><h2>${title}</h2>${html}</section>`
+const plans=d=>card('Acessos por plano',line('FREE',d.free)+line('PRO',d.pro)+line('PERSONAL',d.personal)+'<p>Inclui testes e cortesias. As cobranças ainda não estão ativas.</p>')
+function overview(d){
+ const a=d.series, max=Math.max(1,...a.map(r=>Math.max(r.joined,r.workouts)))
+ const bars=a.map(r=>`<div title="${date(r.d)} · ${r.joined} cadastros · ${r.workouts} treinos"><i style="height:${100*r.joined/max}%"></i><i style="height:${100*r.workouts/max}%"></i></div>`).join('')
+ return kpis([['Contas atuais',d.total],['Treinaram em 7 dias',d.active7],['Treinaram em 30 dias',d.active30],['Treinos no histórico',d.history]])+
+ `<section class="card"><div class="flex"><h2>Atividade no período</h2><span class="tag">Pico diário · ${max===1&&!a.some(x=>x.workouts||x.joined)?0:max}</span></div>
+ <div class="legend"><b><i class="dot"></i>${sum(a,'joined')} cadastros</b><b><i class="dot mint"></i>${sum(a,'workouts')} treinos</b></div>
+ <div class="plot" aria-hidden="true">${bars}</div><div class="flex muted"><span>${date(a[0].d)}</span><span>${date(a.at(-1).d)}</span></div>
+ <details><summary>Ver números por dia</summary><table><thead><tr><th>Data</th><th>Cadastros</th><th>Treinos</th></tr></thead><tbody>${a.slice().reverse().map(r=>`<tr><td>${date(r.d)}</td><td>${r.joined}</td><td>${r.workouts}</td></tr>`).join('')}</tbody></table></details></section>
+ <div class="grid">${card('Acompanhamento',line('Sem treino nos últimos 30 dias',d.inactive)+line('Sem treinos no histórico',d.never)+line('Mensagens recebidas',d.inbox)+'<p>O primeiro grupo já registrou treinos. Uma pausa não confirma abandono.</p>')}${plans(d)}</div>
+ <p class="subtle">Contamos contas existentes, inclusive as de teste, e treinos sincronizados com séries concluídas. Importações e exclusões podem mudar os totais. Datas de Brasília.</p>`
+}
+function aiView(d){
+ const a=d.ai,n=sum(a,'attempts'),ok=sum(a.filter(r=>r.outcome==='ok'),'attempts'),c=d.routing
+ return kpis([['Tentativas',n],['Respostas válidas',ok],['Falhas e interrupções',n-ok],['Tokens registrados',sum(a,'inputs')+sum(a,'outputs')]])+
+ '<div class="grid">'+card('Provedores',line('Principal',c.primary_provider+' · '+c.primary_model)+line('Reserva',c.fallback_enabled?c.fallback_provider+' · '+c.fallback_model:'Desativada'))+
+ card('Desempenho',line('Tempo médio',n?fmt(Math.round(sum(a,'elapsed')/n))+' ms':'—')+line('Tokens de entrada',fmt(sum(a,'inputs')))+line('Tokens de saída',fmt(sum(a,'outputs')))+line('Com medição de tokens',sum(a,'measured')+' de '+n))+'</div>'+
+ card('Resultados por provedor',a.map(r=>line(r.provider+' · '+r.model+(r.is_fallback?' · reserva':''), (r.outcome==='ok'?'Sucesso':r.outcome)+' · '+r.attempts)).join('')||'<p>Sem tentativas registradas neste período.</p>')+
+ '<p class="subtle">Cada chamada ao provedor conta como tentativa. O monitoramento começou com a integração multiprovedor. Os erros aqui são da geração de treinos.</p>'
+}
+function inbox(d){
+ return `<div class="flex"><b>${d.total} mensagens</b><small>Página ${page} de ${Math.max(1,Math.ceil(d.total/20))}</small></div>`+
+ (d.messages.map(m=>`<article class="card"><div class="flex"><span class="tag">${esc(m.assunto)}</span><small>${stamp(m.criado_em)} · Brasília</small></div><p class="message">${esc(m.mensagem)}</p></article>`).join('')||'<p class="card">Nenhuma mensagem nesta página.</p>')+
+ `<div class="flex"><button id="prev" ${page<=1?'disabled':''}>Anterior</button><button id="next" ${page*20>=d.total?'disabled':''}>Próxima</button></div>`
+}
+function offers(d){
+ return '<div class="grid"><div class="stack">'+plans(d)+card('Promoções do painel',line('Ativas agora',d.trials)+'<p>O acesso promocional expira automaticamente. A pessoa pode atualizar o plano em Ajustes.</p>')+
+ `</div><form id="trial" class="card stack"><h2>Conceder acesso promocional</h2>
+ <p>Somente contas FREE com e-mail verificado. A promoção começa ao confirmar, sem cobrança ou renovação automática.</p>
+ <label>E-mail da conta<input type="email" name="email" autocomplete="off" required maxlength="254" placeholder="nome@exemplo.com"></label>
+ <div class="grid"><label>Plano<select name="tier"><option value="pro">PRO</option><option value="personal">PERSONAL</option></select></label>
+ <label>Dias de acesso<input name="days" type="number" min="1" max="90" value="10" required></label></div>
+ <button id="grant" class="primary">Revisar promoção</button><p id="result" role="status"></p></form></div>`
+}
+let tab=0,page=1,version=0,owner=null,sending=false
+function lock(text){
+ version++;owner=null
+ $('dashboard').hidden=$('tabs').hidden=true
+ $('content').replaceChildren()
+ $('status').textContent=text
+ $('gate').hidden=false
+}
+async function grant(e){
+ e.preventDefault()
+ if(sending||!owner)return
+ const fields=new FormData(e.currentTarget),email=fields.get('email').trim(),tier=fields.get('tier'),days=Number(fields.get('days'))
+ if(!confirm('Conceder '+tier.toUpperCase()+' a '+email+' por '+days+' dia(s)?'+(tier==='personal'?' A conta poderá gerenciar alunos.':'')+' O acesso começa agora.'))return
+ sending=true
+ const id=version,actor=owner
+ $('grant').disabled=true
+ $('result').textContent='Conferindo a conta…'
+ try{
+  const {data:{session}}=await api.auth.getSession()
+  if(id!==version)return
+  if(session?.user?.id!==actor)return lock('Entre novamente pelo Treinelo.')
+  const {data,error}=await api.rpc('treinelo_grant_trial',{recipient_email:email,chosen_plan:tier,trial_days:days})
+  if(id!==version)return
+  if(error){
+   if(error.code==='42501')return lock('Acesso restrito.')
+   $('result').textContent=error.message==='ACTIVE_PLAN'?'Essa conta já tem plano ativo.':error.message==='NO_MATCH'?'Confira o e-mail. A conta precisa estar ativa e verificada.':'Não foi possível confirmar. Atualize o painel antes de tentar novamente.'
+   return
+  }
+  const note=tier.toUpperCase()+' concedido para '+email+' até '+stamp(data)+' (Brasília).'
+  await load(note)
+ }catch{if(id===version)$('result').textContent='Confira a conexão e atualize o painel para verificar o resultado.'}
+ finally{sending=false;if($('grant'))$('grant').disabled=false}
+}
+async function load(note=''){
+ const id=++version
+ if(!api)return lock('Verifique a conexão e recarregue a página.')
+ $('content').innerHTML='<p role="status">Atualizando…</p>'
+ try{
+  const {data:{session}}=await api.auth.getSession()
+  if(id!==version)return
+  if(!session)return lock('Entre no Treinelo com sua conta Google de administrador e volte a esta página no mesmo navegador.')
+  const {data,error}=await api.rpc('treinelo_admin_report',{period_days:Number($('period').value),inbox_page:tab===2?page:0})
+  if(id!==version)return
+  if(error)return lock(error.code==='42501'?'Acesso exclusivo da conta de administração.':'Não foi possível abrir o painel. Verifique a conexão ou entre novamente.')
+  owner=session.user.id
+  $('gate').hidden=true
+  $('dashboard').hidden=$('tabs').hidden=false
+  $('title').textContent=['Visão geral','Uso da IA','Mensagens','Planos e promoções'][tab]
+  $('stamp').textContent='Atualizado em '+stamp(data.asof||Date.now())+' · Brasília'
+  $('period').hidden=tab>=2
+  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-current',String(+b.dataset.tab===tab)))
+  $('content').innerHTML=(note?'<p role="status" class="notice">'+esc(note)+'</p>':'')+[overview,aiView,inbox,offers][tab](data)
+  if(tab===2){
+   $('prev').onclick=()=>{page--;load();window.scrollTo(0,0)}
+   $('next').onclick=()=>{page++;load();window.scrollTo(0,0)}
+  }
+  if(tab===3)$('trial').onsubmit=grant
+ }catch{if(id===version)lock('Falha de conexão. Tente novamente.')}
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(!sending){tab=+b.dataset.tab;page=1;load()}})
+$('period').onchange=$('refresh').onclick=$('retry').onclick=()=>{if(!sending)load()}
+api?.auth.onAuthStateChange((event,session)=>{
+ if(event==='SIGNED_OUT'||(owner&&session?.user?.id!==owner))lock('Sessão encerrada. Entre novamente pelo Treinelo.')
+})
+window.addEventListener('pagehide',()=>lock('Verificando acesso…'))
+window.addEventListener('pageshow',e=>{if(e.persisted)load()})
+load()
+</script></body></html>

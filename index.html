@@ -1195,7 +1195,7 @@ details[open].expandGain>summary svg,details[open].coachSets summary svg{transfo
 <script>
 
     // =========================================================================
-    // TREINELO 1.10.3 • Guia rápido para editar este arquivo
+    // TREINELO 1.10.4 • Guia rápido para editar este arquivo
     // Use Ctrl+F para localizar cada parte.
     // - THEMES e [data-theme=...] definem as opções e cores.
     // - normalizeState lê fichas e históricos das versões anteriores.
@@ -4347,11 +4347,28 @@ function renderHeader(){
  <div class="row"><button id="syncPill" class="saved" onclick="showSyncDetails()" aria-live="polite"></button>${ico('timer','timerMenu()','Cronômetro de descanso','out')}</div>`
  paintStatus()
 }
+let adminCheck=null
+async function checkPanelAccess(){
+ const user=currentUser?.id
+ if(!user||!sb||navigator.onLine===false)return
+ if(adminCheck?.user!==user){
+  const check={user}
+  adminCheck=check
+  try{
+   const {data,error}=await sb.rpc('treinelo_admin_access')
+   if(error)throw error
+   check.allowed=data===true
+  }catch{if(adminCheck===check)adminCheck=null;return}
+ }
+ const link=by('adminLink')
+ if(link && currentUser?.id===user && adminCheck?.user===user)link.hidden=!adminCheck.allowed
+}
 function render(){
  data=screenData()
  applyTheme()
  renderHeader()
  by('screen').innerHTML=tab==='work'?work():tab==='history'?historyPage():tab==='results'?results():settings()
+ if(tab==='settings')checkPanelAccess()
  const selected=document.querySelector('.setTypes [aria-pressed="true"]')
  if(selected?.parentElement){
   const rail=selected.parentElement
@@ -5807,7 +5824,8 @@ function settings(){
  <section class="card list"><button class="pref" onclick="contact()"><span class="row">${icon('message',21)}<span>Fale com o desenvolvedor<small>Envie sugestões ou relate um problema.</small></span></span>${icon('right',18)}</button></section>
  <details class="card pad"><summary class="between bold">Limpar treinos da conta ${icon('down',18)}</summary><p class="sub sectionTitle">Apaga as fichas ativas, as arquivadas e o histórico desta conta. O saldo de gerações com IA continua o mesmo.</p><button class="btn wide danger" onclick="clearAllData()">${icon('trash',17)} Zerar meus treinos</button></details>
  </div></div>
- <footer class="sub appVersion">Treinelo · 1.10.3</footer></div>`
+ <a hidden id="adminLink" class="btn soft" href="./admin.html">Painel administrativo</a>
+ <footer class="sub appVersion">Treinelo · 1.10.4</footer></div>`
 }
 
     function buildBodyMapSVG(muscles) {
