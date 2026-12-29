@@ -10,3 +10,23 @@ Referência 47389290ac030d1c9f150adfd9f8bc533d3b673a; versão 1.10.4. Escopo SEG
 - Data API: consulta exclusivamente de leitura a pg_db_role_setting para pgrst.db_schemas/db_extra_search_path retornou zero linhas; painel oficial exigiu login. Não inferir lista efetiva de schemas. Solicitar confirmação do painel Data API/Exposed schemas e executar QA HTTP contra PostgREST local. Não declarar fechamento definitivo nem implantar.
 - SEG-001/002 parcialmente resolvidos (scripts e QA SQL aprovados, integração/produção pendentes). SEG-004 parcialmente resolvido: proteção existente confirmada em QA SQL; exposição e HTTP pendentes; não alterar promotions. 38 apontamentos preservados; outros itens não modificados.
 - Teste em `tests/etapa32_permissions.sql` requer fixture privada descartável e marcador; executar exclusivamente no banco isolado. O pacote privado permite repetir no PostgreSQL 17.12 normal com psql, além de incluir evidências. Em falha, interromper, investigar ambiente e teste antes de mudar app. Não usar o modo single-user para RLS.
+
+
+## Complemento de validação em QA — Etapa 3.2
+
+A evidência acima é histórica. A revisão do catálogo confirmou as duas funções de trigger, seus vínculos e o modelo de acesso administrativo. As propostas são exclusivas de QA. Não são migrations. A API local expôs apenas public. A exposição efetiva dos schemas no serviço real ainda exige confirmação antes de qualquer implantação.
+
+Em PostgreSQL 17.12 descartável, use a fixture sintética privada em banco vazio treinelo_qa32. Ative ON_ERROR_STOP no psql. Registre a origem uma única vez antes da correção, como proprietário do QA. Mantenha o marcador em cada conexão.
+
+~~~sql
+SET treinelo.qa.stage32 = 'isolated-fictitious';
+CREATE TABLE qa32.source_snapshot AS
+SELECT p.oid, p.prosrc FROM pg_proc p JOIN qa32.baseline b ON p.oid=b.oid;
+~~~
+
+1. Execute a proposta etapa32_permissions.sql. O estado inicial aceita ACL padrão ou sua representação explícita equivalente. O script restringe somente as duas assinaturas e fixa o caminho de busca da função de atualização.
+2. Antes da bateria funcional, defina qa32.test_admin na sessão com o UUID exclusivamente sintético da fixture. Execute tests/etapa32_admin_sessions.sql em conexão dedicada. O teste desfaz a carga e não requer segredo nem sessão real.
+3. Execute tests/etapa32_permissions.sql conforme o escopo aprovado. A validação HTTP separada em QA confirmou acesso direto indisponível, distinção entre membro e administrador e recusa do relatório ao membro.
+4. Para compensar após commit, execute etapa32_permissions_rollback.sql. Confira definições, donos, EXECUTE efetivo, triggers e políticas. Uma ACL inicialmente nula passa a explícita equivalente. Para restauração física exata use ROLLBACK antes do commit em um ensaio transacional. A correção pode ser reaplicada após a compensação.
+
+O conjunto de testes não comprova toda a matriz histórica, a configuração do serviço real ou implantação. Não incluir fixtures privadas, identificadores nem credenciais no repositório.
