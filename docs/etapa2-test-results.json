@@ -1,0 +1,183 @@
+{
+  "date": "2026-12-29",
+  "baseCommit": "6afa797ce7d1a13932a4d6a6c68f9541ee2425c6",
+  "method": "Node VM com scripts originais, DOM/SDK/Storage simulados; sem rede e sem dados reais.",
+  "results": [
+    {
+      "id": "B01",
+      "description": "Sem sessão exibe login",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B02",
+      "description": "Sessão carrega fichas e tema",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B03",
+      "description": "FREE: acesso a temas grátis, bloqueio Modo Relógio",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B04",
+      "description": "PRO e PERSONAL: reconhecimento de benefícios",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B05",
+      "description": "Registrar série, repetições e carga",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B06",
+      "description": "Finalizar parcial, histórico e próxima ficha",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B07",
+      "description": "Offline, reabertura e envio sem duplicação",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B08",
+      "description": "Falha local ao finalizar preserva treino",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B09",
+      "description": "Falha local ao marcar série não deve iniciar descanso",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B10",
+      "description": "Guia de exercício usa cache",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B11",
+      "description": "Histórico exportável com volume/repetições",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B12",
+      "description": "Cronômetro mantém prazo após reabertura",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B13",
+      "description": "Admin: servidor simulado nega acesso e dashboard fica oculto",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B14",
+      "description": "Personal: reconhecimento do plano (não testa vínculos)",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B15",
+      "description": "Relógio: concluir por notificação sem janela deve preservar comando",
+      "status": "FALHA CONHECIDA",
+      "detail": "Comando descartado sem cliente ativo"
+    },
+    {
+      "id": "B16",
+      "description": "Logout volta à tela de acesso",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B17",
+      "description": "Limite de fichas próprias FREE e benefício pago (cliente)",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B18",
+      "description": "Página PERSONAL: filtro/paginação local em 208 resumos sintéticos",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B19",
+      "description": "Conquista primeiro treino é registrada no resumo",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B20",
+      "description": "Conflito entre cópia local e nuvem evita sobrescrever versão remota",
+      "status": "PASSOU"
+    },
+    {
+      "id": "S01",
+      "description": "Tabela: carga e reps rejeitadas não alteram memória, projeção ou bytes",
+      "status": "PASSOU"
+    },
+    {
+      "id": "S02",
+      "description": "Desmarcar falha: série previamente gravada e descanso preservados",
+      "status": "PASSOU"
+    },
+    {
+      "id": "S03",
+      "description": "Uma por vez: reps/carga/conclusão em uma única gravação e retry",
+      "status": "PASSOU"
+    },
+    {
+      "id": "S04",
+      "description": "Uma por vez: ajuste de série concluída falha sem perder seleção",
+      "status": "PASSOU"
+    },
+    {
+      "id": "S05",
+      "description": "Faixa de reps: confirmação permanece aberta durante falha",
+      "status": "PASSOU"
+    },
+    {
+      "id": "S06",
+      "description": "Adicionar série: rollback sem alterações no envelope",
+      "status": "PASSOU"
+    },
+    {
+      "id": "S07",
+      "description": "Notificação com janela: sem avançar série se gravação falha",
+      "status": "PASSOU"
+    },
+    {
+      "id": "S08",
+      "description": "Falha após gravação anterior: mantém token, dirty e recuperação offline",
+      "status": "PASSOU"
+    },
+    {
+      "id": "S09",
+      "description": "Resposta perdida após commit remoto: reabrir e reconhecer sem reenviar",
+      "status": "PASSOU"
+    },
+    {
+      "id": "S10",
+      "description": "Falha ao confirmar envio: sincronização manual preserva attempt e evita duplicidade",
+      "status": "PASSOU"
+    },
+    {
+      "id": "S11",
+      "description": "Aba antiga não sobrescreve bytes alterados por outra aba",
+      "status": "PASSOU"
+    },
+    {
+      "id": "S12",
+      "description": "Snapshot confirmado independente da memória, inclusive falha de serialização",
+      "status": "PASSOU"
+    },
+    {
+      "id": "S13",
+      "description": "Cópia local inválida permanece intacta e edição é bloqueada",
+      "status": "PASSOU"
+    },
+    {
+      "id": "S14",
+      "description": "Falha de leitura preserva cópia e bloqueia edição",
+      "status": "PASSOU"
+    },
+    {
+      "id": "S15",
+      "description": "Uma por vez: campos válidos juntos, falha mantém rascunho e projeção anterior",
+      "status": "PASSOU"
+    }
+  ]
+}

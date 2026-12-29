@@ -1,0 +1,110 @@
+{
+  "date": "2026-12-29",
+  "commit": "6afa797ce7d1a13932a4d6a6c68f9541ee2425c6",
+  "method": "Node VM com scripts originais, DOM/SDK/Storage simulados; sem rede e sem dados reais.",
+  "results": [
+    {
+      "id": "B01",
+      "description": "Sem sessão exibe login",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B02",
+      "description": "Sessão carrega fichas e tema",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B03",
+      "description": "FREE: acesso a temas grátis, bloqueio Modo Relógio",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B04",
+      "description": "PRO e PERSONAL: reconhecimento de benefícios",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B05",
+      "description": "Registrar série, repetições e carga",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B06",
+      "description": "Finalizar parcial, histórico e próxima ficha",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B07",
+      "description": "Offline, reabertura e envio sem duplicação",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B08",
+      "description": "Falha local ao finalizar preserva treino",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B09",
+      "description": "Falha local ao marcar série não deve iniciar descanso",
+      "status": "FALHA CONHECIDA",
+      "detail": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   true,\n+   true\n-   false,\n-   false\n  ]\n"
+    },
+    {
+      "id": "B10",
+      "description": "Guia de exercício usa cache",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B11",
+      "description": "Histórico exportável com volume/repetições",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B12",
+      "description": "Cronômetro mantém prazo após reabertura",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B13",
+      "description": "Admin: servidor simulado nega acesso e dashboard fica oculto",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B14",
+      "description": "Personal: reconhecimento do plano (não testa vínculos)",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B15",
+      "description": "Relógio: concluir por notificação sem janela deve preservar comando",
+      "status": "FALHA CONHECIDA",
+      "detail": "Comando descartado sem cliente ativo"
+    },
+    {
+      "id": "B16",
+      "description": "Logout volta à tela de acesso",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B17",
+      "description": "Limite de fichas próprias FREE e benefício pago (cliente)",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B18",
+      "description": "Página PERSONAL: filtro/paginação local em 208 resumos sintéticos",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B19",
+      "description": "Conquista primeiro treino é registrada no resumo",
+      "status": "PASSOU"
+    },
+    {
+      "id": "B20",
+      "description": "Conflito entre cópia local e nuvem evita sobrescrever versão remota",
+      "status": "PASSOU"
+    }
+  ],
+  "indexBlob": "c6a26244b60ec45d4d4c16959e91e5ef2084a280"
+}

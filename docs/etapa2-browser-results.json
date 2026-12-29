@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-29",
+  "status": "Não executado",
+  "reason": "Chromium não iniciou: /usr/lib/chromium/chromium não encontrado (exit 127). Nenhuma asserção de interface executada.",
+  "tests": [
+    "UI01",
+    "UI02",
+    "UI03",
+    "UI04"
+  ]
+}

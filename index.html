@@ -1704,14 +1704,24 @@ function ptPanel(frame){
       showToast(msg);
     }
 
+    // Fronteira de armazenamento local: mantém o envelope e chave existentes.
+    // Uma futura implementação nativa deverá confirmar a transação antes de retornar sucesso.
+    const workoutStorage = {
+      read: key => localStorage.getItem(key),
+      write: (key, value) => localStorage.setItem(key, value)
+    };
+
     function persist(s, record) {
       try {
         // Uma aba antiga não deve substituir a cópia de uma aba mais recente.
-        if (localStorage.getItem(s.key) !== s.last) throw Error('Outra aba modificou os dados.');
+        if (workoutStorage.read(s.key) !== s.last) throw Error('Outra aba modificou os dados.');
         const next = JSON.stringify(record);
-        localStorage.setItem(s.key, next);
+        // A cópia confirmada nunca aponta para objetos mutáveis da interface.
+        // Serialização e validação ocorrem antes da escrita.
+        const committed = JSON.parse(next);
+        workoutStorage.write(s.key, next);
         s.last = next;
-        s.record = record;
+        s.record = committed;
         s.storageError = false;
         return true;
       } catch (error) {
@@ -1740,10 +1750,13 @@ function ptPanel(frame){
     function saveState(immediate = false) {
       if (!currentUser || !isCloudLoaded || !sync) return false;
       const s = sync;
+      const record = { ...s.record, dirty: true, token: uid(), data: state };
+      if (!persist(s, record)) {
+        hasPendingSync = !!s.record?.dirty;
+        return false;
+      }
       hasPendingSync = true;
       clearTimeout(saveDebounceTimer);
-      const record = { ...s.record, dirty: true, token: uid(), data: JSON.parse(JSON.stringify(state)) };
-      if (!persist(s, record)) return false;
       if (s.conflict) {
         showConflict(s);
       } else {
@@ -1764,7 +1777,7 @@ function ptPanel(frame){
       setSyncStatus('syncing', 'Abrindo…');
       let local;
       try {
-        s.last = localStorage.getItem(s.key);
+        s.last = workoutStorage.read(s.key);
         local = JSON.parse(s.last);
         if (s.last !== null && (!local?.data || !Array.isArray(local.data.history) ||
             !Array.isArray(local.data.workouts))) throw Error('Cópia inválida');
@@ -1897,7 +1910,16 @@ function ptPanel(frame){
       const s = sync;
       if (!s || !isCurrent(s) || !isCloudLoaded) return;
       if (s.conflict) { go('settings'); return; }
-      if (s.storageError && !saveState(false)) return;
+      if (s.storageError) {
+        // Se a edição foi revertida, retome exatamente o envelope confirmado,
+        // inclusive token/attempt de um envio cuja resposta possa ter se perdido.
+        let unchanged = false;
+        try { unchanged = JSON.stringify(state) === JSON.stringify(s.record.data); } catch (_) {}
+        if (unchanged) {
+          if (!persist(s, s.record)) return;
+          hasPendingSync = !!s.record.dirty;
+        } else if (!saveState(false)) return;
+      }
       if (!hasPendingSync) {
         if (!navigator.onLine) { showToast('Sem conexão. Seus dados estão neste aparelho.'); return; }
         // Atualiza a leitura sem publicar uma cópia antiga.
@@ -2914,33 +2936,47 @@ function ptPanel(frame){
       render();
     }
 
-    function updateSetField(exId, setIdx, field, value) {
-      const workout = getActiveWorkout();
-      if (!workout) return;
-      const ex = workout.exercises.find(item => item.id === exId);
-      if (!ex || !ex.sets[setIdx]) return;
-
-      preserveEstimate(ex);
-      if (field === 'weight') {
-        ex.sets[setIdx].weight = Math.max(0, parseFloat(String(value).replace(',', '.')) || 0);
-      } else if (field === 'reps') {
-        ex.sets[setIdx].reps = value;
+    // Alterações de uma série são atômicas no envelope local. Sem confirmação
+    // não há avanço visual, cronômetro, volume, nem notificação de conclusão.
+    function commitSetFields(ex, setIdx, patch) {
+      const set = ex?.sets[setIdx];
+      if (!set) return false;
+      const before = {...set};
+      const estimate = ex.initialReference;
+      const shown = active();
+      const shownEstimate = shown?.initialReference;
+      if ('weight' in patch || 'reps' in patch) preserveEstimate(ex);
+      Object.assign(set, patch);
+      if (saveState(false)) return true;
+      Object.assign(set, before);
+      if (estimate === undefined) delete ex.initialReference;
+      else ex.initialReference = estimate;
+      if (shown?.id === ex.id) {
+        if (shownEstimate === undefined) delete shown.initialReference;
+        else shown.initialReference = shownEstimate;
       }
-      saveState(false);
+      return false;
     }
 
-    function toggleSetDone(exId, setIdx) {
-      const workout = getActiveWorkout();
-      if (!workout) return;
-      const ex = workout.exercises.find(item => item.id === exId);
-      if (!ex || !ex.sets[setIdx]) return;
+    function updateSetField(exId, setIdx, field, value) {
+      const ex = getActiveWorkout()?.exercises.find(item => item.id === exId);
+      if (field === 'weight') value = Math.max(0, parseFloat(String(value).replace(',', '.')) || 0);
+      else if (field !== 'reps') return false;
+      return commitSetFields(ex, setIdx, {[field]: value});
+    }
 
-      const wasDone = ex.sets[setIdx].done;
-      if (!wasDone && !repNumber(ex.sets[setIdx].reps)) {
-        return confirmReps(ex,setIdx);
+    function toggleSetDone(exId, setIdx, actual = {}) {
+      const workout = getActiveWorkout();
+      const ex = workout?.exercises.find(item => item.id === exId);
+      const set = ex?.sets[setIdx];
+      if (!set) return false;
+
+      const wasDone = set.done;
+      if (!wasDone && !repNumber(actual.reps ?? set.reps)) {
+        confirmReps(ex,setIdx);
+        return false;
       }
-      ex.sets[setIdx].done = !wasDone;
-      saveState(false);
+      if (!commitSetFields(ex, setIdx, {...actual, done: !wasDone})) return false;
       render();
 
       if(wasDone || workout.exercises.every(x=>x.sets.every(s=>s.done))) {
@@ -2953,6 +2989,7 @@ function ptPanel(frame){
           startTimer(ex.rest || 90, `Descanso — ${ex.name}`);
         }
       }
+      return true;
     }
 
     function finishWorkout() {
@@ -3517,9 +3554,9 @@ function ptPanel(frame){
           const { exId, setIdx } = event.data;
           const set=getActiveWorkout()?.exercises.find(ex=>ex.id===exId)?.sets[setIdx];
           if(!isProUser() || !isCloudLoaded || !set || set.done) return;
-          toggleSetDone(exId, setIdx);
-          // Se o timer automático estiver desativado, já envia a próxima série direto
-          if (set.done && state.timerEnabled === false && watchModeActive) {
+          const saved = toggleSetDone(exId, setIdx);
+          // Só envia a próxima série quando a anterior foi gravada.
+          if (saved && set.done && state.timerEnabled === false && watchModeActive) {
             setTimeout(() => sendWatchSetNotification(), 400);
           }
         }
@@ -4708,8 +4745,8 @@ function editSet(i,key,input){
  const valid=kg?/^\d*(?:[.,]\d{1,2})?$/.test(value)&&Number.isFinite(n)&&n>=0&&n<=9999:range||(/^\d{1,4}$/.test(value)&&n>0)
  if(!value||!valid||(!kg&&active().sets[i].ok&&!repNumber(value)))toast(kg?'Use uma carga entre 0 e 9.999 kg.':'Informe as repetições realizadas, por exemplo 10.')
  else {
-  updateSetField(active().id,i,kg?'weight':'reps',kg?n:value)
-  active().sets[i][key]=kg?n:value
+  if(updateSetField(active().id,i,kg?'weight':'reps',kg?n:value))
+   active().sets[i][key]=kg?n:value
  }
  if(by('liveVolume'))by('liveVolume').textContent=fmt(reviewStats().volume)+' kg'
  input.value=String(active().sets[i][key]).replace('.',',')
@@ -4730,10 +4767,17 @@ function addSet(){
  position=null
  const ex=getActiveWorkout().exercises[plan().index]
  if(ex.sets.length>=20)return toast('Limite de 20 séries por exercício.')
+ const estimate=ex.initialReference, shown=active(), shownEstimate=shown?.initialReference
  preserveEstimate(ex)
  const last=ex.sets.at(-1)
  ex.sets.push({weight:last?.weight||0,reps:hasRange(ex.targetReps)?ex.targetReps:last?.reps||ex.targetReps,done:false})
- saveState();render()
+ if(!saveState()){
+  ex.sets.pop()
+  if(estimate===undefined)delete ex.initialReference;else ex.initialReference=estimate
+  if(shown){if(shownEstimate===undefined)delete shown.initialReference;else shown.initialReference=shownEstimate}
+  return
+ }
+ render()
 }
 function editExercise(edit){
  if(edit&&rawExercise().partial){hide();return toast('Para editar a ficha original, desfaça a troca temporária.')}
@@ -5339,8 +5383,14 @@ function updateForm(){
  document.querySelectorAll('[data-choice-rep]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.choiceRep===reps)))
  // Atualiza a sugestão na tabela. Uma série concluída só muda ao confirmar.
  if(!s.ok){
-   if(reps!==null && String(reps)!==String(s.reps)){s.reps=String(reps);updateSetField(active().id,i,'reps',s.reps)}
-   if(kg!==null && kg!==s.kg){s.kg=kg;updateSetField(active().id,i,'weight',kg)}
+   const patch={}
+   if(reps!==null && String(reps)!==String(s.reps))patch.reps=String(reps)
+   if(kg!==null && kg!==s.kg)patch.weight=kg
+   const ex=getActiveWorkout()?.exercises.find(x=>x.id===active().id)
+   if(Object.keys(patch).length && commitSetFields(ex,i,patch)){
+    if('reps' in patch)s.reps=patch.reps
+    if('weight' in patch)s.kg=patch.weight
+   }
  }
 }
 function repBar(target,chosen) {
@@ -5356,27 +5406,25 @@ function registerOne(i) {
  if(currentSet(e)!==i || !s)return
  const reps=repNumber(by('liveReps').value),kg=loadNumber(by('liveKg').value)
  if(!reps || kg===null){updateForm();return}
+ const previous=position
  position=null
  if(s.ok){
   const ex=getActiveWorkout().exercises.find(x=>x.id===e.id)
-  if(!ex?.sets[i]?.done)return
-  preserveEstimate(ex)
-  Object.assign(ex.sets[i],{reps:String(reps),weight:kg})
-  const saved=saveState()
-  render()
-  if(saved)toast('Série atualizada.')
+  if(!ex?.sets[i]?.done){position=previous;return}
+  if(commitSetFields(ex,i,{reps:String(reps),weight:kg})){
+   render()
+   toast('Série atualizada.')
+  }else position=previous
   return
  }
- if(String(s.reps)!==String(reps))updateSetField(e.id,i,'reps',String(reps))
- if(s.kg!==kg)updateSetField(e.id,i,'weight',kg)
- toggleSetDone(e.id,i)
- if(!sync?.storageError && currentSet(active())>=0)toast('')
+ if(!toggleSetDone(e.id,i,{reps:String(reps),weight:kg}))position=previous
 }
 function uncheck(i){
  if(!active().sets[i]?.ok)return
+ const previous=position
  position={plan:plan().uid,ex:active().id,i}
- toggleSetDone(active().id,i)
- if(!sync?.storageError)toast('Série desmarcada.')
+ if(toggleSetDone(active().id,i))toast('Série desmarcada.')
+ else position=previous
 }
 // A mesma pergunta atende à tabela e às séries antigas ainda em andamento.
 function confirmReps(ex,i,review=false){
@@ -5391,10 +5439,15 @@ function confirmReps(ex,i,review=false){
   const value=repNumber(by('actual').value)
   if(!value){toast('Digite um número de 1 a 9999.');return}
   if(!getActiveWorkout()?.exercises.includes(ex) || ex.sets[i]?.done!==review)return hide()
-  updateSetField(ex.id,i,'reps',String(value))
-  hide();position=null
-  if(review){render();finish()}
-  else toggleSetDone(ex.id,i)
+  if(review){
+   if(!updateSetField(ex.id,i,'reps',String(value)))return
+   hide();position=null;render();finish()
+  }else{
+   const previous=position
+   position=null
+   if(toggleSetDone(ex.id,i,{reps:String(value)}))hide()
+   else position=previous
+  }
  }
  by('actual').focus()
 }
