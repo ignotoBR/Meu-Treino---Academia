@@ -1,0 +1,418 @@
+{
+  "baseCommit": "47389290ac030d1c9f150adfd9f8bc533d3b673a",
+  "scope": [
+    "SEG-001",
+    "SEG-002",
+    "SEG-004"
+  ],
+  "date": "2026-12-29",
+  "method": "PGlite 17.5 in memory; authentic PostgreSQL RLS and roles, synthetic Auth claims (no GoTrue/PostgREST); no production calls except read-only inventory and settings",
+  "checks": [
+    {
+      "engine": "PostgreSQL 17.5 on aarch64-unknown-linux-gnu, compiled by emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 3.1.74 (1092ec30a3fb1d46b1782ff1b4db5094d3d06ae5), 32-bit",
+      "package": "@electric-sql/pglite@0.3.15"
+    },
+    {
+      "phase": "before",
+      "proname": "handle_new_user_subscription",
+      "role": "anon",
+      "execute": true,
+      "acl_null": true,
+      "config": "{search_path=public}",
+      "type": "acl"
+    },
+    {
+      "phase": "before",
+      "proname": "handle_new_user_subscription",
+      "role": "authenticated",
+      "execute": true,
+      "acl_null": true,
+      "config": "{search_path=public}",
+      "type": "acl"
+    },
+    {
+      "phase": "before",
+      "proname": "handle_new_user_subscription",
+      "role": "postgres",
+      "execute": true,
+      "acl_null": true,
+      "config": "{search_path=public}",
+      "type": "acl"
+    },
+    {
+      "phase": "before",
+      "proname": "handle_new_user_subscription",
+      "role": "service_role",
+      "execute": true,
+      "acl_null": true,
+      "config": "{search_path=public}",
+      "type": "acl"
+    },
+    {
+      "phase": "before",
+      "proname": "set_subscription_updated_at",
+      "role": "anon",
+      "execute": true,
+      "acl_null": true,
+      "config": null,
+      "type": "acl"
+    },
+    {
+      "phase": "before",
+      "proname": "set_subscription_updated_at",
+      "role": "authenticated",
+      "execute": true,
+      "acl_null": true,
+      "config": null,
+      "type": "acl"
+    },
+    {
+      "phase": "before",
+      "proname": "set_subscription_updated_at",
+      "role": "postgres",
+      "execute": true,
+      "acl_null": true,
+      "config": null,
+      "type": "acl"
+    },
+    {
+      "phase": "before",
+      "proname": "set_subscription_updated_at",
+      "role": "service_role",
+      "execute": true,
+      "acl_null": true,
+      "config": null,
+      "type": "acl"
+    },
+    {
+      "phase": "before",
+      "label": "exact original ACL and definition",
+      "type": "query"
+    },
+    {
+      "phase": "before",
+      "label": "baseline mutable path resolves shadow now()",
+      "type": "query"
+    },
+    {
+      "phase": "abort",
+      "label": "exact original ACL and definition",
+      "type": "query"
+    },
+    {
+      "phase": "apply",
+      "proname": "handle_new_user_subscription",
+      "role": "anon",
+      "execute": false,
+      "acl_null": false,
+      "config": "{search_path=public}",
+      "type": "acl"
+    },
+    {
+      "phase": "apply",
+      "proname": "handle_new_user_subscription",
+      "role": "authenticated",
+      "execute": false,
+      "acl_null": false,
+      "config": "{search_path=public}",
+      "type": "acl"
+    },
+    {
+      "phase": "apply",
+      "proname": "handle_new_user_subscription",
+      "role": "postgres",
+      "execute": true,
+      "acl_null": false,
+      "config": "{search_path=public}",
+      "type": "acl"
+    },
+    {
+      "phase": "apply",
+      "proname": "handle_new_user_subscription",
+      "role": "service_role",
+      "execute": false,
+      "acl_null": false,
+      "config": "{search_path=public}",
+      "type": "acl"
+    },
+    {
+      "phase": "apply",
+      "proname": "set_subscription_updated_at",
+      "role": "anon",
+      "execute": false,
+      "acl_null": false,
+      "config": "{\"search_path=\\\"\\\"\"}",
+      "type": "acl"
+    },
+    {
+      "phase": "apply",
+      "proname": "set_subscription_updated_at",
+      "role": "authenticated",
+      "execute": false,
+      "acl_null": false,
+      "config": "{\"search_path=\\\"\\\"\"}",
+      "type": "acl"
+    },
+    {
+      "phase": "apply",
+      "proname": "set_subscription_updated_at",
+      "role": "postgres",
+      "execute": true,
+      "acl_null": false,
+      "config": "{\"search_path=\\\"\\\"\"}",
+      "type": "acl"
+    },
+    {
+      "phase": "apply",
+      "proname": "set_subscription_updated_at",
+      "role": "service_role",
+      "execute": false,
+      "acl_null": false,
+      "config": "{\"search_path=\\\"\\\"\"}",
+      "type": "acl"
+    },
+    {
+      "phase": "security",
+      "label": "QA guard",
+      "type": "query"
+    },
+    {
+      "phase": "security",
+      "label": "SQL01 inventory 22/10/4",
+      "type": "query"
+    },
+    {
+      "phase": "security",
+      "label": "SQL02 internal trigger EXECUTE restricted owner retained",
+      "type": "query"
+    },
+    {
+      "phase": "security",
+      "label": "SQL03 fixed search_path",
+      "type": "query"
+    },
+    {
+      "phase": "security",
+      "label": "SQL04 other 20 functions unchanged",
+      "type": "query"
+    },
+    {
+      "phase": "security",
+      "label": "SQL05 ACL/RLS/policies and 4 triggers unchanged",
+      "type": "query"
+    },
+    {
+      "phase": "security",
+      "label": "SQL06 signup writer without EXECUTE creates FREE",
+      "type": "query"
+    },
+    {
+      "phase": "security",
+      "label": "SQL07 signup rollback atomic",
+      "type": "query"
+    },
+    {
+      "phase": "security",
+      "label": "SQL08 subscription update ignores shadow now()",
+      "type": "query"
+    },
+    {
+      "phase": "security",
+      "label": "SQL09 anon promotions read/write denied",
+      "type": "do-block-completed"
+    },
+    {
+      "phase": "security",
+      "label": "SEC19-SQL six protected RPCs/trigger denied as anon (HTTP pending)",
+      "type": "do-block-completed"
+    },
+    {
+      "phase": "security",
+      "label": "SQL10A RLS genuinely active",
+      "type": "query"
+    },
+    {
+      "phase": "security",
+      "label": "SQL10 non-admin false",
+      "type": "query"
+    },
+    {
+      "phase": "security",
+      "label": "SQL11 non-admin direct CRUD and reports denied",
+      "type": "do-block-completed"
+    },
+    {
+      "phase": "security",
+      "label": "SEC15-SQL elevation rejected (table, RPC and forged metadata)",
+      "type": "do-block-completed"
+    },
+    {
+      "phase": "security",
+      "label": "SEC16-SQL own only",
+      "type": "query"
+    },
+    {
+      "phase": "security",
+      "label": "SEC17-SQL cross update/delete and reassignment blocked",
+      "type": "do-block-completed"
+    },
+    {
+      "phase": "security",
+      "label": "SQL12 denied attempts no side effects",
+      "type": "query"
+    },
+    {
+      "phase": "security",
+      "label": "SQL13 authorized admin report",
+      "type": "query"
+    },
+    {
+      "phase": "security",
+      "label": "SQL14 admin direct table denied (RPC only)",
+      "type": "do-block-completed"
+    },
+    {
+      "phase": "security",
+      "label": "SQL15 admin PRO legitimate",
+      "type": "query"
+    },
+    {
+      "phase": "security",
+      "label": "SQL16 admin PERSONAL legitimate",
+      "type": "query"
+    },
+    {
+      "phase": "security",
+      "label": "SQL17 existing active plan protected",
+      "type": "do-block-completed"
+    },
+    {
+      "phase": "security",
+      "label": "SQL18 promotion audit atomic",
+      "type": "query"
+    },
+    {
+      "phase": "security",
+      "label": "SQL19 admin session absent despite claims",
+      "type": "query"
+    },
+    {
+      "phase": "security",
+      "label": "SQL20 admin RPCs revoked session denied",
+      "type": "do-block-completed"
+    },
+    {
+      "phase": "security",
+      "label": "SQL21 no revoked-session side effects",
+      "type": "query"
+    },
+    {
+      "phase": "security",
+      "label": "SEC18-SQL active shared link access",
+      "type": "query"
+    },
+    {
+      "phase": "security",
+      "label": "SEC18-SQL closed link rejects progress",
+      "type": "do-block-completed"
+    },
+    {
+      "phase": "security",
+      "label": "SQL22 service_role without private schema grant denied",
+      "type": "do-block-completed"
+    },
+    {
+      "phase": "reversal",
+      "proname": "handle_new_user_subscription",
+      "role": "anon",
+      "execute": true,
+      "acl_null": false,
+      "config": "{search_path=public}",
+      "type": "acl"
+    },
+    {
+      "phase": "reversal",
+      "proname": "handle_new_user_subscription",
+      "role": "authenticated",
+      "execute": true,
+      "acl_null": false,
+      "config": "{search_path=public}",
+      "type": "acl"
+    },
+    {
+      "phase": "reversal",
+      "proname": "handle_new_user_subscription",
+      "role": "postgres",
+      "execute": true,
+      "acl_null": false,
+      "config": "{search_path=public}",
+      "type": "acl"
+    },
+    {
+      "phase": "reversal",
+      "proname": "handle_new_user_subscription",
+      "role": "service_role",
+      "execute": true,
+      "acl_null": false,
+      "config": "{search_path=public}",
+      "type": "acl"
+    },
+    {
+      "phase": "reversal",
+      "proname": "set_subscription_updated_at",
+      "role": "anon",
+      "execute": true,
+      "acl_null": false,
+      "config": null,
+      "type": "acl"
+    },
+    {
+      "phase": "reversal",
+      "proname": "set_subscription_updated_at",
+      "role": "authenticated",
+      "execute": true,
+      "acl_null": false,
+      "config": null,
+      "type": "acl"
+    },
+    {
+      "phase": "reversal",
+      "proname": "set_subscription_updated_at",
+      "role": "postgres",
+      "execute": true,
+      "acl_null": false,
+      "config": null,
+      "type": "acl"
+    },
+    {
+      "phase": "reversal",
+      "proname": "set_subscription_updated_at",
+      "role": "service_role",
+      "execute": true,
+      "acl_null": false,
+      "config": null,
+      "type": "acl"
+    },
+    {
+      "phase": "reversal",
+      "label": "effective grants and all 22 definitions restored",
+      "type": "query"
+    },
+    {
+      "phase": "reversal",
+      "label": "reversal table ACL/RLS and triggers unchanged",
+      "type": "query"
+    },
+    {
+      "phase": "reversal",
+      "label": "signup after reversal",
+      "type": "query"
+    }
+  ],
+  "limitations": [
+    "Native 17.12 single-user mode permitted ACL/path checks but RLS was inactive; discarded RLS outcomes.",
+    "Data API exposure not confirmed; Dashboard requires login and pg_db_role_setting query returned zero rows.",
+    "HTTP SEC19/SEC15-18 pending; SEC18 SQL checked closed-link progress only.",
+    "Committed reversal restores privileges and definitions, not NULL representation of proacl; transaction rollback exact."
+  ]
+}
