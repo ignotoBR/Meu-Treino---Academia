@@ -25,9 +25,16 @@ simulados; sem acesso à produção. A Etapa 1 permanece validada em QA e não i
   B15 continua falha conhecida fora do escopo. Veja etapa2-baseline-results.json
   e etapa2-test-results.json. Node VM com DOM, armazenamento, rede e Supabase
   simulados. Não são testes em Supabase real nem dispositivos nativos.
-- Teste Chromium de interface preparado, mas **não executado**: binário
-  ausente; nenhuma asserção de interface validada. Veja etapa2-browser-results.json.
-  A auditoria deverá executar antes da aprovação definitiva.
+- Tentativa inicial de interface não executada por ausência de binário Chromium.
+- Complementação em 29/12/2026: desenvolvedor executou o script original do
+  candidato `076d214a961053993ceed9b7b635f5e5370d587a` em Windows, Node 26.15.1,
+  NPM 11.21.3, Playwright 1.66.1 e Google Chrome 159.0.8154.59 existente.
+  UI01, UI02, UI03 e UI04: **4/4 aprovados, código de saída 0**. Evidência:
+  `docs/etapa2-browser-results.json` (transcrição do print do PowerShell; JSON
+  original não anexado). UI04 simula perda de rede e recarga, não encerramento
+  do processo ou do SO. Não houve alteração de código nem repetição dos testes
+  de referência ou da Etapa 1. A validação técnica local está completa no
+  escopo solicitado; parecer final da auditoria independente pendente.
 - Execução (raiz do repositório, PowerShell ou terminal):
   `node tests/etapa2-sync.test.cjs`
   Para browser, ambiente descartável com Playwright e Chromium já instalados:
@@ -36,7 +43,8 @@ simulados; sem acesso à produção. A Etapa 1 permanece validada em QA e não i
 - B15 continua conhecido: comando descartado sem janela; não corrigido nesta etapa.
 
 ## Riscos e limites
-SYN-002 parcialmente resolvido até validação de interface; SYN-001 parcialmente
+SYN-002 corrigido e validado em QA no escopo desta etapa, com parecer final da
+ auditoria e implantação em produção pendentes; SYN-001 permanece parcialmente
 resolvido. Persistência física não garantida se navegador/SO purgar os dados,
 armazenamento indisponível não permite confirmar novas operações, e a proteção
 entre abas por comparação de bytes não é uma transação multiaba. Outras ações

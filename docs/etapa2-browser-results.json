@@ -1,11 +1,51 @@
 {
   "date": "2026-12-29",
-  "status": "Não executado",
-  "reason": "Chromium não iniciou: /usr/lib/chromium/chromium não encontrado (exit 127). Nenhuma asserção de interface executada.",
-  "tests": [
-    "UI01",
-    "UI02",
-    "UI03",
-    "UI04"
+  "baseCommit": "6afa797ce7d1a13932a4d6a6c68f9541ee2425c6",
+  "testedCommit": "076d214a961053993ceed9b7b635f5e5370d587a",
+  "method": "Chromium 390x844; DOM e localStorage reais, SDK/servidor simulados; rede interceptada, SW bloqueado.",
+  "environment": {
+    "os": "Windows (PowerShell)",
+    "node": "26.15.1",
+    "npm": "11.21.3",
+    "playwright": "1.66.1",
+    "chrome": "159.0.8154.59",
+    "browser": "Google Chrome existente, headless"
+  },
+  "source": "Transcrição dos resultados individuais e código de saída exibidos na captura do PowerShell enviada pelo desenvolvedor em 29/12/2026; arquivo JSON original não anexado. O campo baseCommit é o valor registrado pelo script; testedCommit identifica a cópia ZIP usada.",
+  "priorAttempt": {
+    "status": "Não executado",
+    "reason": "Chromium não iniciou no ambiente anterior: binário ausente (exit 127)."
+  },
+  "exitCode": 0,
+  "results": [
+    {
+      "id": "UI01",
+      "description": "Tabela: clique real em concluir falha, alerta, retry e recarga",
+      "status": "PASSOU",
+      "detail": ""
+    },
+    {
+      "id": "UI02",
+      "description": "Tabela: edição rejeitada restaura campo e não confirma valor",
+      "status": "PASSOU",
+      "detail": ""
+    },
+    {
+      "id": "UI03",
+      "description": "Uma por vez: formulário mantém rascunho, concluir falha, retry grava dados",
+      "status": "PASSOU",
+      "detail": ""
+    },
+    {
+      "id": "UI04",
+      "description": "Perda de conexão e fechamento: histórico local sobrevive e sincroniza uma vez",
+      "status": "PASSOU",
+      "detail": ""
+    }
+  ],
+  "limitations": [
+    "Recarga de página, não encerramento do processo/OS; falha de rede e Supabase simulados.",
+    "Sem service worker, backend de produção ou execução em Capacitor.",
+    "Não há captura de tráfego independente; isolamento de rede implementado pelo script."
   ]
 }
