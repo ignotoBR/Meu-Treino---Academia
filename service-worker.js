@@ -78,17 +78,27 @@ self.addEventListener('notificationclick', (event) => {
   event.notification.close();
 
   if (event.action === 'complete_set' && data.exId !== undefined) {
-    event.waitUntil(
-      self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
-        if (clients.length > 0) {
-          clients[0].postMessage({
-            type: 'COMPLETE_NEXT_SET',
-            exId: data.exId,
-            setIdx: data.setIdx
-          });
-        }
-      })
-    );
+    event.waitUntil((async () => {
+      // Only an opaque acknowledgement is shared. The target belongs to the
+      // signed-in account's local storage, never to the notification URL.
+      const id = data.commandId;
+      if (id) {
+        try {
+          const cache = await caches.open('treinelo-watch-v1');
+          await cache.put('./watch-' + id, new Response(String(Date.now())));
+          for (const key of await cache.keys()) {
+            const entry = await cache.match(key);
+            if (entry && Date.now() - Number(await entry.text()) > 6 * 3600000) await cache.delete(key);
+          }
+        } catch (_) { /* An open window can still handle the click. */ }
+      }
+      const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      if (!windows.length) return self.clients.openWindow('./');
+      const message = { type: 'COMPLETE_NEXT_SET', exId: data.exId, setIdx: data.setIdx };
+      if (id) {
+        for (const client of windows) client.postMessage({...message, commandId: id});
+      } else windows[0].postMessage(message);
+    })());
     return;
   }
 

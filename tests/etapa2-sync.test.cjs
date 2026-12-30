@@ -44,7 +44,22 @@ async function test(id,description,fn,known=false){try{await fn();results.push({
  await test('B12','Cronômetro mantém prazo após reabertura',async()=>{const f=await fixture('pro');f.run("startTimer(90)");const end=f.run('timer');const g=await fixture('pro',true,f);assert.equal(g.run('timer'),end);});
  await test('B13','Admin: servidor simulado nega acesso e dashboard fica oculto',async()=>{let calls=0;const els={},el=id=>els[id]??={value:'30',innerHTML:'',replaceChildren(){this.innerHTML=''},setAttribute(){}};const ctx=vm.createContext({window:{addEventListener(){},supabase:{createClient:()=>({rpc:async()=>{calls++;return {error:{code:'42501'}}},auth:{getSession:async()=>({data:{session:{user:{id:'fake'}}}}),onAuthStateChange:noop}})}},document:{getElementById:el,querySelectorAll:()=>[]},FormData:class{},confirm:()=>false});const a=fs.readFileSync(path.join(web,'admin.html'),'utf8').split('<script>').pop().split('</script>')[0];vm.runInContext(a,ctx);await wait();await vm.runInContext('load()',ctx);assert(calls>0);assert(els.dashboard.hidden);});
  await test('B14','Personal: reconhecimento do plano (não testa vínculos)',async()=>{const f=await fixture('personal');assert(f.run("isProUser()&&userSubscription.planTier==='personal'"));const g=await fixture('free');assert(!g.run('isProUser()'));});
- await test('B15','Relógio: concluir por notificação sem janela deve preservar comando',async()=>{let handler,task,opened=0;const self={addEventListener:(n,f)=>{if(n==='notificationclick')handler=f},clients:{matchAll:async()=>[],openWindow:()=>opened++}};vm.runInNewContext(fs.readFileSync(path.join(web,'service-worker.js'),'utf8'),{self});handler({notification:{data:{exId:'sup',setIdx:0},close(){}},action:'complete_set',waitUntil:p=>task=p});await task;assert(opened>0,'Comando descartado sem cliente ativo');},true);
+ await test('B15','Relógio: concluir por notificação sem janela deve preservar comando',async()=>{
+  let handler,task,opened=0;
+  const pending=new Map();
+  const caches={open:async()=>({put:async(k,v)=>pending.set(k,v),keys:async()=>[...pending.keys()],match:async k=>pending.get(k)})};
+  const self={addEventListener:(n,f)=>{if(n==='notificationclick')handler=f},clients:{matchAll:async()=>[],openWindow:()=>opened++}};
+  vm.runInNewContext(fs.readFileSync(path.join(web,'service-worker.js'),'utf8'),{self,caches,Response});
+  const click=async data=>{
+   handler({notification:{data,close(){}},action:'complete_set',waitUntil:p=>task=p});
+   await task;
+  };
+  await click({exId:'sup',setIdx:0});
+  assert(opened>0,'Comando descartado sem cliente ativo');
+  await click({exId:'sup',setIdx:0,commandId:'qa'});
+  assert.equal(opened,2);
+  assert(pending.has('./watch-qa'),'Sem registro persistente para recuperar após abrir');
+ });
  await test('B16','Logout volta à tela de acesso',async()=>{const f=await fixture();await f.run('logout()');assert(f.run("currentUser===null&&!by('authScreen').classList.contains('hidden')"));});
  await test('B17','Limite de fichas próprias FREE e benefício pago (cliente)',async()=>{const f=await fixture();assert.equal(f.run('availablePlans()'),1);assert.equal(f.run('availablePlans(true)'),3);const g=await fixture('pro');assert.equal(g.run('availablePlans()'),7);});
  await test('B18','Página PERSONAL: metadados e última página do servidor',async()=>{

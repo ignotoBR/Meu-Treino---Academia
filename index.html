@@ -1832,6 +1832,22 @@ function ptPanel(frame){
         'A nuvem mudou desde a última leitura. As duas cópias estão separadas. Confira os dados em Ajustes.');
     }
 
+    function writeCloud(s, snapshot) {
+      const when = Math.max(Date.now(), (Date.parse(snapshot.stamp) || 0) + 1);
+      const payload = {data: {...snapshot.data, _writeId: snapshot.token},
+        updated_at: new Date(when).toISOString()};
+      // Compara a versão no próprio UPDATE. Uma cópia antiga não tem
+      // autorização para substituir alterações vindas de outro celular.
+      let query;
+      if (snapshot.exists) {
+        query = sb.from('user_workouts').update(payload).eq('user_id', s.id);
+        query = snapshot.stamp === null ? query.is('updated_at', null) : query.eq('updated_at', snapshot.stamp);
+      } else {
+        query = sb.from('user_workouts').insert({user_id: s.id, ...payload});
+      }
+      return query.select('updated_at').maybeSingle();
+    }
+
     // Só uma gravação em andamento. Se houver nova edição enquanto a resposta
     // não chega, a edição mais recente continua pendente e é enviada em seguida.
     async function drainChanges(s) {
@@ -1854,20 +1870,8 @@ function ptPanel(frame){
           }
           const snapshot = s.record;
           if (!persist(s, {...snapshot, attempt: snapshot.token})) return false;
-          const when = Math.max(Date.now(), (Date.parse(snapshot.stamp) || 0) + 1);
-          const payload = {data: {...snapshot.data, _writeId: snapshot.token},
-            updated_at: new Date(when).toISOString()};
           setSyncStatus('syncing', 'Enviando…');
-          // Compara a versão no próprio UPDATE. Uma cópia antiga não tem
-          // autorização para substituir alterações vindas de outro celular.
-          let query;
-          if (snapshot.exists) {
-            query = sb.from('user_workouts').update(payload).eq('user_id', s.id);
-            query = snapshot.stamp === null ? query.is('updated_at', null) : query.eq('updated_at', snapshot.stamp);
-          } else {
-            query = sb.from('user_workouts').insert({user_id: s.id, ...payload});
-          }
-          const {data, error} = await query.select('updated_at').maybeSingle();
+          const {data, error} = await writeCloud(s, snapshot);
           if (!isCurrent(s) || s.storageError) return false;
           if (error) throw error;
           if (!data) { showConflict(s); return false; }
@@ -2142,6 +2146,7 @@ function ptPanel(frame){
         by('loadingScreen').classList.add('hidden');
         by('appShell').classList.remove('hidden');
         markSessionStart();
+        recoverWatchCommand();
         if (window.location.hash && window.location.hash.includes('access_token')) {
           window.history.replaceState(null, '', window.location.pathname);
         }
@@ -2607,11 +2612,75 @@ function ptPanel(frame){
       by('aiWorkoutModal').querySelector('.modal').scrollTop=0;
       by('aiHeading').focus({preventScroll:true});
     }
-    function acceptAITraining() {
+    // As fichas originais continuam ativas até a confirmação da gravação condicional.
+    async function saveAITraining(draft) {
+      const s=draft.account;
+      if(s.sending || s.record.dirty){
+        if(!await pushCloudStateNow())return 'Sincronize as fichas antes de salvar a prévia.';
+      }
+      if(!isCurrent(s) || draft!==aiPreview || s.conflict)return 'Confira a sincronização antes de salvar.';
+      const original=s.record;
+      const next={...state,workouts:[...keepPlans(draft.replace),...draft.plans],
+        activeWorkoutId:draft.plans[0].id,nextWorkoutId:null};
+      const token=draft.writeId ||= uid();
+      if(draft.uncertain && (original.aiAttempt?.token!==token ||
+          JSON.stringify(original.aiAttempt.data)!==JSON.stringify(next)))
+        return 'Os dados mudaram. Atualize o aplicativo antes de substituir as fichas.';
+      const failed='Não foi possível confirmar a gravação. Confira a conexão e tente novamente.';
+      let stamp;
+      if(draft.uncertain){
+        try{
+          const row=await readCloud(s.id);
+          if(row?.data._writeId===token)stamp=row.updated_at;
+          else if(!!row!==original.exists || (row?.updated_at??null)!==original.stamp){
+            if(isCurrent(s))showConflict(s);
+            return 'A nuvem mudou. Confira a sincronização em Ajustes.';
+          }
+        }catch{return failed}
+      }
+      if(!isCurrent(s)||s.record!==original)return failed;
+      if(!stamp){
+        if(!persist(s,{...original,aiAttempt:{token,data:next}})){
+          draft.localFailure=true;
+          return 'Não foi possível salvar neste aparelho. A prévia continua disponível.';
+        }
+        draft.localFailure=false;
+        const staged=s.record;
+        draft.uncertain=true;
+        try{
+          const {data,error}=await writeCloud(s,{...original,data:next,token});
+          if(!error)stamp=data?.updated_at;
+        }catch{/* A leitura abaixo identifica uma resposta perdida. */}
+        if(!stamp){
+          try{
+            const row=await readCloud(s.id);
+            if(row?.data._writeId===token)stamp=row.updated_at;
+            else if(isCurrent(s)&&s.record===staged){
+              draft.uncertain=false;
+              if(!persist(s,original))draft.localFailure=true;
+              if(!!row!==original.exists || (row?.updated_at??null)!==original.stamp)showConflict(s);
+              return 'Gravação não confirmada. Suas fichas foram mantidas. Tente novamente.';
+            }
+          }catch{return failed}
+        }
+        if(!isCurrent(s)||s.record!==staged)return failed;
+      }
+      if(!stamp || !isCurrent(s))return failed;
+      if(!persist(s,{data:next,dirty:false,exists:true,stamp,ids:next.history.map(h=>h.id),token,attempt:null})){
+        draft.localFailure=true;
+        return 'A nuvem gravou o treino. Tente novamente para atualizar este aparelho.';
+      }
+      state=next;
+      hasPendingSync=false;
+      setSyncStatus('ok','☁️ Sincronizado');
+      stopTimer();watchModeActive=false;
+      return '';
+    }
+    async function acceptAITraining() {
       const draft=aiPreview;
       if(aiRequest || !draft || !isCurrent(draft.account))return;
       const {plans,replace,before}=draft;
-      if(sync.conflict || sync.storageError)
+      if(sync.conflict || (sync.storageError && !draft.localFailure))
         return showAIError('Confira a sincronização em Ajustes antes de salvar.');
       if(plans.length>availablePlans(replace))
         return showAIError('Você atingiu o limite de fichas. Libere espaço em Minhas fichas e volte à prévia.');
@@ -2619,7 +2688,15 @@ function ptPanel(frame){
         const warning=before!==JSON.stringify(state.workouts)?'Suas fichas mudaram desde que a prévia foi solicitada. ':'';
         if(!confirm(warning+'Substituir suas fichas próprias e as séries em andamento nelas? As recebidas e o histórico serão mantidos.'))return;
       }
-      if(!storeNewPlans(plans,replace))return showAIError('Não foi possível salvar neste aparelho. A prévia continua disponível.');
+      const job={account:draft.account};
+      aiRequest=job;
+      const panel=by('aiWorkoutModal');
+      panel.inert=true;
+      let failure;
+      try{failure=await saveAITraining(draft)}
+      finally{panel.inert=false;if(aiRequest===job)aiRequest=null}
+      if(!isCurrent(draft.account)||draft!==aiPreview)return;
+      if(failure)return showAIError(failure);
       resetAIView();
       by('aiWorkoutForm').reset();
       closeModal('aiWorkoutModal');
@@ -3502,7 +3579,8 @@ function ptPanel(frame){
 
     async function sendWatchSetNotification(prefix = '') {
       const workout = getActiveWorkout();
-      if (!workout) return;
+      const account=sync;
+      if (!workout || !account) return;
 
       let nextEx = null;
       let nextSetIdx = -1;
@@ -3517,7 +3595,7 @@ function ptPanel(frame){
       }
 
       const reg = await navigator.serviceWorker.ready;
-      if (!reg) return;
+      if (!reg || !isCurrent(account) || getActiveWorkout()!==workout) return;
 
       if (!nextEx) {
         watchModeActive = false;
@@ -3537,6 +3615,15 @@ function ptPanel(frame){
       const body = `Série ${nextSetIdx + 1}/${nextEx.sets.length} • ${s.reps} reps × ${weightText} kg` +
         (needsReps ? ' · Informe as repetições no app.' : '');
 
+      const commandId=uid();
+      if(!needsReps){
+        try{
+          localStorage.setItem(account.key+'_watch',JSON.stringify({
+            commandId,workout:workout.id,exId:nextEx.id,setIdx:nextSetIdx,
+            set:JSON.stringify(s),history:state.history.length,created:Date.now()
+          }));
+        }catch{warnStorage();return}
+      }
       await reg.showNotification(title, {
         body,
         icon: './treinelo-192.png',
@@ -3546,8 +3633,34 @@ function ptPanel(frame){
         actions: needsReps ? [] : [
           { action: 'complete_set', title: '✓ Concluir série' }
         ],
-        data: { exId: nextEx.id, setIdx: nextSetIdx }
+        data: { exId: nextEx.id, setIdx: nextSetIdx, commandId }
       });
+    }
+
+    async function recoverWatchCommand(clickedId) {
+      const account=sync;
+      if(!account || !isCloudLoaded || !isProUser())return;
+      const key=account.key+'_watch';
+      try{
+        const raw=localStorage.getItem(key);
+        if(!raw)return;
+        const cmd=JSON.parse(raw);
+        if(clickedId && clickedId!==cmd.commandId)return;
+        const url='./watch-'+cmd.commandId;
+        const cache=await caches.open('treinelo-watch-v1').catch(()=>null);
+        if(!clickedId && !await cache?.match(url))return;
+        if(!isCurrent(account)||!isCloudLoaded||!isProUser()||localStorage.getItem(key)!==raw)return;
+        const workout=getActiveWorkout();
+        const set=workout?.exercises.find(ex=>ex.id===cmd.exId)?.sets[cmd.setIdx];
+        if(workout?.id===cmd.workout && state.history.length===cmd.history &&
+           Date.now()-cmd.created<SESSION_LIMIT_MS && set && !set.done &&
+           JSON.stringify(set)===cmd.set){
+          if(!toggleSetDone(cmd.exId,cmd.setIdx))return;
+          if(state.timerEnabled===false && watchModeActive)setTimeout(()=>sendWatchSetNotification(),400);
+        }
+        if(localStorage.getItem(key)===raw)localStorage.removeItem(key);
+        await cache?.delete(url);
+      }catch{showToast('Confira a série no aplicativo.')}
     }
 
     if ('serviceWorker' in navigator) {
@@ -3557,6 +3670,7 @@ function ptPanel(frame){
 
       navigator.serviceWorker.addEventListener('message', (event) => {
         if (event.data?.type === 'COMPLETE_NEXT_SET') {
+          if(event.data.commandId)return recoverWatchCommand(event.data.commandId);
           const { exId, setIdx } = event.data;
           const set=getActiveWorkout()?.exercises.find(ex=>ex.id===exId)?.sets[setIdx];
           if(!isProUser() || !isCloudLoaded || !set || set.done) return;
