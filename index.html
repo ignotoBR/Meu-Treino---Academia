@@ -2651,6 +2651,8 @@ function ptPanel(frame){
       const own=privateCount(retained);
       const payload=buildWorkoutRequest(Number(form.elements.days.value),Number(form.elements.planCount?.value),own);
       payload.receivedCount=retained.length-own;
+      payload.replaceOwn=replace;
+      payload.existingIds=state.workouts.map(w=>String(w.id));
         if(aiPreview && aiPreview.replace===replace && aiPreview.before===JSON.stringify(state.workouts)
            && JSON.stringify(payload)===JSON.stringify(aiPreview.payload))return showAIPreview();
       const {trainingDays:days,workoutCount:count}=payload;
@@ -2669,6 +2671,10 @@ function ptPanel(frame){
       lockAIGeneration(true);
       let errorMessage='';
       try {
+        if((account.record?.dirty || account.sending) && !await pushCloudStateNow())
+          return showAIError('Sincronize as fichas antes de gerar.');
+        if(!isCurrent(account) || aiRequest!==job || account.conflict || account.storageError ||
+           account.record?.dirty || before!==JSON.stringify(state.workouts))return;
         const {data,error}=await sb.functions.invoke('generate-workout',{body:payload});
         let info=data;
         if(error?.context?.json) {
