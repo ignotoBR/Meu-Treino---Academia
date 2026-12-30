@@ -2691,7 +2691,7 @@ function ptPanel(frame){
         }
         if(error || info?.error) {
           const known=['AI_COOLDOWN','AI_DAY_LIMIT','AI_MONTH_LIMIT','AI_TRIAL_EXHAUSTED','AI_BUSY','PLAN_LIMIT','INVALID_INPUT','INVALID_PLAN','ABORT','BUSY','AUTH','UPSTREAM','AI_PLAN_CHANGED'];
-          errorMessage=info?.code==='PLAN_LIMIT'?'Seu plano não permite esse rodízio. Confira suas fichas.':known.includes(info?.code)?info.error:'Não foi possível gerar uma prévia. Confira sua conexão e tente novamente.';
+          errorMessage=info?.code==='SYNC_REQUIRED'?'Sincronize suas fichas antes de gerar.':info?.code==='PLAN_LIMIT'?'Seu plano não permite esse rodízio. Confira suas fichas.':known.includes(info?.code)?info.error:'Não foi possível gerar uma prévia. Confira sua conexão e tente novamente.';
           if(!info?.subscription && !known.includes(info?.code) && navigator.onLine!==false)await loadUserSubscription(account.id);
           return;
         }
