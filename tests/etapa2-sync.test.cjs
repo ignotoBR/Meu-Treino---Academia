@@ -47,7 +47,13 @@ async function test(id,description,fn,known=false){try{await fn();results.push({
  await test('B15','Relógio: concluir por notificação sem janela deve preservar comando',async()=>{let handler,task,opened=0;const self={addEventListener:(n,f)=>{if(n==='notificationclick')handler=f},clients:{matchAll:async()=>[],openWindow:()=>opened++}};vm.runInNewContext(fs.readFileSync(path.join(web,'service-worker.js'),'utf8'),{self});handler({notification:{data:{exId:'sup',setIdx:0},close(){}},action:'complete_set',waitUntil:p=>task=p});await task;assert(opened>0,'Comando descartado sem cliente ativo');},true);
  await test('B16','Logout volta à tela de acesso',async()=>{const f=await fixture();await f.run('logout()');assert(f.run("currentUser===null&&!by('authScreen').classList.contains('hidden')"));});
  await test('B17','Limite de fichas próprias FREE e benefício pago (cliente)',async()=>{const f=await fixture();assert.equal(f.run('availablePlans()'),1);assert.equal(f.run('availablePlans(true)'),3);const g=await fixture('pro');assert.equal(g.run('availablePlans()'),7);});
- await test('B18','Página PERSONAL: filtro/paginação local em 208 resumos sintéticos',async()=>{const s=fs.readFileSync(path.join(web,'personal.html'),'utf8');const code=s.slice(s.indexOf('function personalMatch('),s.indexOf('function personalRow('));const c=vm.createContext({norm:v=>String(v).toLowerCase(),shortName:v=>v,personalPageSize:10});vm.runInContext(code,c);const r=vm.runInContext("personalSlice(Array.from({length:208},(_,i)=>({h:{workoutName:'Ficha A'},date:new Date(),month:'x'})),{query:'',month:'',page:20,messages:false})",c);assert.equal(r.total,208);assert.equal(r.pages,21);assert.equal(r.items.length,8);});
+ await test('B18','Página PERSONAL: metadados e última página do servidor',async()=>{
+  const s=fs.readFileSync(path.join(web,'personal.html'),'utf8');
+  const c=vm.createContext({personalPageSize:5});
+  vm.runInContext(s.slice(s.indexOf('function serverPage('),s.indexOf('function personalRow(')),c);
+  const r=c.serverPage({total:208,page:41,count:3},[1,2,3]);
+  assert.equal(r.pages,42);assert.equal(r.start,205);assert.equal(r.items.length,3);
+ });
  await test('B19','Conquista primeiro treino é registrada no resumo',async()=>{const f=await fixture();f.run("toggleSetDone('sup',0);finishWorkout()");assert(f.run("achievements(state.history).find(x=>x.label==='Primeiro passo').earned"));});
  await test('B20','Conflito entre cópia local e nuvem evita sobrescrever versão remota',async()=>{const f=await fixture();f.run("toggleSetDone('sup',0)");const o=JSON.parse(f.ls.getItem('fixtureCloud'));o.updated_at='2026-12-28T00:00:00.000Z';f.ls.setItem('fixtureCloud',JSON.stringify(o));await f.run('pushCloudStateNow()');assert(f.run('!!sync.conflict'));assert.equal(JSON.parse(f.ls.getItem('fixtureCloud')).updated_at,o.updated_at);});
  // Falhas injetadas especificamente no envelope de treino, não no backend simulado.

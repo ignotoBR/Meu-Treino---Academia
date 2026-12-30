@@ -946,7 +946,7 @@ function confirmAction(title,txt,cta,action,danger=false){
 }
 function commitAction(){const go=dialogAction;closeSheet();go?.()}
 function hero(p){
- const seen=canSee(p),lastWeek=weekly(p),n=lastWeek.length
+ const seen=canSee(p),lastWeek=weekly(p),n=total(lastWeek,d=>d.n)
  return `<section class="hero">
  ${wave}${avatar(p,86)}
  <div class="grow"><div class="status">${icon(activeLink(p)?'done':p.link==='waiting'?'watch':'lock',16)} ${activeLink(p)?(personal()?'Vínculo ativo':'Meu personal'):p.link==='waiting'?'Convite pendente':'Treino independente'}</div>
@@ -1076,14 +1076,17 @@ function saveExercise(ev){
 }
 
 
-function weekly(p){return visibleHistory(p).filter(h=>h.time>=new Date(new Date(daysAgo(6)).setHours(0,0,0,0)).getTime())}
+function weekly(p){return p.history?p.feed.week:[]}
 function progress(p){
- const h=weekly(p),records=visibleHistory(p)
- const days=Array.from({length:7},(_,i)=>{const t=daysAgo(6-i),found=h.filter(x=>dateKey(x.time)===dateKey(t));return {time:t,n:total(found,x=>x.sets)}})
+ const h=weekly(p)
+ const days=Array.from({length:7},(_,i)=>{
+  const time=daysAgo(6-i),day=dateKey(time).split('/').reverse().join('-')
+  return {time,n:h.find(d=>d.day===day)?.sets||0}
+ })
  const max=Math.max(1,...days.map(d=>d.n))
  return `<div class="card stack pad">
  <div class="between"><h3>Últimos 7 dias</h3><small>${shortDate(days[0].time)} a ${shortDate(Date.now())}</small></div>
- <div class="stats">${[[h.length,'Treinos'],[total(h,a=>a.sets),'Séries'],[fmt(total(h,a=>a.volume)),'Volume (kg)']].map(([n,t])=>`<div><b>${n}</b><small>${t}</small></div>`).join('')}</div>
+ <div class="stats">${[[total(h,a=>a.n),'Treinos'],[total(h,a=>a.sets),'Séries'],[fmt(total(h,a=>a.volume)),'Volume (kg)']].map(([n,t])=>`<div><b>${n}</b><small>${t}</small></div>`).join('')}</div>
  <div class="weekGrid">${days.map(d=>`<div><div class="bar"><span style="height:${d.n/max*100}%"></span></div><b>${d.n}</b><small>${['dom','seg','ter','qua','qui','sex','sáb'][new Date(d.time).getDay()]}</small></div>`).join('')}</div>
  <small class="center">Séries concluídas por dia</small></div>
  `
@@ -1101,7 +1104,7 @@ const activeLink=p=>p.link==='active'
 const people=()=>links.filter(p=>p.owner===personal())
 const incoming=p=>p.plans.filter(f=>f.sent||f.archivePending&&!api.stored?.(f.id))
 const canSee=p=>!!p.share&&Array.isArray(p.history)
-const visibleHistory=p=>p.history||[]
+
 function setBusy(b){
  busy=b;api.busy(b)
  by('app').inert=b;by('head').inert=b
@@ -1134,6 +1137,7 @@ async function fetchLinks(){
  lastLoad=Date.now()
 }
 function resetView(){
+ clearTimeout(searchTimer);sessionRequest++
  edit=null;window.ptEditing=false;query='';page='plans';listFilter=freshList();closeSheet()
 }
 async function refresh(message=''){
@@ -1416,24 +1420,9 @@ function formText(title,placeholder,max,content=''){
 const personalPageSize=5;
 const freshList=()=>({month:'',messages:false,search:false,query:'',page:0});
 let listFilter=freshList();
-function personalMatch(row,query){
- const {h,date}=row,f=h.feedback;
- return norm([shortName(h.workoutName),h.workoutName,date.toLocaleDateString('pt-BR'),f?.rating,f?.text,f?.reply,
-  h.names].filter(Boolean).join(' ')).includes(query)
-}
-function personalSlice(rows,filter){
- const q=norm(filter.query);
- const inMonth=filter.month?rows.filter(r=>r.month===filter.month):rows;
- const found=q?inMonth.filter(r=>personalMatch(r,q)):inMonth;
- const chats=found.filter(r=>r.conversation);
- const matches=filter.messages?chats:found;
- if(filter.messages){
-  const recent=r=>Date.parse(r.h.feedback.replied||r.h.feedback.at)||+r.date;
-  matches.sort((a,b)=>recent(b)-recent(a))
- }
- const total=matches.length,pages=Math.max(1,Math.ceil(total/personalPageSize));
- const page=Math.min(pages-1,Math.max(0,filter.page)),start=page*personalPageSize;
- return {total,pages,page,start,count:chats.length,items:matches.slice(start,start+personalPageSize)}
+function serverPage(feed,items){
+ const {total,page,count}=feed
+ return {items,total,page,count,pages:Math.max(1,Math.ceil(total/personalPageSize)),start:page*personalPageSize}
 }
 function personalRow({h,index,date}){
  const f=h.feedback,status=f?(f.reply?(personal()?'Respondida':'Ver resposta'):(personal()?'Responder':'Enviada')):(personal()||!student()?.share?'':'Avaliar');
@@ -1467,32 +1456,46 @@ function personalPage(page){
 function chatLabel(count){
  return `${icon('message',17)} ${personal()?'A responder':'Mensagens'} <span>${count}</span>`
 }
-function updatePersonalList(){
- const root=by('personalList');
- if(!root)return;
- const page=personalSlice(personalRows(),listFilter);
- const messageBtn=by('filterChats');
- if(messageBtn){
-  messageBtn.setAttribute('aria-pressed',String(listFilter.messages));
-  messageBtn.innerHTML=chatLabel(page.count)
+let sessionRequest=0,searchTimer
+async function updatePersonalList(){
+ const p=student(),root=by('personalList'),revision=p?.feed?.revision
+ if(!root||!p)return false
+ root.textContent='Consultando treinos…'
+ try{
+  if(!await readProgress(p)||!root.isConnected)return false
+  if(p.feed.revision!==revision){render();return true}
+  const btn=by('filterChats')
+  if(btn){
+   btn.setAttribute('aria-pressed',String(listFilter.messages))
+   btn.innerHTML=chatLabel(p.feed.count)
+  }
+  root.innerHTML=personalPage(serverPage(p.feed,personalRows()))
+  return true
+ }catch(e){
+  if(root.isConnected)root.innerHTML='<button class="text" onclick="updatePersonalList()">Tentar novamente</button>'
+  failure(e)
+  return false
  }
- root.innerHTML=personalPage(page);
 }
-function turnPage(delta){
- listFilter.page+=delta;
- updatePersonalList();
- const top=by('trainingFilters');
- if(top?.getBoundingClientRect().top<0)top.scrollIntoView({block:'start'});
- const id=delta>0?'nextSessions':'prevSessions',alt=delta>0?'prevSessions':'nextSessions';
- const target=by(id);
- (target?.disabled?by(alt):target)?.focus({preventScroll:true})
+async function turnPage(delta){
+ listFilter.page+=delta
+ if(!await updatePersonalList())return
+ const top=by('trainingFilters')
+ if(top?.getBoundingClientRect().top<0)top.scrollIntoView({block:'start'})
+ const id=delta>0?'nextSessions':'prevSessions',alt=delta>0?'prevSessions':'nextSessions'
+ const target=by(id),next=target?.disabled?by(alt):target
+ next?.focus({preventScroll:true})
 }
 function filterPersonal(key,value){
- listFilter[key]=value;listFilter.page=0;
- updatePersonalList()
+ listFilter[key]=value;listFilter.page=0
+ clearTimeout(searchTimer)
+ sessionRequest++
+ if(key==='query')searchTimer=setTimeout(updatePersonalList,250)
+ else updatePersonalList()
 }
-function clearPersonalFilters(){
- listFilter=freshList();render();by('monthSessions')?.focus({preventScroll:true})
+async function clearPersonalFilters(){
+ listFilter=freshList()
+ if(await updatePersonalList()){render();by('monthSessions')?.focus({preventScroll:true})}
 }
 function toggleSearch(){
  listFilter.search=!listFilter.search;
@@ -1506,11 +1509,10 @@ function toggleSearch(){
 }
 function personalFeed(rows){
  const title=personal()?'Treinos do aluno':'Meus treinos';
- if(!rows.length)return `<p class="hint">${personal()?'O aluno ainda não finalizou uma ficha sua.':'Finalize uma ficha deste personal para avaliar o treino.'}</p>`;
- const months=[...new Set(rows.map(r=>r.month))];
- if(listFilter.month&&!months.includes(listFilter.month))listFilter=freshList();
- const showFilters=rows.length>personalPageSize||months.length>1||rows.some(r=>r.h.feedback)||listFilter.search;
- const page=personalSlice(rows,listFilter);
+ const feed=student().feed,months=feed.months
+ if(!months.length)return `<p class="hint">${personal()?'O aluno ainda não finalizou uma ficha sua.':'Finalize uma ficha deste personal para avaliar o treino.'}</p>`
+ const showFilters=feed.total>personalPageSize||months.length>1||rows.some(r=>r.h.feedback)||listFilter.search||listFilter.messages||listFilter.month
+ const page=serverPage(feed,rows)
  return `<section class="trainingFeed" aria-label="${title}">
   <div class="between"><h2>${title}</h2>
    ${showFilters?`<button class="findButton" id="openFind" aria-label="${listFilter.search?'Fechar busca':'Buscar treinos'}" aria-controls="findSessions" aria-expanded="${listFilter.search}" onclick="toggleSearch()">${icon(listFilter.search?'close':'search',20)}</button>`:''}
@@ -1518,7 +1520,7 @@ function personalFeed(rows){
   ${showFilters?`<div id="trainingFilters" class="trainingFilters">
    <select id="monthSessions" class="picker" aria-label="Mês dos treinos" onchange="filterPersonal('month',this.value)">
     <option value="">Todos os meses</option>
-    ${months.map(m=>`<option value="${m}" ${listFilter.month===m?'selected':''}>${shortMonthLabel(+m)}</option>`).join('')}
+    ${months.map(m=>`<option value="${html(m)}" ${listFilter.month===m?'selected':''}>${shortMonthLabel(historyMonth(new Date(m+'-01T12:00:00')))}</option>`).join('')}
    </select>
    <button class="chatFilter" aria-pressed="${listFilter.messages}" id="filterChats" onclick="filterPersonal('messages',!listFilter.messages)">${chatLabel(page.count)}</button>
   </div>
@@ -1587,12 +1589,31 @@ function progressPanel(p){
  const sharing=!personal()?`<div class="card pad row"><div class="grow"><h3>Compartilhar progresso</h3><small>${p.share?'Apenas treinos e mensagens deste vínculo.':'O personal não consegue ver seu histórico nem as mensagens.'}</small></div><button role="switch" class="switch" aria-label="Compartilhar progresso" aria-checked="${p.share}" onclick="toggleShare()"></button></div>`:''
  return sharing+(personal()?progress(p):'')+personalFeed(personalRows())
 }
-async function readProgress(p){
- const rows=await api.call('sessions',{link:p.id})
- if(document.hidden||p!==student())return
- p.history=rows.map(h=>({...h,time:Date.parse(h.date),sets:Number(h.sets)||0,volume:Number(h.volume)||0,
+async function readProgress(p,focus){
+ const seq=++sessionRequest,filter=listFilter
+ const current=()=>seq===sessionRequest&&!document.hidden&&p===student()&&filter===listFilter&&page==='progress'
+ const args={link:p.id,version:2,page:filter.page,month:filter.month,query:filter.query,
+  messages:filter.messages,zone:Intl.DateTimeFormat().resolvedOptions().timeZone,
+  focus:focus?sessionArgs(p,focus):undefined}
+ let feed
+ try{feed=await api.call('sessions',args)}catch(e){if(!current())return false;throw e}
+ if(!current())return false
+ if(feed?.version!==2||!Array.isArray(feed.items)||feed.items.length>personalPageSize)
+  throw Error('Atualize o painel para consultar o histórico paginado.')
+ if(filter.month&&!feed.months.includes(filter.month)){
+  filter.month='';filter.page=0
+  return readProgress(p)
+ }
+ if(args.page&&p.feed&&feed.revision!==p.feed.revision){
+  filter.page=0
+  toast('Histórico atualizado. Voltamos à primeira página.')
+  return readProgress(p)
+ }
+ filter.page=feed.page
+ p.feed=feed
+ p.history=feed.items.map(h=>({...h,time:Date.parse(h.date),sets:Number(h.sets)||0,volume:Number(h.volume)||0,
   workoutName:h.title,completedSets:Number(h.sets)||0,totalVolume:Number(h.volume)||0}))
-  .filter(h=>Number.isFinite(h.time)).sort((a,b)=>b.time-a.time)
+ return true
 }
 function loadProgress(p){
  perform(async()=>{await readProgress(p);render()})
@@ -1606,7 +1627,7 @@ async function focusWorkout(){
  if(!p){picked=people()[0]?.id||'';render();toast('O vínculo desta ficha não está mais ativo.');return}
  picked=p.id;page='progress';listFilter=freshList()
  render()
- await readProgress(p)
+ await readProgress(p,target)
  render()
  const h=p.history?.find(h=>h.id===target.id&&h.pid===target.pid&&h.date===target.date)
  if(h)await openThread(p,h)
@@ -1638,7 +1659,8 @@ function startPanel(){
 }
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){
-  for(const p of links)delete p.history
+  sessionRequest++;clearTimeout(searchTimer)
+  for(const p of links){delete p.history;delete p.feed}
   if(!edit&&page==='progress'){
    if(by('sheet').open&&!window.ptEditing)closeSheet()
    const editing=window.ptEditing
