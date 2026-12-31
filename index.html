@@ -337,6 +337,8 @@ a{color:var(--accent)}.danger{color:var(--danger)!important}#toast{z-index:80;po
 .auth-brand p,.auth-footer,.auth-divider,.google-loading-hint{color:var(--muted);font-size:13px;text-align:center}
 .google-btn-wrap{display:grid;justify-items:center;overflow:hidden;min-height:40px;align-items:center}
 .auth-footer{margin-top:18px;font-size:12px}.auth-divider{display:flex;align-items:center;gap:10px;margin:16px 0}
+.legalLinks{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin-top:8px}
+.legalLinks a{padding:6px 0;font-size:14px;text-underline-offset:3px}
 .auth-divider:before,.auth-divider:after{content:"";height:1px;flex:1;background:var(--line)}
 .auth-tabs{display:flex;background:var(--field);padding:4px;border-radius:13px;margin-bottom:17px}
 .auth-tab{flex:1;color:var(--muted);font-size:14px;border-radius:10px;min-height:39px}
@@ -937,6 +939,11 @@ details[open].expandGain>summary svg,details[open].coachSets summary svg{transfo
 
       <div class="auth-footer">
         Com internet, seus treinos são sincronizados com sua conta.
+        <nav class="legalLinks" aria-label="Privacidade e conta">
+          <a href="./privacidade.html" target="_blank" rel="noopener noreferrer">Política de Privacidade</a>
+          <a href="./termos.html" target="_blank" rel="noopener noreferrer">Termos de Uso</a>
+          <a href="./excluir-conta.html" target="_blank" rel="noopener noreferrer">Excluir minha conta</a>
+        </nav>
       </div>
     </div>
   </div>
@@ -2113,8 +2120,36 @@ function ptPanel(frame){
       setLocalAlert('Enviamos um link de recuperação para o seu e-mail. Abra-o para definir uma nova senha.', 'info');
     }  
 
+    function accountPendingNotice() {
+      if(sync?.storageError)return 'Houve erro de armazenamento. Alterações em memória podem não ter sido gravadas.';
+      if(sync?.record?.aiAttempt)return 'Há uma gravação de IA sem confirmação. Confira a nuvem ao retornar à conta.';
+      if(sync?.record?.dirty || hasPendingSync)return 'Há alterações locais pendentes. Volte à mesma conta neste aparelho para sincronizar. Não limpe o armazenamento.';
+      return '';
+    }
+
+    // Uma troca externa de identidade não pode manter a tela anterior aberta,
+    // mesmo se a cópia local estiver com erro. Nunca enviar com a nova sessão.
+    function isolateAccountChange() {
+      const notice=accountPendingNotice();
+      const editing=by('ptFrame')?.contentWindow?.ptEditing;
+      clearTimeout(saveDebounceTimer);
+      clearInterval(interval);
+      watchModeActive=false;
+      sync=null;
+      currentUser=null;
+      isCloudLoaded=false;
+      by('appShell').classList.add('hidden');
+      ptClose(true);
+      hide();
+      for(const id of ['screen','top','timebar','toast'])by(id).replaceChildren();
+      document.querySelectorAll('.modal-backdrop.open').forEach(m=>m.classList.remove('open'));
+      if(notice || editing)alert([notice,editing?'Há edição do Personal sem confirmação.':''].filter(Boolean).join(' '));
+      location.reload();
+    }
+
     async function enterApp(user) {
       if (!user) return;
+      if(currentUser && currentUser.id!==user.id)return isolateAccountChange();
       if (currentUser && currentUser.id === user.id) return;
       if (enteringUserId === user.id) return;
       enteringUserId = user.id;
@@ -2156,11 +2191,13 @@ function ptPanel(frame){
     }
 
     async function logout() {
-      ptClose(true);ptMark(0);
+      if(by('ptFrame')?.contentWindow?.ptEditing && !confirm('Sair e descartar a edição do Personal ainda não salva?'))return;
       if (hasPendingSync && currentUser) {
         await pushCloudStateNow();
       }
       if (sync?.storageError && !confirm('A última alteração não foi salva. Sair mesmo assim?')) return;
+      const notice=accountPendingNotice();
+      ptClose(true);ptMark(0);
       try {localStorage.removeItem('meu_treino_session_start');} catch (_) {}
       sync = null;
       stopTimer();
@@ -2186,9 +2223,11 @@ function ptPanel(frame){
       isCloudLoaded = false;
 
       document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+      let globalConfirmed=false;
       if (sb) {
         try {
           const { error } = await sb.auth.signOut({ scope: 'global' });
+          globalConfirmed=!error;
           if (error && (error.status === 403 || /forbidden|session/i.test(error.message || ''))) {
             await sb.auth.signOut({ scope: 'local' });
           }
@@ -2209,7 +2248,11 @@ function ptPanel(frame){
       document.getElementById('loadingScreen').classList.add('hidden');
       document.getElementById('authScreen').classList.remove('hidden');
       switchAuthMode('login');
+      if(!globalConfirmed){
+        showAuthAlert(['Saída global não confirmada. A sessão pode continuar ativa. Reconecte-se e confira a conta antes de compartilhar o aparelho.',notice].filter(Boolean).join(' '));
+      }else if(notice)showAuthAlert(notice,'info');
       initGoogleSignIn();
+      return globalConfirmed;
     }
 
     async function handleChangePassword(e) {
@@ -3703,8 +3746,8 @@ function ptPanel(frame){
          if (isCloudLoaded && hasPendingSync && typeof pushCloudStateNow === 'function') await pushCloudStateNow();
        } catch (_) {}
        localStorage.removeItem('meu_treino_session_start');
-       await logout();
-       if (!currentUser) showToast('Sessão encerrada após 6h. Entre novamente para verificar a sincronização.');
+       const confirmed=await logout();
+       if (confirmed && !currentUser) showToast('Sessão encerrada após 6h. Entre novamente para verificar a sincronização.');
      }
    }
   
@@ -5964,6 +6007,39 @@ function changeBillingPeriod(annual){
  by('planRows').innerHTML=planRows(annual)
 }
 
+function reviewAccountRemoval(){
+ const account=sync
+ if(!account||!isCurrent(account))return
+ const pending=accountPendingNotice()
+ sheet('Excluir minha conta',`<div class="stack">
+  <p>O pedido de exclusão ainda não está disponível. Você pode consultar os registros da sua conta sem alterá-los.</p>
+  <p>A exclusão definitiva pode impedir a recuperação de fichas, histórico e mensagens. Vínculos, recibos e dados de terceiros exigem tratamento próprio.</p>
+  ${pending?`<p class="danger" role="alert">${html(pending)}</p>`:''}
+  <p id="accountReviewResult" role="status">Os dados deste aparelho podem diferir da nuvem.</p>
+  <button type="button" class="btn soft" onclick="loadAccountReview(this)">Consultar meus registros na nuvem</button>
+  <a href="./excluir-conta.html" target="_blank" rel="noopener noreferrer">Como funciona a exclusão</a>
+  <button type="button" class="btn" onclick="hide()">Voltar aos Ajustes</button>
+ </div>`)
+}
+async function loadAccountReview(button){
+ const account=sync,output=by('accountReviewResult')
+ if(!account||!isCurrent(account)||!output||button.disabled)return
+ const current=()=>isCurrent(account)&&output.isConnected&&button.isConnected
+ button.disabled=true
+ output.textContent='Conferindo sua sessão…'
+ try{
+  const {data:identity,error:authError}=await sb.auth.getUser()
+  if(!current())return
+  if(authError||identity?.user?.id!==account.id)throw Error()
+  const {data:summary,error}=await sb.rpc('treinelo_account_review')
+  if(!current())return
+  if(error||summary?.subject!==account.id||summary.reviewOnly!==true)throw Error()
+  const count=n=>Number.isSafeInteger(n)&&n>=0?n:'indisponível'
+  output.textContent=`Fichas ativas: ${count(summary.workouts)}. Treinos no histórico: ${count(summary.history)}. Vínculos ativos: ${count(summary.relationships)}. Recibos: ${count(summary.receipts)}. Nenhum pedido foi enviado.`
+ }catch{
+  if(current())output.textContent='Consulta indisponível. Confira sua conexão e sessão. Nenhum pedido foi enviado.'
+ }finally{if(current())button.disabled=false}
+}
 function settings(){
  const pro=isProUser(),user=currentUser, google=user.app_metadata?.provider==='google'
  const name=user.user_metadata?.full_name||user.user_metadata?.name||user.email?.split('@')[0]||'Minha conta'
@@ -5989,6 +6065,11 @@ function settings(){
  <div class="pair"><button class="btn" id="refreshPlanBtn" onclick="refreshSubscriptionNow()">Atualizar plano</button>
  <button class="btn" onclick="logout()">Sair da conta</button></div>
  ${google?'':`<button class="text" id="changePasswordBtn" onclick="openModal('passwordModal')">Alterar senha</button>`}</section>
+ <section class="card list" aria-label="Privacidade e conta">
+ <a class="pref" href="./privacidade.html" target="_blank" rel="noopener noreferrer">Política de Privacidade ${icon('right')}</a>
+ <a class="pref" href="./termos.html" target="_blank" rel="noopener noreferrer">Termos de Uso ${icon('right')}</a>
+ <button class="pref danger" type="button" onclick="reviewAccountRemoval()"><span>Excluir minha conta<small>Consulta de dados · Exclusão em preparação</small></span>${icon('right')}</button>
+ </section>
  <section class="card pad stack"><h3>Personal</h3><p class="sub">${isPersonalUser()?'Crie fichas para os alunos ou receba treinos do seu personal.':'Receba fichas com um código de convite. Para gerenciar alunos, use o plano PERSONAL.'}</p><button class="btn soft" onclick="ptOpen()">${icon('people')} Abrir área Personal</button></section>
  <section class="card pad stack"><h3>Histórico em planilha${badge}</h3><p class="sub">Para abrir no Google Planilhas ou no Excel, use .xlsx. Repetições em branco indicam que o total não foi registrado.</p>
  <button class="btn primary" onclick="exportHistoryCSV('xlsx')">Exportar planilha (.xlsx)</button>
@@ -6144,18 +6225,13 @@ function settings(){
       }
 
       sb.auth.onAuthStateChange((event, session) => {
-        if(event==='SIGNED_OUT'||(currentUser&&session?.user&&currentUser.id!==session.user.id))ptClose(true)
-        if (event==='SIGNED_OUT' && currentUser && sync && !sync.storageError) {
-          by('appShell').classList.add('hidden');
-          location.reload();
-          return;
-        }
+        if(currentUser && sync && (event==='SIGNED_OUT' ||
+            (session?.user && currentUser.id!==session.user.id)))return isolateAccountChange();
         if (!session?.user) return;
         setTimeout(async () => {
           if (event === 'INITIAL_SESSION') return;
           if (currentUser && currentUser.id !== session.user.id) {
-            location.reload();
-            return;
+            return isolateAccountChange();
           }
           await enterApp(session.user);
           if (event === 'PASSWORD_RECOVERY') {
