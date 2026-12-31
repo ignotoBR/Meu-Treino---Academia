@@ -2186,6 +2186,7 @@ function ptPanel(frame){
         by('loadingScreen').classList.add('hidden');
         by('appShell').classList.remove('hidden');
         recoverWatchCommand();
+        if(qaDeletion && location.hash==='#exclusao')reviewAccountRemoval();
         if (window.location.hash && window.location.hash.includes('access_token')) {
           window.history.replaceState(null, '', window.location.pathname);
         }
@@ -2194,8 +2195,66 @@ function ptPanel(frame){
       }
     }
 
-    // Somente para o futuro consumidor de comprovantes verificados pelo servidor.
-    // Sem ligação à interface ou ao fluxo de consulta de impacto.
+    const qaDeletion=location.hostname==='127.0.0.1' && !!document.querySelector('meta[name="treinelo-qa"]');
+    const trackingKey='treinelo_qa_delete';
+    async function deletionAPI(action,input,token){
+      if(!qaDeletion)throw Error();
+      const response=await fetch('/qa/'+action,{method:'POST',cache:'no-store',redirect:'error',
+        headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},
+        body:JSON.stringify(input)});
+      if(!response.ok)throw Error();
+      return response.json();
+    }
+    async function checkDeletion(){
+      const job=JSON.parse(localStorage.getItem(trackingKey)||'null');
+      if(!qaDeletion||!job)return;
+      try{
+        const receipt=await deletionAPI('status',job);
+        if(receipt.subject!==job.subject||receipt.requestId!==job.requestId)throw Error();
+        if(receipt.status!=='completed'){
+          alert('Protocolo '+job.requestId+' — '+(receipt.status==='unconfirmed'?'envio não confirmado. Confira antes de repetir.':'processamento pendente.'));
+          return;
+        }
+        const active=await sb.auth.getSession();
+        if(active.error||active.data.session&&active.data.session.user.id!==job.subject||
+           currentUser&&currentUser.id!==job.subject)throw Error();
+        if(currentUser)await logout();
+        if((await sb.auth.getSession()).data.session||!await clearDeletedAccount(job.subject,receipt))throw Error();
+        localStorage.removeItem(trackingKey);
+        alert('Exclusão confirmada. Dados locais da conta removidos neste navegador.');
+      }catch{alert('Verificação ou limpeza pendente. Tente acompanhar novamente.')}
+    }
+    async function submitDeletion(button){
+      const owner=currentUser?.id, account=sync;
+      if(!qaDeletion||!owner||!account||button.disabled)return;
+      button.disabled=true;
+      try{
+        const password=by('deletePassword').value;
+        by('deletePassword').value='';
+        if(!password||by('deleteWord').value!=='EXCLUIR')throw Error();
+        if(!confirm('Excluir definitivamente a conta, inclusive os dados locais não sincronizados? Esta ação é irreversível.'))return;
+        const {data:{session}}=await sb.auth.getSession();
+        if(session?.user.id!==owner||!isCurrent(account))throw Error();
+        const job=await deletionAPI('proof',{password},session.access_token);
+        if(job.subject!==owner||!isCurrent(account))throw Error();
+        const previous=JSON.parse(localStorage.getItem(trackingKey)||'null');
+        if(previous&&(previous.subject!==owner||(await deletionAPI('status',previous)).status!=='unconfirmed'))throw Error();
+        if(!isCurrent(account))throw Error();
+        localStorage.setItem(trackingKey,JSON.stringify(job));
+        const accepted=await deletionAPI('confirm',{requestId:job.requestId,confirmation:'EXCLUIR'},session.access_token);
+        if(accepted.subject!==owner)throw Error();
+        localStorage.setItem(trackingKey,JSON.stringify(accepted));
+        await checkDeletion();
+      }catch{alert('Não foi possível confirmar. Confira a senha e acompanhe o protocolo antes de tentar novamente.')}
+      finally{button.disabled=false}
+    }
+    if(qaDeletion){
+      const track=document.createElement('button');
+      track.className='btn soft';
+      track.textContent='Acompanhar exclusão neste aparelho';
+      track.onclick=checkDeletion;
+      document.querySelector('.auth-footer').append(track);
+    }
     async function clearDeletedAccount(owner, receipt) {
       if(!owner || receipt?.subject!==owner || receipt.status!=='completed' ||
          !receipt.requestId || currentUser || sync) return false;
@@ -6016,7 +6075,11 @@ function reviewAccountRemoval(){
  if(!account||!isCurrent(account))return
  const pending=accountPendingNotice()
  sheet('Excluir minha conta',`<div class="stack">
-  <p>O pedido de exclusão ainda não está disponível. Você pode consultar os registros da sua conta sem alterá-los.</p>
+  ${qaDeletion?`<p>QA local · A exclusão é irreversível. Você perderá fichas próprias, histórico e dados não sincronizados. Vínculos e convites serão encerrados. Fichas aceitas e históricos de terceiros serão preservados. Pode haver conservação legal. Assinaturas externas não são canceladas automaticamente.</p>
+  <label>Senha atual<input type="password" autocomplete="current-password" class="form-control" id="deletePassword"></label>
+  <label>Digite EXCLUIR<input class="form-control" id="deleteWord"></label>
+  <button class="btn danger" onclick="submitDeletion(this)">Excluir definitivamente</button>
+  <button class="btn soft" onclick="checkDeletion()">Acompanhar protocolo</button>`:'<p>O pedido de exclusão ainda não está disponível. Você pode consultar os registros da sua conta sem alterá-los.</p>'}
   <p>A exclusão definitiva pode impedir a recuperação de fichas, histórico e mensagens. A proposta encerra vínculos e convites e preserva fichas aceitas e históricos de terceiros. A destinação de recibos e mensagens ainda está em análise.</p>
   ${pending?`<p class="danger" role="alert">${html(pending)}</p>`:''}
   <p id="accountReviewResult" role="status">Os dados deste aparelho podem diferir da nuvem.</p>
