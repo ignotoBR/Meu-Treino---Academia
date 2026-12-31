@@ -14,7 +14,7 @@ async function fixture(tier='free',logged=true,previous=null,online=true){
  const user={id:'11111111-1111-4111-8111-111111111111',email:'teste@example.invalid',user_metadata:{full_name:'Conta sintética'}};
  const ctx=vm.createContext({localStorage:ls,sessionStorage:ss,console:{log:noop,warn:noop,error:noop},Event,navigator:{onLine:online,serviceWorker:{register:async()=>{},addEventListener:(k,f)=>(events['sw:'+k]??=[]).push(f)}},confirm:()=>true,requestAnimationFrame:cb=>cb(),setTimeout:noop,clearTimeout:noop,setInterval:noop,clearInterval:noop,location:{reload(){this.called=true}},addEventListener:(k,f)=>(events[k]??=[]).push(f),dispatchEvent:e=>events[e.type]?.forEach(f=>f(e)),document:{getElementById:el,querySelector:el,querySelectorAll:()=>[],body:el('body'),documentElement:el('html'),addEventListener:noop},Blob,URL,TextEncoder,TextDecoder,structuredClone});
  ctx.window=ctx;ctx.scrollTo=noop;ctx.getComputedStyle=()=>({getPropertyValue:()=>''});ctx.alert=noop;
- const db={auth:{onAuthStateChange(){},async getSession(){return {data:{session:logged?{user}:null}}},async signOut(args){calls.push(['logout',args]);return {error:null}}},from(table){return {fields:{},select(){return this},eq(k,v){this.fields[k]=v;return this},is(k,v){return this.eq(k,v)},update(data){this.payload=data;return this},insert(data){this.payload=data;this.isNew=true;return this},async maybeSingle(){
+ const db={auth:{onAuthStateChange(){},async getSession(){return {data:{session:logged?{user,access_token:'qa'}:null}}},async signOut(args){calls.push(['logout',args]);return {error:null}}},from(table){return {fields:{},setHeader(name,value){assert.equal(name,'Authorization');assert.equal(value,'Bearer qa');return this},select(){return this},eq(k,v){this.fields[k]=v;return this},is(k,v){return this.eq(k,v)},update(data){this.payload=data;return this},insert(data){this.payload=data;this.isNew=true;return this},async maybeSingle(){
  if(!ctx.navigator.onLine)throw Error('Sem rede simulada');
  if(table==='user_subscriptions')return {data:{plan_tier:tier,is_pro:tier!=='free',ai_trial_used:0,ai_trial_limit:3}};
  if(table!=='user_workouts')return {data:null};
@@ -28,7 +28,9 @@ async function fixture(tier='free',logged=true,previous=null,online=true){
  if(logged)assert(run('isCloudLoaded'),'não carregou estado de teste');
  return {ls,ss,els,calls,ctx,events,run,plain:s=>JSON.parse(JSON.stringify(run(s)))};
 }
-async function test(id,description,fn,known=false){try{await fn();results.push({id,description,status:known?'REVISAR (falha não reproduzida)':'PASSOU'});}catch(e){results.push({id,description,status:known?'FALHA CONHECIDA':'FALHOU',detail:e.message.slice(0,350)});}}
+async function test(id,description,fn,known=false){
+ if(process.argv.length>2&&!process.argv.slice(2).includes(id))return;
+ try{await fn();results.push({id,description,status:known?'REVISAR (falha não reproduzida)':'PASSOU'});}catch(e){results.push({id,description,status:known?'FALHA CONHECIDA':'FALHOU',detail:e.message.slice(0,350)});}}
 (async()=>{
  await test('B01','Sem sessão exibe login',async()=>{const f=await fixture('free',false);assert(!f.els.authScreen.classList.contains('hidden'));});
  await test('B02','Sessão carrega fichas e tema',async()=>{const f=await fixture();assert.deepEqual(f.plain('[state.workouts.length,getActiveWorkout().id,currentTheme()]'),[2,'a','dark-green']);});

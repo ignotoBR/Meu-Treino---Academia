@@ -29,7 +29,7 @@ async function run(){
    const user={id:localStorage.getItem('qaUser')||'a',email:'qa@example.invalid'};
    const session=()=>localStorage.getItem('qaUser')?{user,access_token:'qa'}:null;
    window.actions=[];
-   window.supabase={createClient:()=>({
+   window.supabase={createClient:(_url,_key,options)=>(window.sdkOptions=options,{
     auth:{onAuthStateChange(fn){window.dispatchAuth=fn},
      async getSession(){return {data:{session:session()}}},
      async getUser(){return {data:{user}}},
@@ -50,10 +50,23 @@ async function run(){
   await p.goto('https://app.test/index.html');
   await p.waitForSelector('#authScreen:visible');
   assert.equal(await p.locator('.legalLinks a:visible').count(),3);
-  await p.evaluate(()=>localStorage.setItem('qaUser','a'));
+  await p.evaluate(()=>switchAuthMode('register'));
+  assert.equal(await p.locator('.legalLinks a:visible').count(),3);
+  await p.evaluate(()=>{
+   localStorage.setItem('meu_treino_session_start',String(Date.now()-86400000));
+   localStorage.setItem('qaUser','a');
+  });
   await p.reload();
   await p.waitForSelector('#appShell:visible');
+  assert(await p.evaluate(()=>{
+   dispatchAuth('TOKEN_REFRESHED',{user:currentUser});
+   return sdkOptions.auth.autoRefreshToken && sdkOptions.auth.persistSession &&
+    WATCH_COMMAND_TTL_MS===21600000 && typeof checkSessionTimeout==='undefined';
+  }));
   await p.evaluate(()=>go('settings'));
+  p.once('dialog',d=>d.dismiss());
+  await p.getByText('Sair de todos os dispositivos',{exact:true}).click();
+  assert.equal(await p.evaluate(()=>actions.length),0);
   for(const href of ['privacidade.html','termos.html']){
    const opened=ctx.waitForEvent('page');
    await p.click('a[href="./'+href+'"]:visible');
@@ -68,6 +81,16 @@ async function run(){
   assert(await p.evaluate(()=>actions.every(x=>x[1]===undefined)));
   await p.evaluate(()=>hide());
   console.log('PASS internal links, own review, mismatch blocked');
+  assert(await p.evaluate(async()=>{
+   const original=sb.auth.getSession;
+   try{
+    sb.auth.getSession=async()=>({data:{session:{user:{id:'b'},access_token:'other'}}});
+    await writeCloud(sync,sync.record);
+    return false;
+   }catch(error){return error.message.includes('Confira a sessão')}
+   finally{sb.auth.getSession=original}
+  }));
+  console.log('PASS mismatched SDK identity blocks write');
   const old=await p.evaluate(()=>{
    Object.defineProperty(navigator,'onLine',{value:false,configurable:true});
    state.workouts[0].name='PENDENTE-A';saveState();
@@ -76,7 +99,7 @@ async function run(){
   });
   await p.evaluate(()=>logout());
   assert.match(await p.innerText('#authAlert'),/pendentes/);
-  assert.equal(await p.evaluate(()=>actions.at(-1)),'global');
+  assert.equal(await p.evaluate(()=>actions.at(-1)),'local');
   await p.evaluate(()=>localStorage.setItem('qaUser','b'));
   await p.reload();
   await p.waitForSelector('#appShell:visible');
@@ -113,10 +136,29 @@ async function run(){
   }));
   assert.doesNotMatch(await p.innerText('body'),/PENDENTE-[AB]/);
   console.log('PASS external identity switch preserves both pending copies');
-  await p.evaluate(()=>{window.offlineExit=true;return logout()});
+  await p.evaluate(()=>{window.offlineExit=true;go('settings')});
+  await p.getByText('Sair de todos os dispositivos',{exact:true}).click();
+  assert.equal(await p.evaluate(()=>actions.at(-1)),'global');
   assert.match(await p.innerText('#authAlert'),/Saída global não confirmada/);
   assert(await check());
   console.log('PASS unconfirmed logout warning');
+  await p.reload();
+  await p.waitForSelector('#appShell:visible');
+  await p.evaluate(()=>{window.offlineExit=true;return logout()});
+  assert.match(await p.innerText('#authAlert'),/pode continuar ativa/);
+  await p.reload();
+  await p.waitForSelector('#appShell:visible');
+  assert(await p.evaluate(()=>logout('global')));
+  assert(await p.evaluate(async()=>{
+   const receipt={subject:'c',requestId:'qa',status:'completed'};
+   localStorage.setItem(LOCAL_KEY+'c','sample');
+   localStorage.setItem('meu_treino_series_c_layout','one');
+   if(await clearDeletedAccount('b',receipt)||await clearDeletedAccount('c',{...receipt,status:'pending'}))return false;
+   return await clearDeletedAccount('c',receipt)&&await clearDeletedAccount('c',receipt)&&
+    !localStorage.getItem(LOCAL_KEY+'c')&&!localStorage.getItem('meu_treino_series_c_layout')&&!!localStorage.getItem(LOCAL_KEY+'b');
+  }));
+  assert(await check());
+  console.log('PASS local failure, global success and selective cleanup with synthetic receipt');
  } finally {await browser.close()}
 }
 run().catch(e=>{console.error(e.message.slice(0,360));process.exitCode=1});

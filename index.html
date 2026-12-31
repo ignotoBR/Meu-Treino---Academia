@@ -1239,7 +1239,7 @@ details[open].expandGain>summary svg,details[open].coachSets summary svg{transfo
       typeof window.supabase !== 'undefined';
 
     const sb = isSupabaseConfigured
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth:{autoRefreshToken:true,persistSession:true}})
       : null;
 
     let currentUser = null;
@@ -1839,7 +1839,11 @@ function ptPanel(frame){
         'A nuvem mudou desde a última leitura. As duas cópias estão separadas. Confira os dados em Ajustes.');
     }
 
-    function writeCloud(s, snapshot) {
+    async function writeCloud(s, snapshot) {
+      const {data:auth,error}=await sb.auth.getSession();
+      const session=auth?.session;
+      if(error || !isCurrent(s) || session?.user?.id!==s.id || !session?.access_token)
+        throw Error('Confira a sessão antes de sincronizar.');
       const when = Math.max(Date.now(), (Date.parse(snapshot.stamp) || 0) + 1);
       const payload = {data: {...snapshot.data, _writeId: snapshot.token},
         updated_at: new Date(when).toISOString()};
@@ -1852,7 +1856,8 @@ function ptPanel(frame){
       } else {
         query = sb.from('user_workouts').insert({user_id: s.id, ...payload});
       }
-      return query.select('updated_at').maybeSingle();
+      // Vincula o envio à sessão conferida mesmo se outra aba mudar de conta.
+      return query.setHeader('Authorization','Bearer '+session.access_token).select('updated_at').maybeSingle();
     }
 
     // Só uma gravação em andamento. Se houver nova edição enquanto a resposta
@@ -2180,7 +2185,6 @@ function ptPanel(frame){
         ptMark(0);ptLast=0;ptNotices();
         by('loadingScreen').classList.add('hidden');
         by('appShell').classList.remove('hidden');
-        markSessionStart();
         recoverWatchCommand();
         if (window.location.hash && window.location.hash.includes('access_token')) {
           window.history.replaceState(null, '', window.location.pathname);
@@ -2190,12 +2194,41 @@ function ptPanel(frame){
       }
     }
 
-    async function logout() {
+    // Somente para o futuro consumidor de comprovantes verificados pelo servidor.
+    // Sem ligação à interface ou ao fluxo de consulta de impacto.
+    async function clearDeletedAccount(owner, receipt) {
+      if(!owner || receipt?.subject!==owner || receipt.status!=='completed' ||
+         !receipt.requestId || currentUser || sync) return false;
+      const key=LOCAL_KEY+owner;
+      const marker=JSON.parse(localStorage.getItem(key+'_watch')||'null');
+      if(marker?.commandId){
+        if(!/^[a-z0-9_-]+$/i.test(marker.commandId))return false;
+        const cache=await caches.open('treinelo-watch-v1');
+        await cache.delete('./watch-'+marker.commandId);
+      }
+      if(currentUser || sync)return false;
+      const prefs=Object.keys(localStorage).filter(k=>k.startsWith('meu_treino_series_'+owner+'_'));
+      for(const k of [key,key+'_watch',SUB_CACHE_PREFIX+owner,'meu_treino_cloud_cache_'+owner,...prefs])
+        localStorage.removeItem(k);
+      return true;
+    }
+
+    let leaving=false, authEpoch=0;
+    async function logout(scope='local') {
+      if(leaving || !['local','global'].includes(scope))return;
+      if(scope==='global'&&!confirm('Sair de todos os dispositivos? A renovação das sessões será revogada se o servidor confirmar. Acessos já emitidos podem valer até expirar.'))return;
+      const owner=currentUser?.id;
+      leaving=true;
+      authEpoch++;
+      try {return await finishLogout(scope,owner)} finally {leaving=false}
+    }
+    async function finishLogout(scope,owner) {
       if(by('ptFrame')?.contentWindow?.ptEditing && !confirm('Sair e descartar a edição do Personal ainda não salva?'))return;
       if (hasPendingSync && currentUser) {
         await pushCloudStateNow();
       }
       if (sync?.storageError && !confirm('A última alteração não foi salva. Sair mesmo assim?')) return;
+      if(currentUser?.id!==owner)return;
       const notice=accountPendingNotice();
       ptClose(true);ptMark(0);
       try {localStorage.removeItem('meu_treino_session_start');} catch (_) {}
@@ -2223,18 +2256,16 @@ function ptPanel(frame){
       isCloudLoaded = false;
 
       document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
-      let globalConfirmed=false;
-      if (sb) {
-        try {
-          const { error } = await sb.auth.signOut({ scope: 'global' });
-          globalConfirmed=!error;
-          if (error && (error.status === 403 || /forbidden|session/i.test(error.message || ''))) {
-            await sb.auth.signOut({ scope: 'local' });
-          }
-        } catch (_) {
-          try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {}
+      let confirmed=false, cleared=false;
+      try {
+        const before=await sb.auth.getSession();
+        if(owner && !before.error && before.data?.session?.user?.id===owner){
+          const result=await sb.auth.signOut({scope});
+          confirmed=!result.error;
         }
-      }
+        const after=await sb.auth.getSession();
+        cleared=!after.error && after.data?.session===null;
+      } catch (_) {confirmed=false}
       if (window.google?.accounts?.id?.disableAutoSelect) {
         try { window.google.accounts.id.disableAutoSelect(); } catch (_) {}
       }
@@ -2248,11 +2279,13 @@ function ptPanel(frame){
       document.getElementById('loadingScreen').classList.add('hidden');
       document.getElementById('authScreen').classList.remove('hidden');
       switchAuthMode('login');
-      if(!globalConfirmed){
-        showAuthAlert(['Saída global não confirmada. A sessão pode continuar ativa. Reconecte-se e confira a conta antes de compartilhar o aparelho.',notice].filter(Boolean).join(' '));
-      }else if(notice)showAuthAlert(notice,'info');
+      const warning=!confirmed||!cleared
+        ? (scope==='global'?'Saída global não confirmada.':'Revogação remota não confirmada.')+
+          (cleared?' Sessão removida deste aparelho.':' A sessão pode continuar ativa neste aparelho. Reconecte-se e tente novamente antes de compartilhá-lo.')
+        : scope==='global'?'O servidor processou a saída. Acessos já emitidos podem valer até expirar.':'';
+      if(warning||notice)showAuthAlert([warning,notice].filter(Boolean).join(' '),confirmed&&cleared?'info':'error');
       initGoogleSignIn();
-      return globalConfirmed;
+      return confirmed&&cleared;
     }
 
     async function handleChangePassword(e) {
@@ -3689,6 +3722,8 @@ function ptPanel(frame){
         if(!raw)return;
         const cmd=JSON.parse(raw);
         if(clickedId && clickedId!==cmd.commandId)return;
+        const identity=await sb.auth.getSession();
+        if(identity.error||identity.data?.session?.user?.id!==account.id||!isCurrent(account))return;
         const url='./watch-'+cmd.commandId;
         const cache=await caches.open('treinelo-watch-v1').catch(()=>null);
         if(!clickedId && !await cache?.match(url))return;
@@ -3696,7 +3731,7 @@ function ptPanel(frame){
         const workout=getActiveWorkout();
         const set=workout?.exercises.find(ex=>ex.id===cmd.exId)?.sets[cmd.setIdx];
         if(workout?.id===cmd.workout && state.history.length===cmd.history &&
-           Date.now()-cmd.created<SESSION_LIMIT_MS && set && !set.done &&
+           cmd.created<=Date.now() && Date.now()-cmd.created<WATCH_COMMAND_TTL_MS && set && !set.done &&
            JSON.stringify(set)===cmd.set){
           if(!toggleSetDone(cmd.exId,cmd.setIdx))return;
           if(state.timerEnabled===false && watchModeActive)setTimeout(()=>sendWatchSetNotification(),400);
@@ -3726,38 +3761,7 @@ function ptPanel(frame){
       });
     }
 
-    const SESSION_LIMIT_MS = 6 * 60 * 60 * 1000; // 6 horas
-
- function markSessionStart() {
-   if (!localStorage.getItem('meu_treino_session_start')) {
-     localStorage.setItem('meu_treino_session_start', String(Date.now()));
-   }
- }
-
-   async function checkSessionTimeout() {
-     if (typeof currentUser === 'undefined' || !currentUser) return;
-     const start = parseInt(localStorage.getItem('meu_treino_session_start') || '0', 10);
-     if (!start) {
-       markSessionStart();
-       return;
-     }
-     if (Date.now() - start >= SESSION_LIMIT_MS) {
-       try {
-         if (isCloudLoaded && hasPendingSync && typeof pushCloudStateNow === 'function') await pushCloudStateNow();
-       } catch (_) {}
-       localStorage.removeItem('meu_treino_session_start');
-       const confirmed=await logout();
-       if (confirmed && !currentUser) showToast('Sessão encerrada após 6h. Entre novamente para verificar a sincronização.');
-     }
-   }
-  
-   setInterval(checkSessionTimeout, 60 * 1000);
-   document.addEventListener('visibilitychange', () => {
-     if (document.visibilityState === 'visible') checkSessionTimeout();
-   });
-   window.addEventListener('load', () => {
-     setTimeout(checkSessionTimeout, 3000);
-   });
+    const WATCH_COMMAND_TTL_MS = 6 * 60 * 60 * 1000;
 
     /* ---------------- RESULTADOS & MAPA MUSCULAR ---------------- */
     const MUSCLE_GROUPS = [
@@ -6013,7 +6017,7 @@ function reviewAccountRemoval(){
  const pending=accountPendingNotice()
  sheet('Excluir minha conta',`<div class="stack">
   <p>O pedido de exclusão ainda não está disponível. Você pode consultar os registros da sua conta sem alterá-los.</p>
-  <p>A exclusão definitiva pode impedir a recuperação de fichas, histórico e mensagens. Vínculos, recibos e dados de terceiros exigem tratamento próprio.</p>
+  <p>A exclusão definitiva pode impedir a recuperação de fichas, histórico e mensagens. A proposta encerra vínculos e convites e preserva fichas aceitas e históricos de terceiros. A destinação de recibos e mensagens ainda está em análise.</p>
   ${pending?`<p class="danger" role="alert">${html(pending)}</p>`:''}
   <p id="accountReviewResult" role="status">Os dados deste aparelho podem diferir da nuvem.</p>
   <button type="button" class="btn soft" onclick="loadAccountReview(this)">Consultar meus registros na nuvem</button>
@@ -6064,6 +6068,7 @@ function settings(){
  ${currentPlanCard()}
  <div class="pair"><button class="btn" id="refreshPlanBtn" onclick="refreshSubscriptionNow()">Atualizar plano</button>
  <button class="btn" onclick="logout()">Sair da conta</button></div>
+ <button class="btn soft" onclick="logout('global')">Sair de todos os dispositivos</button>
  ${google?'':`<button class="text" id="changePasswordBtn" onclick="openModal('passwordModal')">Alterar senha</button>`}</section>
  <section class="card list" aria-label="Privacidade e conta">
  <a class="pref" href="./privacidade.html" target="_blank" rel="noopener noreferrer">Política de Privacidade ${icon('right')}</a>
@@ -6225,11 +6230,14 @@ function settings(){
       }
 
       sb.auth.onAuthStateChange((event, session) => {
-        if(currentUser && sync && (event==='SIGNED_OUT' ||
+        if(leaving)return;
+        if(event==='SIGNED_OUT'||(session?.user&&currentUser&&currentUser.id!==session.user.id))authEpoch++;
+        const epoch=authEpoch;
+        if(currentUser && (event==='SIGNED_OUT' ||
             (session?.user && currentUser.id!==session.user.id)))return isolateAccountChange();
         if (!session?.user) return;
         setTimeout(async () => {
-          if (event === 'INITIAL_SESSION') return;
+          if (event === 'INITIAL_SESSION'||leaving||epoch!==authEpoch) return;
           if (currentUser && currentUser.id !== session.user.id) {
             return isolateAccountChange();
           }
